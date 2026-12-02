@@ -8,6 +8,7 @@ export type SideGroup = { id: string; title: string; hidden?: boolean; kind?: "r
 export type MenuConfig = { top: TopItem[]; side: SideGroup[] };
 
 const l = (id: string, label: string, href: string, short?: string): NavLink => (short ? { id, label, href, short } : { id, label, href });
+const gamesLabel = "Đoàn số - Chạm để khám phá";
 
 export const DEFAULT_MENU: MenuConfig = {
   top: [
@@ -18,7 +19,7 @@ export const DEFAULT_MENU: MenuConfig = {
     l("dinh-huong", "Hướng nghiệp", "/dinh-huong-nghe-nghiep"),
     l("sinh-hoat", "Sinh hoạt Chi đoàn", "/tai-lieu-sinh-hoat", "Sinh hoạt"),
     l("dien-dan", "Diễn đàn", "/dien-dan"),
-    l("tro-choi", "Góc giải trí", "/tro-choi"),
+    l("tro-choi", gamesLabel, "/tro-choi"),
     l("gop-y", "Góp ý", "/gop-y"),
   ],
   side: [
@@ -88,8 +89,7 @@ export function mergeMenu(saved: unknown): MenuConfig {
   const renameDefault = <T extends NavLink>(l: T): T => {
     if (l.id === "dinh-huong" && l.label === "Định hướng") return { ...l, label: "Hướng nghiệp" };
     if (l.id === "g-dinh-huong" && (l.label === "Định hướng" || l.label === "Định hướng nghề nghiệp")) return { ...l, label: "Hướng nghiệp" };
-    if (l.id === "tro-choi" && l.label === "Trò chơi") return { ...l, label: "Góc giải trí" };
-    if (l.id === "g-tro-choi" && l.label === "Trò chơi") return { ...l, label: "Góc giải trí" };
+    if ((l.id === "tro-choi" || l.id === "g-tro-choi") && (l.label === "Trò chơi" || l.label === "Góc giải trí")) return { ...l, label: gamesLabel };
     return l;
   };
   cfg.top = cfg.top.filter(keep).map((t) => {
