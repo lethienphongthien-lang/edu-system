@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Camera, ChevronRight } from "lucide-react";
+import { CHALLENGE_PATH } from "@/lib/challenge";
 import { listPublicQuizzes } from "@/lib/services/games";
 import { getCurrentUser } from "@/lib/auth/session";
 import { EmptyPublic, PageTitle } from "@/components/public/blocks";
@@ -17,6 +19,14 @@ export default async function Page() {
     <>
       <PageTitle title={t("menu.tro-choi")} description={t("community.game.desc")}
         actions={user?.memberId ? <Link href="/games" className="text-sm font-medium text-primary hover:underline">{t("community.game.myScores")}</Link> : !user ? <p className="text-sm text-muted">{t("community.game.loginPrompt1")} <Link href="/login?next=/tro-choi" className="font-medium text-primary hover:underline">{t("common.login")}</Link> {t("community.game.loginPrompt2")}</p> : undefined} />
+      <Link href={CHALLENGE_PATH} className="mb-4 flex items-center gap-4 rounded-lg border border-border bg-white p-4 hover:border-primary">
+        <Camera className="size-6 shrink-0 text-primary" aria-hidden />
+        <span className="flex-1">
+          <span className="block font-semibold text-primary-dark">Thử thách 7 ngày</span>
+          <span className="block text-sm text-muted">Cùng GVCN trả lời câu đố do Đoàn trường đăng.</span>
+        </span>
+        <ChevronRight className="size-5 text-primary" aria-hidden />
+      </Link>
       {quizzes.length === 0 ? <div className="rounded border border-border bg-white/85"><EmptyPublic text={t("community.game.empty")} /></div> : <QuizCards items={quizzes} />}
     </>
   );

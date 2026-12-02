@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 type Client = Prisma.TransactionClient | typeof db;
 export type SharedTeacher = { accountId: string; fullName: string; username: string; eligible: boolean };
@@ -37,3 +37,32 @@ export async function linkedStudentMemberIds(memberIds: string[], client: Client
   return new Set(rows.map((r) => r.id));
 }
 export const LINKED_STUDENT_HINT = "là học sinh của EduConnect. Hãy xóa học sinh ở EduConnect trước (đoàn viên sẽ bị xóa theo).";
+
+/** Phân công chủ nhiệm theo năm học hiện hành trong EduConnect. */
+async function homeroomAssignments(scope: Prisma.Sql) {
+  if (!await hasEduIntegration()) return [];
+  const [schema] = await db.$queryRaw<{ ready: boolean }[]>`
+    SELECT to_regprocedure('edu.cur_school_year()') IS NOT NULL AND EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'edu' AND table_name = 'SchoolClass' AND column_name = 'homeroomTeacherId'
+    ) AS ready`;
+  if (!schema.ready) return [];
+  return db.$queryRaw<{ departmentId: string; accountId: string }[]>`
+    SELECT DISTINCT d.id AS "departmentId", u."accountId" FROM edu."SchoolClass" c
+    JOIN edu."AcademicYear" y ON y.id = c."academicYearId"
+    JOIN edu."Teacher" t ON t.id = c."homeroomTeacherId"
+    JOIN edu."User" u ON u.id = t."userId"
+    JOIN public."User" a ON a.id = u."accountId"
+    JOIN public."Department" d ON d.id = c."departmentId"
+    WHERE ${scope} AND u."isActive" AND a.status = 'ACTIVE'
+      AND y."schoolYear" = edu.cur_school_year()
+      AND d."graduatedAt" IS NULL AND d."deletedAt" IS NULL AND NOT d."isTeacher"`;
+}
+
+export async function homeroomDepartments(accountId: string) {
+  return (await homeroomAssignments(Prisma.sql`u."accountId" = ${accountId}`)).map((row) => row.departmentId);
+}
+
+export async function homeroomAccounts(departmentId: string) {
+  return (await homeroomAssignments(Prisma.sql`d.id = ${departmentId}`)).map((row) => row.accountId);
+}

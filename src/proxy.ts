@@ -10,7 +10,7 @@ async function renewSession(req: NextRequest, res: NextResponse) {
   if (!token || !secret || secret.length < 32) return res;
   try {
     const { payload } = await jwtVerify(token, new TextEncoder().encode(secret));
-    if (!payload.sub || !payload.iat || Date.now() / 1000 - payload.iat < 86400) return res;
+    if (payload.aud !== undefined || !payload.sub || !payload.iat || Date.now() / 1000 - payload.iat < 86400) return res;
     const fresh = await new SignJWT({}).setProtectedHeader({ alg: "HS256" }).setSubject(payload.sub).setIssuedAt().setExpirationTime(`${SESSION_DAYS}d`).sign(new TextEncoder().encode(secret));
     res.cookies.set("doan_session", fresh, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: SESSION_DAYS * 24 * 3600 });
   } catch { /* token hỏng/hết hạn: để server xử lý */ }

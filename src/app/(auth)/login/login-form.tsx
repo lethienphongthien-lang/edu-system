@@ -24,7 +24,7 @@ export function LoginForm({ next }: { next: string }) {
 
   const onSubmit = handleSubmit(async (values) => {
     setError(undefined);
-    const res = await loginAction(values);
+    const res = await loginAction(values, next);
     if (!res.ok) return setError(res.error);
     setRedirecting(true);
     router.replace(res.data?.mustChangePassword ? "/change-password" : next);

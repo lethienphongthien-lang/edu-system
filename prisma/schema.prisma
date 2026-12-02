@@ -15,7 +15,7 @@ enum Role {
   MONITOR // Cờ đỏ: đoàn viên được gán thêm vai trò theo dõi nề nếp, báo cáo vi phạm của Chi đoàn
   MEMBER
   DEPARTMENT_ACCOUNT // Tài khoản chung của một Chi đoàn (Admin cấp đầu năm học, không gắn hồ sơ đoàn viên)
-  EXTERNAL // Tài khoản dùng chung với hệ thống khác (EduConnect) nhưng KHÔNG có quyền vào Cổng thông tin Đoàn: không đăng nhập được, không nhận thông báo
+  EXTERNAL // Tài khoản EduConnect; GVCN có thể đăng nhập riêng vào Thử thách 7 ngày
 }
 
 enum AccountStatus {
@@ -124,6 +124,9 @@ model User {
   reportPeriods      ReportPeriod[]
   monitorOf          DepartmentMonitor?
   recordedViolations Violation[]        @relation("ViolationRecorder")
+  challengesCreated SevenDayChallenge[]
+  challengeEntries  ChallengeSubmission[] @relation("ChallengeAuthor")
+  challengeFeedback ChallengeSubmission[] @relation("ChallengeReviewer")
   managesDepartment  Department?        @relation("DepartmentAccount")
 
   @@index([role, status])
@@ -1034,4 +1037,34 @@ model TeamChatRead {
   lastReadAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SevenDayChallenge {
+  id          String                @id @default(cuid())
+  title       String
+  startsOn    DateTime              @db.Date
+  questions   String[]
+  createdAt   DateTime              @default(now())
+  creatorId   String?
+  creator     User?                 @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  submissions ChallengeSubmission[]
+
+  @@index([startsOn])
+}
+
+model ChallengeSubmission {
+  id          String            @id @default(cuid())
+  challengeId String
+  challenge   SevenDayChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User              @relation("ChallengeAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  day         Int
+  answer      String
+  submittedAt DateTime          @default(now())
+  feedback    String?
+  reviewerId  String?
+  reviewer    User?             @relation("ChallengeReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@unique([challengeId, authorId, day])
+  @@index([challengeId, submittedAt])
 }

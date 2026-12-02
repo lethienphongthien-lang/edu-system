@@ -9,6 +9,7 @@ import { getAuthSecret } from "@/lib/env";
 
 export const SESSION_COOKIE = "doan_session";
 export const SESSION_DAYS = 30;
+const CHALLENGE_SESSION_COOKIE = "doan_challenge_session";
 
 export type SessionUser = {
   id: string;
@@ -29,15 +30,18 @@ export type SessionUser = {
   departmentName: string | null;
 };
 
-export async function createSession(userId: string) {
-  const token = await new SignJWT({})
+export async function createSession(userId: string, scope?: "challenge") {
+  const jwt = new SignJWT({})
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_DAYS}d`)
-    .sign(getAuthSecret());
+    .setExpirationTime(`${SESSION_DAYS}d`);
+  if (scope) jwt.setAudience(scope);
+  const token = await jwt.sign(getAuthSecret());
   const jar = await cookies();
-  jar.set(SESSION_COOKIE, token, {
+  if (scope) jar.delete(SESSION_COOKIE);
+  else jar.delete(CHALLENGE_SESSION_COOKIE);
+  jar.set(scope ? CHALLENGE_SESSION_COOKIE : SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -49,6 +53,17 @@ export async function createSession(userId: string) {
 export async function destroySession() {
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);
+  jar.delete(CHALLENGE_SESSION_COOKIE);
+}
+
+export async function getChallengeSessionUserId(): Promise<string | null> {
+  const token = (await cookies()).get(CHALLENGE_SESSION_COOKIE)?.value;
+  if (!token) return null;
+  try {
+    return (await jwtVerify(token, getAuthSecret(), { audience: "challenge" })).payload.sub ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Chỉ giải mã JWT (không chạm DB) – để chạy song song các truy vấn khác với việc nạp người dùng. */
@@ -56,7 +71,8 @@ export async function getSessionUserId(): Promise<string | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    return (await jwtVerify(token, getAuthSecret())).payload.sub ?? null;
+    const { payload } = await jwtVerify(token, getAuthSecret());
+    return payload.aud === undefined ? payload.sub ?? null : null;
   } catch {
     return null;
   }
@@ -70,6 +86,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   let userId: string | undefined;
   try {
     const { payload } = await jwtVerify(token, getAuthSecret());
+    if (payload.aud !== undefined) return null;
     userId = payload.sub;
   } catch {
     return null;
