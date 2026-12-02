@@ -9,8 +9,6 @@ import { audit, getRequestMeta } from "@/lib/audit";
 import { createSession, destroySession, requireUser } from "@/lib/auth/session";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { getT } from "@/lib/i18n/server";
-import { CHALLENGE_PATH } from "@/lib/challenge";
-import { homeroomDepartments } from "@/lib/services/edu-integration";
 import { changePasswordSchema, loginSchema } from "@/lib/validation";
 
 // Giới hạn đăng nhập sai (bộ nhớ tiến trình; đủ cho một instance, thay bằng Redis khi scale).
@@ -33,7 +31,7 @@ function recordFailure(key: string) {
   else cur.count++;
 }
 
-export async function loginAction(input: unknown, next?: string) {
+export async function loginAction(input: unknown) {
   return run(async () => {
     const { username, password } = loginSchema.parse(input);
     const { ip } = await getRequestMeta();
@@ -59,16 +57,12 @@ export async function loginAction(input: unknown, next?: string) {
     }
     if (user.status !== "ACTIVE") throw new UserError(t("app.auth.locked"));
     if (await db.member.count({ where: { userId: user.id, deletedAt: { not: null } } })) throw new UserError(t("app.auth.gone"));
-    const challengeOnly = user.role === "EXTERNAL";
-    if (challengeOnly) {
-      if (next !== CHALLENGE_PATH && !next?.startsWith(`${CHALLENGE_PATH}/`)) throw new UserError(t("app.auth.external"));
-      if (user.mustChangePassword) throw new UserError("Vui lòng đổi mật khẩu trên EduConnect trước khi tham gia.");
-      if (!(await homeroomDepartments(user.id)).length) throw new UserError(t("app.auth.external"));
-    }
+    // Tài khoản dùng chung với EduConnect nhưng không thuộc Cổng thông tin Đoàn: mật khẩu đúng nhưng không được vào.
+    if (user.role === "EXTERNAL") throw new UserError(t("app.auth.external"));
 
     attempts.delete(key);
     await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-    await createSession(user.id, challengeOnly ? "challenge" : undefined);
+    await createSession(user.id);
     await audit(user.id, "auth.login", "User", user.id);
     return { data: { mustChangePassword: user.mustChangePassword } };
   });
