@@ -64,8 +64,9 @@ export async function academics(f: Filters) {
   const unlockPending = await prisma.scoreUnlockRequest.count({ where: { status: "SUBMITTED" } });
   const termInfo = f.termId ? await prisma.academicTerm.findUnique({ where: { id: f.termId }, select: { isLocked: true, gradesHidden: true } }) : null;
 
+  const enrolledTotal = await prisma.studentClassEnrollment.count({ where: { academicYearId: f.yearId, schoolClass: classWhere(f) } });
   return {
-    total: rows.length, overall,
+    total: rows.length, overall, enrolledTotal,
     studentsWithAvg: withInfo.length,
     distribution: bandCounts(rows.map((r) => r.value)),
     studentDistribution: bandCounts(withInfo.map((s) => s.avg)),

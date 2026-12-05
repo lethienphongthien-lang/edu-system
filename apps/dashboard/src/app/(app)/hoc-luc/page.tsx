@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       </Kpi>
       <Section title="Phân bố">
         <Row>
-          <S span={4}><Donut title="Phân loại điểm trung bình học sinh" items={a.studentDistribution} palette="status" centerLabel="học sinh" /></S>
+          <S span={4}><Donut title="Phân loại điểm trung bình học sinh" items={a.studentDistribution} palette="status" centerLabel="học sinh có điểm" note={`${a.studentsWithAvg} trên ${a.enrolledTotal} học sinh đã có điểm (từ 3 môn trở lên).`} /></S>
           <S span={4}><Columns title="Điểm trung bình môn (số lượt)" bars={a.distribution} /></S>
           <S span={4}><Columns title="So sánh các học kỳ (điểm TB)" bars={a.termCompare} decimals={2} /></S>
         </Row>

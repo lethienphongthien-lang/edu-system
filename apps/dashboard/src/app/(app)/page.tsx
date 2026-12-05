@@ -33,7 +33,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
 
       <Section title="Học tập và chuyên cần">
         <Row>
-          <S span={4}><Donut title="Phân loại điểm trung bình học sinh" items={acad.studentDistribution} palette="status" centerLabel="học sinh" empty="Chưa có điểm." /></S>
+          <S span={4}><Donut title="Phân loại điểm trung bình học sinh" items={acad.studentDistribution} palette="status" centerLabel="học sinh có điểm" empty="Chưa có điểm." note={`${acad.studentsWithAvg} trên ${d.students} học sinh đã có điểm (từ 3 môn trở lên).`} /></S>
           <S span={4}><Donut title="Tiết vắng có phép và không phép" items={[{ label: "Có phép", value: att.excused }, { label: "Không phép", value: att.unexcused }]} centerLabel="tiết vắng" empty="Không có tiết vắng trong khoảng này." /></S>
           <S span={4}><Columns title="Điểm trung bình theo khối" bars={acad.byGrade} decimals={2} /></S>
         </Row>
