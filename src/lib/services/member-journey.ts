@@ -14,6 +14,7 @@ export const TYPE_LABEL: Record<JourneyType, string> = {
 };
 
 const ICT = 7 * 3600_000;
+const VOL_PREFIX = "Tình nguyện: ";
 const monthKey = (d: Date) => new Date(d.getTime() + ICT).toISOString().slice(0, 7);
 const monthLabel = (k: string) => `${k.slice(5)}/${k.slice(0, 4)}`;
 export const schoolYearLabel = (d: Date) => { const y = schoolYearStart(d); return `Năm học ${y}–${y + 1}`; };
@@ -61,9 +62,9 @@ export async function getMemberJourney(memberId: string, opts: { withViolations:
   const now = new Date();
   const m = await db.member.findUniqueOrThrow({
     where: { id: memberId },
-    select: { id: true, fullName: true, isDoanVien: true, joinedAt: true, createdAt: true, dateOfBirth: true, cohort: true, totalPoints: true, volunteerMinutes: true, status: true, class: { select: { name: true } }, department: { select: { name: true } } },
+    select: { id: true, fullName: true, isDoanVien: true, joinedAt: true, createdAt: true, dateOfBirth: true, cohort: true, totalPoints: true, volunteerMinutes: true, departmentId: true, status: true, class: { select: { name: true } }, department: { select: { name: true } } },
   });
-  const [att, regs, badges, certs, quizzes, checkins, adjust, viol] = await Promise.all([
+  const [att, regs, badges, certs, quizzes, checkins, adjust, viol, volPoints, volRequests] = await Promise.all([
     db.attendance.findMany({ where: { memberId }, select: { checkedInAt: true, method: true, activity: { select: { title: true, points: true, volunteerHours: true, category: { select: { name: true } } } } } }),
     db.activityRegistration.findMany({ where: { memberId }, select: { status: true, updatedAt: true, activityId: true, activity: { select: { title: true, startAt: true, endAt: true, cancelledAt: true } } } }),
     db.memberBadge.findMany({ where: { memberId }, select: { awardedAt: true, badge: { select: { name: true, description: true } } } }),
@@ -72,6 +73,9 @@ export async function getMemberJourney(memberId: string, opts: { withViolations:
     db.dailyCheckin.findMany({ where: { memberId }, select: { day: true, streak: true, createdAt: true } }),
     db.pointTransaction.findMany({ where: { memberId, type: "ADJUSTMENT" }, select: { createdAt: true, points: true, reason: true } }),
     opts.withViolations ? db.violation.findMany({ where: { memberId }, select: { recordedAt: true, type: true, content: true } }) : Promise.resolve([]),
+    // Hoạt động hiện nay = đợt tình nguyện của cả Chi đoàn: khi bí thư bấm Hoàn thành, mỗi đoàn viên được cộng điểm ACTIVITY "Tình nguyện: <việc>"
+    db.pointTransaction.findMany({ where: { memberId, type: "ACTIVITY", reason: { startsWith: VOL_PREFIX } }, select: { createdAt: true, points: true, reason: true } }),
+    db.volunteerRequest.findMany({ where: { departmentId: m.departmentId, status: "COMPLETED" }, select: { task: true, hours: true, completedAt: true } }),
   ]);
   const attended = new Set((await db.attendance.findMany({ where: { memberId }, select: { activityId: true } })).map((a) => a.activityId));
 
@@ -84,6 +88,16 @@ export async function getMemberJourney(memberId: string, opts: { withViolations:
     if (hours > 0) hoursByMonth.set(monthKey(a.checkedInAt), (hoursByMonth.get(monthKey(a.checkedInAt)) ?? 0) + hours);
     ev.push({ at: a.checkedInAt, type: hours > 0 ? "VOLUNTEER" : "ATTEND", title: a.activity.title, detail: [a.activity.category.name, hours > 0 ? `${hours} giờ tình nguyện` : "", a.activity.points ? `+${a.activity.points} điểm` : "", a.method === "MANUAL" ? "điểm danh hộ" : ""].filter(Boolean).join(" · "), tone: "good" });
   }
+  // Tình nguyện của Chi đoàn: giờ lấy từ đợt tình nguyện cùng tên, gần ngày nhận điểm nhất
+  const volHours = new Map<string, number>();
+  const volEvents = volPoints.map((p) => {
+    const task = p.reason.slice(VOL_PREFIX.length);
+    const req = volRequests.filter((r) => r.task === task).sort((a, b) => Math.abs((a.completedAt?.getTime() ?? 0) - p.createdAt.getTime()) - Math.abs((b.completedAt?.getTime() ?? 0) - p.createdAt.getTime()))[0];
+    const hours = req?.hours ?? 0;
+    volHours.set(monthKey(p.createdAt), (volHours.get(monthKey(p.createdAt)) ?? 0) + hours);
+    ev.push({ at: p.createdAt, type: "VOLUNTEER", title: task, detail: [hours > 0 ? `${hours} giờ tình nguyện` : "", p.points ? `+${p.points} điểm` : "", "cả Chi đoàn"].filter(Boolean).join(" · "), tone: "good" });
+    return { at: p.createdAt, hours };
+  });
   for (const r of regs) {
     if (r.status === "CANCELLED") ev.push({ at: r.updatedAt, type: "CANCEL", title: `Hủy đăng ký: ${r.activity.title}`, tone: "neutral" });
     else if (!attended.has(r.activityId) && !r.activity.cancelledAt && r.activity.endAt < now) ev.push({ at: r.activity.startAt, type: "NOSHOW", title: `Đăng ký nhưng không có mặt: ${r.activity.title}`, tone: "bad" });
@@ -100,13 +114,14 @@ export async function getMemberJourney(memberId: string, opts: { withViolations:
   const rows = new Map<string, MonthRow>(months(start, now).map((k) => [k, { key: k, label: monthLabel(k), attend: 0, volunteerHours: 0, points: 0, checkins: 0, games: 0, violations: 0 }]));
   const row = (d: Date) => rows.get(monthKey(d));
   for (const a of att) { const r = row(a.checkedInAt); if (r) r.attend++; }
-  for (const [k, h] of hoursByMonth) { const r = rows.get(k); if (r) r.volunteerHours = r1(h); }
+  for (const v of volEvents) { const r = row(v.at); if (r) r.attend++; }
+  for (const [k, h] of [...hoursByMonth, ...volHours]) { const r = rows.get(k); if (r) r.volunteerHours = r1(r.volunteerHours + h); }
   for (const c of checkins) { const r = rows.get(c.day.slice(0, 7)); if (r) r.checkins++; }
   for (const q of quizzes) { const r = row(q.finishedAt!); if (r) r.games++; }
   for (const v of viol) { const r = row(v.recordedAt); if (r) r.violations++; }
   const monthly = [...rows.values()];
   const totals = {
-    activities: att.length, volunteerHours: r1(m.volunteerMinutes / 60), points: m.totalPoints, badges: badges.length, certs: certs.length,
+    activities: att.length + volEvents.length, volunteerHours: r1([...hoursByMonth.values(), ...volHours.values()].reduce((s, h) => s + h, 0)), points: m.totalPoints, badges: badges.length, certs: certs.length,
     checkinDays: checkins.length, games: quizzes.length, noShows: ev.filter((e) => e.type === "NOSHOW").length, violations: viol.length,
   };
   const sinceJoin = m.joinedAt ?? m.createdAt;
