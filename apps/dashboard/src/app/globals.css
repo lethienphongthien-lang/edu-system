@@ -44,16 +44,22 @@ h3 { font-size: 14px; margin: 0 0 14px; font-weight: 600; color: var(--text); }
 .brand .t { min-width: 0; line-height: 1.25; }
 .brand .t b { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; }
 .brand .t span { font-size: 12px; color: rgb(255 255 255 / 0.72); }
-.nav { flex: 1 1 0; min-width: 0; }
-.nav-wide, .nav-narrow { display: flex; gap: 2px; align-items: center; }
-.nav-narrow { display: none; overflow-x: auto; scrollbar-width: none; }
-.nav-narrow::-webkit-scrollbar { display: none; }
-@media (max-width: 1099px) { .nav-wide { display: none; } .nav-narrow { display: flex; } }
-.nav a { color: rgb(255 255 255 / 0.9); text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
+.nav { display: flex; align-items: center; gap: 2px; flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: rgb(255 255 255 / 0.9); text-decoration: none; padding: 8px 10px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
 .nav a:hover { background: rgb(255 255 255 / 0.13); }
 .nav a.active { background: #fff; color: var(--sidebar); font-weight: 600; }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: auto; font-size: 14px; }
-@media (max-width: 1459px) { .nav { order: 3; flex-basis: 100%; padding-bottom: 2px; } }
+/* Màn hình vừa: thu gọn để tất cả tab vẫn nằm cùng hàng với tên trường (tên người dùng chỉ còn ảnh đại diện). */
+@media (max-width: 1699px) { .nav a { font-size: 13px; padding: 8px 8px; } .dd-user .who-text { display: none; } .brand .t b { font-size: 15px; } .topbar-row { gap: 8px 12px; } }
+/* Màn hình nhỏ: tab xuống hàng dưới, các ô rộng bằng nhau (7 ô/hàng; hẹp hơn 5, rất hẹp 4), hàng cuối căn giữa, không nền riêng cho từng tab. */
+@media (max-width: 1479px) {
+  .nav { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: center; overflow: visible; gap: 2px 0; margin-top: 2px; padding-top: 8px; border-top: 1px solid rgb(255 255 255 / 0.18); }
+  .nav a { flex: 0 0 calc(100% / 7 - 6px); margin: 0 3px; min-width: 0; text-align: center; white-space: normal; line-height: 1.25; padding: 9px 4px; font-size: 14px; border-radius: 8px; }
+  .nav a.active { background: #fff; }
+}
+@media (max-width: 899px) { .nav a { flex-basis: calc(100% / 5 - 6px); font-size: 13.5px; } }
+@media (max-width: 560px) { .nav a { flex-basis: calc(100% / 4 - 6px); font-size: 13px; padding: 9px 2px; } }
 
 /* Menu thả xuống */
 .dd { position: relative; }
