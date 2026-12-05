@@ -1,6 +1,6 @@
 # API ngoài của EduConnect (v1)
 
-Dành cho **hệ thống bên ngoài** (ví dụ hệ thống Đoàn thanh niên) **đọc** dữ liệu khối, lớp, học sinh, giáo viên và, nếu được cấp quyền riêng, **ghi** thông tin Đoàn và tạo/sửa học sinh, giáo viên, lớp. **Không có thao tác xoá** qua API. Mô tả máy đọc được: `docs/openapi.json` (hoặc trang `/api/docs` của quản trị).
+Dành cho **hệ thống bên ngoài** (ví dụ hệ thống Đoàn thanh niên) **đọc** dữ liệu khối, lớp, học sinh, giáo viên và, nếu được cấp quyền riêng, **ghi** thông tin Đoàn và tạo/sửa học sinh, giáo viên, lớp. **Không có thao tác xoá** qua API. Mô tả máy đọc được: `docs/educonnect/openapi.json` (hoặc trang `/api/docs` của quản trị).
 
 ## 1. Dành cho quản trị: cấp khoá
 1. Vào **Vận hành hệ thống → tab Kết nối API → Tạo khoá API**.

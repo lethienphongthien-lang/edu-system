@@ -62,7 +62,7 @@ Các dấu hiệu thường gặp:
 | Lỗi Prisma `P2022` / “column does not exist” | Deploy code trước khi migrate DB | Chạy migration (mục 6). Đừng thêm cột lẻ bằng tay |
 | Nhiều dòng `slow_query` cùng câu SQL | Thiếu chỉ mục / truy vấn nặng | `npm run ops:explain --workspace=app` trên bản khôi phục dữ liệu thật |
 | Tác vụ nhập AI kẹt “Đang chờ” | Worker không chạy | /van-hanh → “Chạy hàng đợi ngay”; kiểm tra `CRON_SECRET` |
-| HTTP 429 | Chạm giới hạn tốc độ (tải tệp 30/phút, nhập AI 5/10 phút, đổi mật khẩu 5/15 phút) | Bình thường với người bấm liên tục; chỉnh `LIMITS` trong `app/src/lib/rate-limit.ts` nếu quá chặt |
+| HTTP 429 | Chạm giới hạn tốc độ (tải tệp 30/phút, nhập AI 5/10 phút, đổi mật khẩu 5/15 phút) | Bình thường với người bấm liên tục; chỉnh `LIMITS` trong `apps/educonnect/src/lib/rate-limit.ts` nếu quá chặt |
 
 ## 4. Hàng đợi tác vụ nền
 
@@ -70,7 +70,7 @@ Các dấu hiệu thường gặp:
 - Ba đường kích hoạt: `after()` ngay sau khi tạo việc; cron `/api/jobs/run` (lưới an toàn, nhặt lại việc bị bỏ dở quá 6 phút); nút **Chạy hàng đợi ngay** ở /van-hanh.
 - Việc lỗi tự thử lại với độ trễ tăng dần (30s, 60s…) đến `maxAttempts`, sau đó `FAILED` và xuất hiện trong danh sách lỗi; bấm **Thử lại** để xếp lại.
 - Cron mặc định chạy 1 lần/ngày (tương thích gói Vercel Hobby, kèm dọn dẹp). Gói Pro: đổi `schedule` trong `vercel.json` thành `*/5 * * * *` để lưới an toàn nhặt việc nhanh hơn. Gói Hobby: dùng UptimeRobot gọi `/api/jobs/run` (header Authorization) mỗi 5 phút.
-- Thêm loại việc mới: `registerJob("ten.viec", handler)` trong `app/src/lib/jobs/handlers.ts`, rồi `enqueue("ten.viec", payload, { dedupeKey })`.
+- Thêm loại việc mới: `registerJob("ten.viec", handler)` trong `apps/educonnect/src/lib/jobs/handlers.ts`, rồi `enqueue("ten.viec", payload, { dedupeKey })`.
 
 ## 5. Sao lưu và khôi phục
 
@@ -99,7 +99,7 @@ Script từ chối pooler, từ chối passphrase ngắn, xoá bản chưa mã h
 3. Khôi phục vào **DB mới/trống trước** để kiểm tra:
    ```sh
    export BACKUP_PASSPHRASE="…"
-   scripts/ops/restore.sh backups/educonnect-….dump.enc "postgresql://…/db_moi"
+   apps/educonnect/scripts/ops/restore.sh backups/educonnect-….dump.enc "postgresql://…/db_moi"
    ```
    Script kiểm tra checksum, từ chối ghi đè DB có dữ liệu trừ khi thêm `--confirm-production` (khi đó chờ 10 giây rồi `--clean --if-exists`).
 4. Kiểm tra: `npm run prisma:status`, `GET /api/ready`, đăng nhập thử bằng một tài khoản quản trị, mở một bảng điểm.
@@ -112,13 +112,13 @@ Khôi phục bản backup mới nhất vào DB trống, đăng nhập thử, ghi
 
 ## 6. Phát hành và migration
 
-1. Mở PR → CI chạy: `lint`, `typecheck`, unit test, build, **integration test trên PostgreSQL thật**, kiểm tra `docs/openapi.json` không lệch mã.
+1. Mở PR → CI chạy: `lint`, `typecheck`, unit test, build, **integration test trên PostgreSQL thật**, kiểm tra `docs/educonnect/openapi.json` không lệch mã.
 2. Merge vào `main` → Vercel build.
 3. **Nếu PR có migration**: trước khi chuyển traffic, chạy workflow **Database migrate (production)**: để trống ô `apply` để xem trạng thái; gõ `apply` để sao lưu + áp dụng. Không bao giờ dùng `migrate reset` hay `db push` lên production.
 4. Sau deploy: kiểm tra `/api/ready`, `/van-hanh` (không có lỗi mới), Sentry (release mới không có spike).
 5. Hồi phục nhanh: Vercel → Deployments → *Promote* bản trước. Migration đã chạy thì phải tương thích ngược (thêm cột, không xoá cột trong cùng một đợt).
 
-> **Tồn đọng đã biết:** chuỗi migration hiện không dựng được DB trống (cột `AssignmentSubmission.isLate/autoSubmitted` từng được thêm bằng `db push`, chưa có migration), và DB production Sơn Hà chưa có lịch sử migration (xem `docs/trien-khai.md`). Cần một đợt *baseline* riêng. Cho đến lúc đó CI dựng DB test bằng `prisma db push`, và job `migration-chain` chỉ cảnh báo.
+> **Tồn đọng đã biết:** chuỗi migration hiện không dựng được DB trống (cột `AssignmentSubmission.isLate/autoSubmitted` từng được thêm bằng `db push`, chưa có migration), và DB production Sơn Hà chưa có lịch sử migration (xem `docs/educonnect/trien-khai.md`). Cần một đợt *baseline* riêng. Cho đến lúc đó CI dựng DB test bằng `prisma db push`, và job `migration-chain` chỉ cảnh báo.
 
 ## 7. Bảo mật đã bật sẵn
 - Header: CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. Thử chính sách mới an toàn bằng `CSP_REPORT_ONLY=1`.
@@ -134,10 +134,10 @@ Khôi phục bản backup mới nhất vào DB trống, đăng nhập thử, ghi
 | **Khoá tạm** | Tự động | Sai mật khẩu 5 lần liên tiếp thì khoá 15 phút (kể cả nhập đúng sau đó). Admin “Mở khoá đăng nhập” ở trang chi tiết tài khoản; danh sách tài khoản hiện nhãn “Tạm khoá do nhập sai”. |
 | **Rà soát tài khoản** | `/tai-khoan/ra-soat` | Lâu không đăng nhập (> 90 ngày), chưa từng đăng nhập, giáo viên chưa phân công, học sinh chưa xếp lớp. Không tự khoá ai. Ngày 1 hằng tháng hệ thống nhắc quản trị. Mục “chưa từng đăng nhập” chỉ hiện sau khi đã ghi nhận đủ 30 ngày. |
 | **Nhắc việc tự động** | Cron `/api/jobs/run?reminders=1` (19:00 giờ VN) | Sách đến hạn trả, bài tập hết hạn (chỉ học sinh chưa nộp), lịch thi ngày mai (học sinh, giám thị, phụ huynh). Chạy lại không gửi trùng (bảng `ReminderSent`). Nhắc chỉ trong ứng dụng, không dùng SMS. |
-| **Kết nối API ngoài** | tab “Kết nối API” (Vận hành hệ thống) | Cấp khoá cho hệ thống ngoài (vd Đoàn thanh niên) đọc khối, lớp, học sinh, giáo viên. Mỗi khoá có quyền riêng, IP cho phép, hạn dùng, giới hạn tốc độ; xoay/thu hồi tức thì. Xem `docs/api-ngoai.md`. |
-| **Hướng dẫn trong ứng dụng** | Nút “?” trên thanh trên | Hướng dẫn riêng từng trang và theo vai trò; tự mở một lần ở lần đăng nhập đầu. Nội dung ở `app/src/lib/help-content.ts` (test nhắc nếu thêm trang mà quên viết hướng dẫn). |
+| **Kết nối API ngoài** | tab “Kết nối API” (Vận hành hệ thống) | Cấp khoá cho hệ thống ngoài (vd Đoàn thanh niên) đọc khối, lớp, học sinh, giáo viên. Mỗi khoá có quyền riêng, IP cho phép, hạn dùng, giới hạn tốc độ; xoay/thu hồi tức thì. Xem `docs/educonnect/api-ngoai.md`. |
+| **Hướng dẫn trong ứng dụng** | Nút “?” trên thanh trên | Hướng dẫn riêng từng trang và theo vai trò; tự mở một lần ở lần đăng nhập đầu. Nội dung ở `apps/educonnect/src/lib/help-content.ts` (test nhắc nếu thêm trang mà quên viết hướng dẫn). |
 
-Các mục Vận hành, Nhật ký, Thùng rác, Kết nối API nằm chung một mục menu “Vận hành hệ thống” và chuyển bằng tab. Cần migration `20261117000000_admin_ops_features` và `20261118000000_external_api` trước khi deploy (đã có trong `docs/sua-db-thieu-bang.sql`). Nếu thêm cron nhắc việc mà gói Vercel chỉ cho một cron, đặt `?cleanup=1&reminders=1` trong cùng một đường dẫn.
+Các mục Vận hành, Nhật ký, Thùng rác, Kết nối API nằm chung một mục menu “Vận hành hệ thống” và chuyển bằng tab. Cần migration `20261117000000_admin_ops_features` và `20261118000000_external_api` trước khi deploy (đã có trong `docs/educonnect/sua-db-thieu-bang.sql`). Nếu thêm cron nhắc việc mà gói Vercel chỉ cho một cron, đặt `?cleanup=1&reminders=1` trong cùng một đường dẫn.
 
 ## 9. Chạy cục bộ giống production
 ```sh

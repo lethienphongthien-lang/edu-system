@@ -32,7 +32,7 @@ P0: cần xử lý trước khi dùng dữ liệu học sinh thật. P1: cần h
 
 ### F01 — P0: Cấp tài khoản phụ huynh chưa xác minh danh tính
 
-Bằng chứng: `app/src/app/phu-huynh/actions.ts`, `parentLogin`: tìm học sinh bằng mã/email/SĐT; khi chưa có tài khoản thì chấp nhận mật khẩu chung `123456` và tự tạo tài khoản. Tài khoản chưa có bước bắt buộc đổi mật khẩu tương đương User.
+Bằng chứng: `apps/educonnect/src/app/phu-huynh/actions.ts`, `parentLogin`: tìm học sinh bằng mã/email/SĐT; khi chưa có tài khoản thì chấp nhận mật khẩu chung `123456` và tự tạo tài khoản. Tài khoản chưa có bước bắt buộc đổi mật khẩu tương đương User.
 
 Rủi ro: biết mã học sinh có thể đủ để kích hoạt tài khoản của người giám hộ chưa đăng nhập trước đó. Đây là phát hiện trên luồng mã, chưa thử truy cập tài khoản thật.
 
@@ -40,7 +40,7 @@ Rủi ro: biết mã học sinh có thể đủ để kích hoạt tài khoản 
 
 ### F02 — P0: Quyền cập nhật kết quả thi lại chưa kiểm tra phạm vi học sinh
 
-Bằng chứng: `app/src/app/(app)/len-lop/actions.ts`, `resolveReExamResult`: cho GVCN gọi action nhưng cập nhật trực tiếp YearEndResult theo studentId/năm, chưa kiểm tra phụ trách học sinh, chưa kiểm tra trạng thái đang chờ đánh giá lại.
+Bằng chứng: `apps/educonnect/src/app/(app)/len-lop/actions.ts`, `resolveReExamResult`: cho GVCN gọi action nhưng cập nhật trực tiếp YearEndResult theo studentId/năm, chưa kiểm tra phụ trách học sinh, chưa kiểm tra trạng thái đang chờ đánh giá lại.
 
 Đề xuất: dùng service kiểm tra quyền ghi theo lớp và năm học; chặn kết quả đã duyệt/khóa; kiểm tra trạng thái hợp lệ. Kiểm thử GVCN lớp A không sửa học sinh lớp B bằng action trực tiếp.
 

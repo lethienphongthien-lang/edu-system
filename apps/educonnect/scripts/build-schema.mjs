@@ -19,7 +19,7 @@ import { dirname, join } from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const P = (f) => join(root, "prisma", f);
 // Nguồn duy nhất của schema Cổng thông tin Đoàn: apps/doan trong cùng monorepo (không còn bản sao vendor).
-const DOAN_SCHEMA = join(root, "..", "..", "doan", "prisma", "schema.prisma");
+const DOAN_SCHEMA = join(root, "..", "doan", "prisma", "schema.prisma");
 const PREFIX = "Doan";
 
 // Trường quan hệ ngược mà Prisma bắt buộc phải có trên model khkt (không tạo cột nào trong DB khkt).

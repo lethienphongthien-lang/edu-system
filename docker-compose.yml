@@ -1,5 +1,5 @@
 # Môi trường dev đầy đủ: PostgreSQL + MinIO (kho tệp). Chạy: docker compose up -d   (hoặc: make services)
-# Sau đó đặt trong app/.env:
+# Sau đó đặt trong apps/educonnect/.env:
 #   DATABASE_URL=postgresql://educonnect:educonnect@localhost:5432/educonnect
 #   DIRECT_URL=postgresql://educonnect:educonnect@localhost:5432/educonnect
 #   STORAGE_PROVIDER=minio  MINIO_ENDPOINT=http://localhost:9000  MINIO_ACCESS_KEY=educonnect  MINIO_SECRET_KEY=educonnect-secret  MINIO_BUCKET=educonnect

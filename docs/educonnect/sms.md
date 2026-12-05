@@ -4,7 +4,7 @@ Có hai việc, cùng bật bằng cách khai báo khoá eSMS. **Không có kho�
 
 ## 1. Kích hoạt
 1. Đăng ký tài khoản tại esms.vn, nạp tiền, lấy **ApiKey** và **SecretKey** (trang quản lý → Tài khoản/API).
-2. Vercel → Environment Variables: `ESMS_API_KEY`, `ESMS_SECRET_KEY`. Tuỳ chọn: `ESMS_SMS_TYPE`, `ESMS_BRANDNAME`, `SMS_EVENTS`, `SMS_DAILY_LIMIT`, `SMS_PHONE_DAILY_LIMIT` (xem `app/.env.example`). Deploy lại.
+2. Vercel → Environment Variables: `ESMS_API_KEY`, `ESMS_SECRET_KEY`. Tuỳ chọn: `ESMS_SMS_TYPE`, `ESMS_BRANDNAME`, `SMS_EVENTS`, `SMS_DAILY_LIMIT`, `SMS_PHONE_DAILY_LIMIT` (xem `apps/educonnect/.env.example`). Deploy lại.
 3. **Thử trước bằng Sandbox:** đặt `SMS_SANDBOX=1`. eSMS nhận yêu cầu nhưng không gửi thật, không tốn tiền; trang `/van-hanh` hiện "SMS: bật" và đếm số lần gọi. Chạy thử đăng nhập phụ huynh để xem mã lỗi (nếu có), rồi bỏ `SMS_SANDBOX`.
 4. **Loại tin & Brandname:** mặc định `SmsType=8` (đầu số cố định, đăng ký nhanh nhất). Muốn tin hiện tên trường (Brandname) phải đăng ký Brandname với eSMS/nhà mạng (mất vài ngày), sau đó đặt `ESMS_SMS_TYPE=2` và `ESMS_BRANDNAME=<tên đã duyệt>`. Nội dung luôn gửi **không dấu** (160 ký tự/tin, không phụ phí Unicode).
 
@@ -31,4 +31,4 @@ Có hai việc, cùng bật bằng cách khai báo khoá eSMS. **Không có kho�
 - Nhớ nạp tiền eSMS và đặt cảnh báo số dư ở phía eSMS: hết tiền thì mã xác minh không gửi được và phụ huynh mới không thể kích hoạt tài khoản.
 
 ## 4. Áp dụng vào DB thật
-Cần migration `20261116000000_sms_parent_verification` (cột `ParentAccount.phoneVerifiedAt`, `mustChangePwd`, bảng `ParentOtp`, `SmsLog`). Áp dụng **trước** khi deploy và trước khi đặt khoá SMS. Xem `docs/trien-khai.md` và `docs/sua-db-thieu-bang.sql`.
+Cần migration `20261116000000_sms_parent_verification` (cột `ParentAccount.phoneVerifiedAt`, `mustChangePwd`, bảng `ParentOtp`, `SmsLog`). Áp dụng **trước** khi deploy và trước khi đặt khoá SMS. Xem `docs/educonnect/trien-khai.md` và `docs/educonnect/sua-db-thieu-bang.sql`.

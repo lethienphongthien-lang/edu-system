@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   turbopack: {
-    root: path.join(__dirname, "..", "..", ".."), // gốc monorepo (nơi chứa node_modules/@edu/*)
+    root: path.join(__dirname, "..", ".."), // gốc monorepo (nơi chứa node_modules/@edu/*)
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

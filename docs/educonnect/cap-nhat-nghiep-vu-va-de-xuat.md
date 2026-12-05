@@ -11,7 +11,7 @@ Ngày 10/11/2026. Tài liệu này cập nhật phần đã làm sau báo cáo r
 - Xét kết quả: bỏ mặc định Lên lớp/Tốt. Có bản nháp, chờ duyệt, đã duyệt; GVCN nhập rèn luyện và xác nhận số buổi nghỉ cả năm từ nguồn theo dõi của trường. Máy đề xuất dựa trên từng môn và dữ liệu đã xác nhận. Quản lý rà soát rồi duyệt; khi duyệt sẽ so lại dữ liệu mới nhất. Chuyển năm chỉ dùng kết quả đã duyệt.
 - Chuyển lớp: cả hai điểm thao tác dùng cùng service lưu lớp cũ/lớp mới, mốc thời gian, lý do, căn cứ và người thực hiện. Mốc bắt đầu của dữ liệu cũ chưa biết được giữ NULL; không tự bịa ngày lịch sử. Điểm lớp cũ được giữ lại. Đối chiếu/chuyển tiếp điểm khi đổi tổ hợp là bước cần làm tiếp.
 - Sửa điểm đã khóa: áp dụng cả với quản lý. Yêu cầu mở quyền có phạm vi người/lớp-môn, lý do, thời hạn 1–72 giờ, quản lý khác duyệt. Sửa điểm và cập nhật trung bình trong cùng giao dịch; nhật ký có trước/sau và lý do. Hồ sơ cuối năm đã duyệt cũng phải mở lại trước khi sửa dữ liệu môn.
-- Học liệu: chọn tệp trực tiếp cho giáo án, bài học, bài tập và bài nộp; chọn Cloudinary/MinIO bằng env. Xem `docs/luu-tru-tep.md`.
+- Học liệu: chọn tệp trực tiếp cho giáo án, bài học, bài tập và bài nộp; chọn Cloudinary/MinIO bằng env. Xem `docs/educonnect/luu-tru-tep.md`.
 
 ## Giới hạn cần giữ rõ
 

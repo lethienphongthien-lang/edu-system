@@ -8,7 +8,7 @@ Cloudinary dùng ba biến `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUD
 
 MinIO dùng `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`, `MINIO_REGION`. Endpoint nhận URL, ví dụ `https://files.example.edu.vn`, hoặc tên máy chủ kèm `MINIO_PORT`/`MINIO_USE_SSL`. Tạo bucket private trước; tài khoản dịch vụ cần quyền đọc/ghi/xóa đối tượng trong bucket. Endpoint phải truy cập được từ cả máy chủ và trình duyệt vì link tải là link ký ngắn hạn.
 
-Xem mẫu tại `app/.env.example`. Không đưa khóa bí mật vào biến `NEXT_PUBLIC_*`.
+Xem mẫu tại `apps/educonnect/.env.example`. Không đưa khóa bí mật vào biến `NEXT_PUBLIC_*`.
 
 ## Luồng sử dụng
 
@@ -28,7 +28,7 @@ Mỗi dòng `StoredFile` lưu provider, key và bucket của chính tệp. Thay 
 
 ## CSDL và triển khai
 
-Migration mới: `app/prisma/migrations/20261110190000_content_file_storage/migration.sql`. Tạo bảng StoredFile và thêm attachments cho bài nộp. Cần áp dụng migration, chạy Prisma generate rồi khởi động lại ứng dụng.
+Migration mới: `apps/educonnect/prisma/migrations/20261110190000_content_file_storage/migration.sql`. Tạo bảng StoredFile và thêm attachments cho bài nộp. Cần áp dụng migration, chạy Prisma generate rồi khởi động lại ứng dụng.
 
 Cũng có migration nghiệp vụ `20261110180000_academic_workflows` của phần việc trước. Chưa tự áp dụng vào CSDL đang dùng. Trong kiểm thử, phát hiện schema hiện có nhiều thay đổi cũ chưa được ghi đủ trong migration (khóa học kỳ, tokenVersion, ca học, thông báo, phụ huynh, một số trường thư viện); cần đối soát baseline hiện tại trước khi đưa lên môi trường khác. Không dùng db push --accept-data-loss trên CSDL thật để bỏ qua chênh lệch này.
 

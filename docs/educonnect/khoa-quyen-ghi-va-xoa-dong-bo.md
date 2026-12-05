@@ -1,6 +1,6 @@
 # Khóa quyền ghi của Cổng Đoàn và xóa lan truyền
 
-Migration `20261121000000_shared_delete_and_write_guard`. Đã kiểm thử bằng `app/tests/shared-rollover.integration.test.ts` (chạy trong CI cùng các test tích hợp khác).
+Migration `20261121000000_shared_delete_and_write_guard`. Đã kiểm thử bằng `apps/educonnect/tests/shared-rollover.integration.test.ts` (chạy trong CI cùng các test tích hợp khác).
 
 ## 1. Hai lớp chặn quyền ghi
 

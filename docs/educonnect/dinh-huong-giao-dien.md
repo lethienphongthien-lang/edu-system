@@ -4,7 +4,7 @@ Phạm vi: nghiên cứu dựa trên cấu trúc hiện tại của theme, trang
 
 ## Những điểm cần sửa trong cấu trúc hiện tại
 
-- `app/src/lib/theme.ts` đã có primary/background/surface/line nhưng chưa có màu riêng cho bề mặt tương tác và bề mặt nổi. Nhiều thành phần dùng `orange-*` được theme đổi sang màu chủ đạo: cần tách dần màu thương hiệu khỏi màu nghiệp vụ, tránh đổi cả cảnh báo sang xanh.
+- `apps/educonnect/src/lib/theme.ts` đã có primary/background/surface/line nhưng chưa có màu riêng cho bề mặt tương tác và bề mặt nổi. Nhiều thành phần dùng `orange-*` được theme đổi sang màu chủ đạo: cần tách dần màu thương hiệu khỏi màu nghiệp vụ, tránh đổi cả cảnh báo sang xanh.
 - Tổng quan quản lý đang dành khối lớn có nền xanh cho tiến độ sổ đầu bài; khối Cần theo dõi ít nổi bật hơn. Trên mobile, công việc cần xử lý xuất hiện sau thống kê và tiến độ.
 - Số tiết chưa ghi hiện bao gồm cả tiết chưa diễn ra trong ngày. Không dùng toàn bộ số này làm cảnh báo quá hạn hoặc gán mức độ khẩn cấp.
 - ClassCard dùng viền trái có màu sinh từ mã lớp; màu này không phản ánh ca học, trạng thái hoặc khối. Chữ GVCN/lớp trưởng còn bị cắt một dòng.

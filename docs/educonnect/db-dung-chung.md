@@ -41,7 +41,7 @@ npm run prisma:deploy      # áp dụng (lịch sử ở edu."_prisma_migrations
 Chuỗi migration cũ nằm ở `prisma/migrations-legacy/` (chỉ để tham khảo).
 
 ## Triển khai lên DB của khkt (một lần)
-1. Sao lưu: `scripts/ops/backup.sh` (đã gồm cả `public` và `edu`). **Khôi phục ghi đè cả hai schema.**
+1. Sao lưu: `apps/educonnect/scripts/ops/backup.sh` (đã gồm cả `public` và `edu`). **Khôi phục ghi đè cả hai schema.**
 2. Triển khai khkt trước (thêm giá trị enum `EXTERNAL`).
 3. `npm run prisma:status`, rồi `npm run prisma:deploy`.
 4. Nạp đoàn viên: `adopt-khkt-members.ts` (chạy thử → `--apply`).

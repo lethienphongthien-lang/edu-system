@@ -34,7 +34,7 @@ Khi cài EduConnect vào database riêng, tạo các bảng tài khoản `public
 
 Đã bổ sung 3 hồ sơ giáo viên bằng chính tài khoản BCH được chỉ định. Chỉ cấp vai trò giáo viên bộ môn, chưa tự phân công lớp/môn. Tài khoản đang khóa vẫn khóa; không đổi mật khẩu, tên đăng nhập hay chức danh BCH. Tài khoản BCH của học sinh được loại trừ và giữ tách biệt với tài khoản học sinh; không tạo giáo viên cho học sinh.
 
-Script bảo trì `app/scripts/adopt-union-teachers.ts --account=<username>` chỉ chuyển tài khoản được chỉ định, mặc định transaction rollback để xem trước; `--apply` mới ghi. Chặn tài khoản học sinh/đoàn viên và chặn trường hợp có hồ sơ học sinh trùng họ tên để tránh nhận nhầm. Có thể chạy lại mà không tạo hồ sơ trùng.
+Script bảo trì `apps/educonnect/scripts/adopt-union-teachers.ts --account=<username>` chỉ chuyển tài khoản được chỉ định, mặc định transaction rollback để xem trước; `--apply` mới ghi. Chặn tài khoản học sinh/đoàn viên và chặn trường hợp có hồ sơ học sinh trùng họ tên để tránh nhận nhầm. Có thể chạy lại mà không tạo hồ sơ trùng.
 
 ## Xác minh
 

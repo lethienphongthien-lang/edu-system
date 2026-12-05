@@ -1,39 +1,4 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Hướng dẫn nghiệp vụ chi tiết (EduConnect)
 
 ### Phiên bản thời khóa biểu theo tuần
 
@@ -41,7 +6,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 Không nhập ngày kết thúc: lịch trước tự hết hiệu lực trước tuần của lịch kế tiếp, trong phạm vi học kỳ. Chọn tuần trên lịch để xem phiên bản tương ứng; xuất Excel và sổ đầu bài dùng cùng phiên bản. Lịch hiện có được giữ thành phiên bản đầu tiên khi chạy migration. Không thể tạo hai phiên bản bắt đầu cùng tuần hoặc làm mất hiệu lực những ngày đã ghi sổ đầu bài.
 
-Kiểm thử (chạy trong thư mục `app`):
+Kiểm thử (chạy trong thư mục `apps/educonnect`):
 
 ```sh
 node --import tsx --test tests/timetable-versions.test.ts tests/auto-schedule.test.ts
@@ -64,7 +29,7 @@ Menu Thời khóa biểu dùng tên thống nhất cho các vai trò. Vào **L�
 
 Học sinh xem đúng lịch, SBD, chỗ ngồi của bản thân và tải ICS; giáo viên xem toàn bộ lịch công khai, lọc lịch mình coi thi và xuất Excel; quản lý có thêm sửa nháp, công bố, thu hồi và hủy. Lịch từng công bố sau khi hủy hiển thị trạng thái hủy cho người liên quan. Danh sách phòng có bản in và Excel kèm cột ký tên.
 
-Phân tích chi tiết: [Nghiệp vụ lịch thi](../docs/lich-thi-nghiep-vu.md).
+Phân tích chi tiết: [Nghiệp vụ lịch thi](lich-thi-nghiep-vu.md).
 
 ```sh
 RUN_DATABASE_TESTS=1 node --env-file=.env --import tsx --test tests/exam-planning.test.ts tests/exams.integration.test.ts

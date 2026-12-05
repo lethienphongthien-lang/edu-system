@@ -19,7 +19,7 @@ Database cấu hình trong hai tệp `.env` đang đồng bộ dữ liệu dùng
 ## Phát hiện cần xử lý
 
 1. Hàm `edu.sync_reconcile()` chỉ thấy được gọi trong test, chưa thấy lời gọi từ ứng dụng/cron của hai repository. Database không có bảng `cron.job`. Hàm này xử lý tình huống lớp năm sau thành lớp hiện hành mà không có thao tác ghi kích hoạt trigger. Cần nối vào tác vụ định kỳ và xác minh lịch production; không loại trừ có bộ lập lịch ngoài chưa được cung cấp.
-2. Build EduConnect cảnh báo `node:crypto` trong `app/src/lib/observability/report-error.ts` đi vào Edge instrumentation. Build vẫn thành công nhưng nhánh báo lỗi Edge cần được tách khỏi phụ thuộc Node và kiểm thử riêng.
+2. Build EduConnect cảnh báo `node:crypto` trong `apps/educonnect/src/lib/observability/report-error.ts` đi vào Edge instrumentation. Build vẫn thành công nhưng nhánh báo lỗi Edge cần được tách khỏi phụ thuộc Node và kiểm thử riêng.
 
 ## Giới hạn
 

@@ -1,7 +1,7 @@
 name: EduConnect - Database migrate (production)
 
 # Chạy tay. Luôn sao lưu trước, xem trạng thái, rồi mới áp dụng migration. Cần environment "production" (bật Required reviewers để có bước duyệt).
-# LƯU Ý: nếu DB production chưa có lịch sử migration (xem apps/educonnect/docs/trien-khai.md), dừng ở bước "status" và baseline trước, đừng ép chạy deploy.
+# LƯU Ý: nếu DB production chưa có lịch sử migration (xem docs/educonnect/trien-khai.md), dừng ở bước "status" và baseline trước, đừng ép chạy deploy.
 on:
   workflow_dispatch:
     inputs:

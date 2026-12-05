@@ -14,11 +14,11 @@
 
 ## Migration và lưu ý triển khai
 
-Migration mới: `app/prisma/migrations/20261113000000_security_integrity/migration.sql` (snapshot, extraAttempts, LoginThrottle).
+Migration mới: `apps/educonnect/prisma/migrations/20261113000000_security_integrity/migration.sql` (snapshot, extraAttempts, LoginThrottle).
 
 Không áp dụng vào database thật trong lần sửa này. Cần backup, kiểm tra baseline/schema thực tế rồi áp dụng migration trước khi phát hành code; đăng nhập phụ thuộc bảng LoginThrottle mới. Không tự chạy migrate reset/db push trên production.
 
-Thử dựng database trống bằng toàn bộ migration hiện có thất bại ở migration cũ `20261112200000_quiz_attempts`: thiếu `AssignmentSubmission.isLate`. Diff còn cho thấy các cấu trúc cũ khác chưa được ghi đầy đủ trong chuỗi migration. Không sửa checksum migration đã phát hành hoặc tự đánh dấu applied để bỏ qua. Cần đợt đối chiếu/baseline riêng theo `docs/trien-khai.md` trước khi triển khai từ đầu.
+Thử dựng database trống bằng toàn bộ migration hiện có thất bại ở migration cũ `20261112200000_quiz_attempts`: thiếu `AssignmentSubmission.isLate`. Diff còn cho thấy các cấu trúc cũ khác chưa được ghi đầy đủ trong chuỗi migration. Không sửa checksum migration đã phát hành hoặc tự đánh dấu applied để bỏ qua. Cần đợt đối chiếu/baseline riêng theo `docs/educonnect/trien-khai.md` trước khi triển khai từ đầu.
 
 Đã kiểm chứng migration mới bằng PostgreSQL tạm: khởi tạo schema hiện tại bằng db push chỉ trên database tạm, bỏ riêng ba thay đổi mới rồi chạy SQL migration mới với ON_ERROR_STOP; Prisma diff sau đó không có khác biệt.
 

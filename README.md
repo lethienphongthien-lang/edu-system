@@ -14,10 +14,15 @@ Monorepo for the school's digital education systems. One repository, one lockfil
 ```
 edu-system/
 ├── apps/
-│   ├── doan/
-│   └── educonnect/        (the Next.js app lives in apps/educonnect/app)
+│   ├── doan/              Next.js app (code only)
+│   └── educonnect/        Next.js app (code only)
 ├── packages/              shared code, imported as @edu/<name>
+├── docs/
+│   ├── doan/              documentation of each app
+│   └── educonnect/
 ├── .github/workflows/     all CI/CD, one file per app (path-filtered)
+├── docker-compose.yml     local PostgreSQL + MinIO
+├── Makefile               shortcuts (make help)
 ├── turbo.json             task pipeline (build, typecheck, lint, test)
 └── package.json           npm workspaces + root scripts
 ```
@@ -37,7 +42,7 @@ npm run build
 
 Run a script in one workspace: `npm run <script> -w @edu/doan`.
 Each app keeps its own `.env` (see its `.env.example`) and its own deployment config
-(Vercel Root Directory: `apps/doan` and `apps/educonnect/app`).
+(Vercel Root Directory: `apps/doan` and `apps/educonnect`).
 
 ## Conventions
 

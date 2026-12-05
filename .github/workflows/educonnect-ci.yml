@@ -5,6 +5,7 @@ on:
     paths:
       - "apps/educonnect/**"
       - "apps/doan/prisma/schema.prisma" # EduConnect sinh schema từ schema của Doan
+      - "docs/educonnect/openapi.json"
       - "packages/**"
       - "package.json"
       - "package-lock.json"
@@ -55,13 +56,13 @@ jobs:
       - name: Tài liệu OpenAPI không lệch so với mã
         run: |
           npm run openapi -w @edu/educonnect
-          git diff --exit-code apps/educonnect/docs/openapi.json || { echo "::error::docs/openapi.json cũ. Chạy 'npm run openapi -w @edu/educonnect' và commit."; exit 1; }
+          git diff --exit-code docs/educonnect/openapi.json || { echo "::error::docs/educonnect/openapi.json cũ. Chạy 'npm run openapi -w @edu/educonnect' và commit."; exit 1; }
       - run: npm run build -w @edu/educonnect
       - name: Cache Next.js
         uses: actions/cache@v4
         with:
-          path: apps/educonnect/app/.next/cache
-          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('apps/educonnect/app/src/**') }}
+          path: apps/educonnect/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('apps/educonnect/src/**') }}
           restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
   integration:
