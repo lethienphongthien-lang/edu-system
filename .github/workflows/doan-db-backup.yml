@@ -75,7 +75,7 @@ jobs:
           echo "BACKUP_NAME=$name" >> "$GITHUB_ENV"
 
       - name: Lưu bản sao lưu (giữ 7 ngày)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.BACKUP_NAME }}
           path: ${{ env.BACKUP_FILE }}
