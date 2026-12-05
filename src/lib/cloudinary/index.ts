@@ -7,8 +7,14 @@ const ROOT = "doan-sonha";
 export const isCloudinaryConfigured = () =>
   !!(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
 
+/** Địa chỉ phát ảnh/tệp của Cloudinary. Đổi được bằng CLOUDINARY_DELIVERY_BASE để thử bằng máy chủ giả. */
+export const deliveryBase = () => process.env.CLOUDINARY_DELIVERY_BASE || "https://res.cloudinary.com/";
+/** Địa chỉ API tải lên (trình duyệt tải thẳng). Đổi được bằng CLOUDINARY_API_BASE để thử. */
+export const apiBase = () => (process.env.CLOUDINARY_API_BASE || "https://api.cloudinary.com").replace(/\/$/, "");
+
 function configure() {
   cloudinary.config({
+    ...(process.env.CLOUDINARY_API_BASE ? { upload_prefix: process.env.CLOUDINARY_API_BASE } : {}),
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET,
