@@ -19,15 +19,6 @@
 
 Công nghệ chung: Next.js 16 · React 19 · TypeScript · PostgreSQL + Prisma 6 · Tailwind CSS 4 · Vercel.
 
-## Repository
-
-Cùng một nội dung được giữ ở hai tài khoản GitHub:
-
-- https://github.com/tranvanhuy-hichan/edu-system
-- https://github.com/lethienphongthien-lang/edu-system — bản mà Vercel của Cổng Đoàn đang build
-
-Khi đẩy code, đẩy lên cả hai để hai bản luôn giống nhau.
-
 ## Cấu trúc
 
 ```
