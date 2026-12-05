@@ -2,9 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "@/utils";
+import { foldVietnamese } from "@edu/utils";
 import { useT } from "@/lib/i18n/client";
 
-const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+const norm = (s: string) => foldVietnamese(s).toLowerCase();
 
 /** Ô chọn có tìm kiếm: gõ để lọc (không cần gõ dấu), ↑ ↓ để di chuyển, Enter để chọn, Esc để đóng. */
 export function SearchSelect({ value, options, onChange, placeholder, disabled, className }: {

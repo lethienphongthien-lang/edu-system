@@ -49,10 +49,10 @@ Run the following commands from the repository root:
 
 ```bash
 npm ci
-cp app/.env.example app/.env
+cp apps/educonnect/.env.example apps/educonnect/.env
 ```
 
-Edit `app/.env` with your database connections and a strong `JWT_SECRET`. `DATABASE_URL` is the application connection; `DIRECT_URL` must support Prisma migrations. A local PostgreSQL instance can use the same direct connection URL for both.
+Edit `apps/educonnect/.env` with your database connections and a strong `JWT_SECRET`. `DATABASE_URL` is the application connection; `DIRECT_URL` must support Prisma migrations. A local PostgreSQL instance can use the same direct connection URL for both.
 
 ```bash
 npm run prisma:generate
@@ -61,11 +61,11 @@ npm run seed
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Seeding loads demonstration data and accounts; use it with a development database. Account details are documented in [test accounts](docs/tai-khoan-test.json). Seed scripts may reset demo account passwords when rerun.
+Open [localhost:3000](http://localhost:3000). Seeding loads demonstration data and accounts; use it with a development database. Account details are documented in [test accounts](../../docs/educonnect/tai-khoan-test.json). Seed scripts may reset demo account passwords when rerun.
 
 ### Environment configuration
 
-The complete template is [app/.env.example](app/.env.example). Keep actual credentials in `app/.env` and outside version control.
+The complete template is [apps/educonnect/.env.example](.env.example). Keep actual credentials in `apps/educonnect/.env` and outside version control.
 
 | Variables | Purpose |
 | --- | --- |
@@ -92,7 +92,7 @@ Run these commands from the repository root unless stated otherwise.
 | `npm run typecheck` | Check TypeScript types. |
 | `npm test` | Run unit tests (no database needed). |
 | `npm run test:db --workspace=app` | Run integration tests; needs a seeded **disposable** PostgreSQL (see `make services`). |
-| `npm run openapi` | Regenerate `docs/openapi.json` from the Zod schemas. |
+| `npm run openapi` | Regenerate `docs/educonnect/openapi.json` from the Zod schemas. |
 | `make backup` | Encrypted `pg_dump` backup (see the operations guide). |
 | `npm run prisma:migrate` | Apply or create migrations during development. |
 | `npm run prisma:deploy` | Apply pending migrations during deployment. |
@@ -106,7 +106,7 @@ cd app
 node --import tsx --test tests/auto-schedule.test.ts tests/timetable-versions.test.ts tests/schedule-options.test.ts
 ```
 
-Database integration tests require `RUN_DATABASE_TESTS=1` and a configured, disposable test database. With `app/.env` pointing to that database, run:
+Database integration tests require `RUN_DATABASE_TESTS=1` and a configured, disposable test database. With `apps/educonnect/.env` pointing to that database, run:
 
 ```bash
 RUN_DATABASE_TESTS=1 node --env-file=.env --import tsx --test tests/exam-planning.test.ts tests/exams.integration.test.ts
@@ -135,7 +135,7 @@ EduConnect/
 
 ### Operations
 
-Production observability and recovery are built in: structured JSON logs (pino) with a per-request `x-request-id`, persistent error grouping at `/van-hanh` (admin only) plus optional Sentry, `/api/health` and `/api/ready` probes, a database-backed job queue with retries, shared rate limiting, security headers (CSP, HSTS), generated OpenAPI docs (`/api/docs`), GitHub Actions CI, and a nightly encrypted backup that is restore-tested. See the [operations runbook](docs/van-hanh.md).
+Production observability and recovery are built in: structured JSON logs (pino) with a per-request `x-request-id`, persistent error grouping at `/van-hanh` (admin only) plus optional Sentry, `/api/health` and `/api/ready` probes, a database-backed job queue with retries, shared rate limiting, security headers (CSP, HSTS), generated OpenAPI docs (`/api/docs`), GitHub Actions CI, and a nightly encrypted backup that is restore-tested. See the [operations runbook](../../docs/educonnect/van-hanh.md).
 
 ### Deployment and documentation
 
@@ -148,17 +148,17 @@ npm run build
 npm run start --workspace=app
 ```
 
-For existing databases, review the [deployment guide](docs/trien-khai.md) first: it records migration-history and baseline considerations. Configure environment variables on the deployment platform and provision the selected storage provider separately.
+For existing databases, review the [deployment guide](../../docs/educonnect/trien-khai.md) first: it records migration-history and baseline considerations. Configure environment variables on the deployment platform and provision the selected storage provider separately.
 
 Additional documentation is maintained in Vietnamese:
 
-- [Requirements](docs/phan-tich-yeu-cau.md)
-- [Architecture and layering](docs/kien-truc-phan-tang.md)
-- [File storage](docs/luu-tru-tep.md)
-- [Exam scheduling workflows](docs/lich-thi-nghiep-vu.md)
-- [Operations runbook: logs, errors, backup and restore](docs/van-hanh.md)
-- [Mobile interface](docs/giao-dien-mobile.md)
-- [Detailed application workflows](app/README.md)
+- [Requirements](../../docs/educonnect/phan-tich-yeu-cau.md)
+- [Architecture and layering](../../docs/educonnect/kien-truc-phan-tang.md)
+- [File storage](../../docs/educonnect/luu-tru-tep.md)
+- [Exam scheduling workflows](../../docs/educonnect/lich-thi-nghiep-vu.md)
+- [Operations runbook: logs, errors, backup and restore](../../docs/educonnect/van-hanh.md)
+- [Mobile interface](../../docs/educonnect/giao-dien-mobile.md)
+- [Detailed application workflows](../../docs/educonnect/nghiep-vu-chi-tiet.md)
 
 ---
 
@@ -204,10 +204,10 @@ Chạy các lệnh sau tại thư mục gốc repository:
 
 ```bash
 npm ci
-cp app/.env.example app/.env
+cp apps/educonnect/.env.example apps/educonnect/.env
 ```
 
-Cập nhật `app/.env` với kết nối cơ sở dữ liệu và `JWT_SECRET` đủ mạnh. `DATABASE_URL` phục vụ ứng dụng; `DIRECT_URL` cần hỗ trợ migration của Prisma. Với PostgreSQL cục bộ, có thể dùng cùng một URL kết nối trực tiếp cho cả hai biến.
+Cập nhật `apps/educonnect/.env` với kết nối cơ sở dữ liệu và `JWT_SECRET` đủ mạnh. `DATABASE_URL` phục vụ ứng dụng; `DIRECT_URL` cần hỗ trợ migration của Prisma. Với PostgreSQL cục bộ, có thể dùng cùng một URL kết nối trực tiếp cho cả hai biến.
 
 ```bash
 npm run prisma:generate
@@ -216,11 +216,11 @@ npm run seed
 npm run dev
 ```
 
-Truy cập [localhost:3000](http://localhost:3000). Lệnh seed tạo dữ liệu và tài khoản minh họa, dành cho cơ sở dữ liệu phát triển. Xem thông tin đăng nhập tại [danh sách tài khoản thử nghiệm](docs/tai-khoan-test.json). Chạy lại seed có thể đặt lại mật khẩu tài khoản mẫu.
+Truy cập [localhost:3000](http://localhost:3000). Lệnh seed tạo dữ liệu và tài khoản minh họa, dành cho cơ sở dữ liệu phát triển. Xem thông tin đăng nhập tại [danh sách tài khoản thử nghiệm](../../docs/educonnect/tai-khoan-test.json). Chạy lại seed có thể đặt lại mật khẩu tài khoản mẫu.
 
 ### Cấu hình môi trường
 
-Mẫu cấu hình đầy đủ nằm tại [app/.env.example](app/.env.example). Lưu thông tin xác thực thực tế trong `app/.env`, không đưa vào quản lý phiên bản.
+Mẫu cấu hình đầy đủ nằm tại [apps/educonnect/.env.example](.env.example). Lưu thông tin xác thực thực tế trong `apps/educonnect/.env`, không đưa vào quản lý phiên bản.
 
 | Biến môi trường | Mục đích |
 | --- | --- |
@@ -257,7 +257,7 @@ cd app
 node --import tsx --test tests/auto-schedule.test.ts tests/timetable-versions.test.ts tests/schedule-options.test.ts
 ```
 
-Kiểm thử tích hợp cơ sở dữ liệu yêu cầu `RUN_DATABASE_TESTS=1` và một database thử nghiệm riêng, có thể xóa sau khi dùng. Sau khi cấu hình `app/.env` trỏ tới database này, chạy:
+Kiểm thử tích hợp cơ sở dữ liệu yêu cầu `RUN_DATABASE_TESTS=1` và một database thử nghiệm riêng, có thể xóa sau khi dùng. Sau khi cấu hình `apps/educonnect/.env` trỏ tới database này, chạy:
 
 ```bash
 RUN_DATABASE_TESTS=1 node --env-file=.env --import tsx --test tests/exam-planning.test.ts tests/exams.integration.test.ts
@@ -286,7 +286,7 @@ EduConnect/
 
 ### Vận hành
 
-Hệ thống có sẵn khả năng quan sát và phục hồi cho production: log JSON có cấu trúc (pino) kèm `x-request-id` cho từng yêu cầu, gom lỗi bền vững tại `/van-hanh` (chỉ ADMIN) cùng Sentry tuỳ chọn, endpoint `/api/health` và `/api/ready`, hàng đợi tác vụ nền trong DB có thử lại, giới hạn tốc độ dùng chung, header bảo mật (CSP, HSTS), tài liệu OpenAPI tự sinh (`/api/docs`), CI bằng GitHub Actions và sao lưu mã hoá hằng đêm có khôi phục thử. Xem [hướng dẫn vận hành](docs/van-hanh.md).
+Hệ thống có sẵn khả năng quan sát và phục hồi cho production: log JSON có cấu trúc (pino) kèm `x-request-id` cho từng yêu cầu, gom lỗi bền vững tại `/van-hanh` (chỉ ADMIN) cùng Sentry tuỳ chọn, endpoint `/api/health` và `/api/ready`, hàng đợi tác vụ nền trong DB có thử lại, giới hạn tốc độ dùng chung, header bảo mật (CSP, HSTS), tài liệu OpenAPI tự sinh (`/api/docs`), CI bằng GitHub Actions và sao lưu mã hoá hằng đêm có khôi phục thử. Xem [hướng dẫn vận hành](../../docs/educonnect/van-hanh.md).
 
 ### Triển khai và tài liệu
 
@@ -299,14 +299,14 @@ npm run build
 npm run start --workspace=app
 ```
 
-Với database đã có dữ liệu, đọc [hướng dẫn triển khai](docs/trien-khai.md) trước để đối chiếu lịch sử migration và các lưu ý về baseline. Khai báo biến môi trường trên nền tảng triển khai và thiết lập riêng dịch vụ lưu trữ đã chọn.
+Với database đã có dữ liệu, đọc [hướng dẫn triển khai](../../docs/educonnect/trien-khai.md) trước để đối chiếu lịch sử migration và các lưu ý về baseline. Khai báo biến môi trường trên nền tảng triển khai và thiết lập riêng dịch vụ lưu trữ đã chọn.
 
 Tài liệu tham khảo:
 
-- [Phân tích yêu cầu](docs/phan-tich-yeu-cau.md)
-- [Kiến trúc và phân tầng](docs/kien-truc-phan-tang.md)
-- [Lưu trữ tệp](docs/luu-tru-tep.md)
-- [Nghiệp vụ lịch thi](docs/lich-thi-nghiep-vu.md)
-- [Hướng dẫn vận hành: log, lỗi, sao lưu và khôi phục](docs/van-hanh.md)
-- [Giao diện trên thiết bị di động](docs/giao-dien-mobile.md)
-- [Hướng dẫn nghiệp vụ chi tiết](app/README.md)
+- [Phân tích yêu cầu](../../docs/educonnect/phan-tich-yeu-cau.md)
+- [Kiến trúc và phân tầng](../../docs/educonnect/kien-truc-phan-tang.md)
+- [Lưu trữ tệp](../../docs/educonnect/luu-tru-tep.md)
+- [Nghiệp vụ lịch thi](../../docs/educonnect/lich-thi-nghiep-vu.md)
+- [Hướng dẫn vận hành: log, lỗi, sao lưu và khôi phục](../../docs/educonnect/van-hanh.md)
+- [Giao diện trên thiết bị di động](../../docs/educonnect/giao-dien-mobile.md)
+- [Hướng dẫn nghiệp vụ chi tiết](../../docs/educonnect/nghiep-vu-chi-tiet.md)

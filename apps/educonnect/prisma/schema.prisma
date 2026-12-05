@@ -1,0 +1,2691 @@
+// =====================================================================================
+// TỆP ĐƯỢC SINH TỰ ĐỘNG bởi scripts/build-schema.mjs — KHÔNG SỬA TAY.
+//   Sửa phần EduConnect ở prisma/edu.prisma, rồi chạy: npm run db:schema
+//   Phần "Doan*" là bản sao schema Cổng thông tin Đoàn (khkt) lấy trực tiếp từ apps/doan/prisma/schema.prisma.
+// Hai schema Postgres: "edu" (bảng của EduConnect) và "public" (bảng của khkt, EduConnect chỉ tham chiếu).
+// QUY TẮC: không chạy migrate/db push của EduConnect lên "public" (xem docs/db-dung-chung.md).
+// =====================================================================================
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+  schemas   = ["public", "edu"]
+}
+
+// ───────────── EduConnect (schema "edu") ─────────────
+enum Role {
+  ADMIN
+  PRINCIPAL
+  VICE_PRINCIPAL
+  HOMEROOM_TEACHER
+  SUBJECT_TEACHER
+  LIBRARIAN
+  STUDENT
+  @@schema("edu")
+}
+
+enum ScoreType {
+  THUONG_XUYEN
+  GIUA_KY
+  CUOI_KY
+  @@schema("edu")
+}
+
+enum AssessmentType {
+  SCORE
+  COMMENT
+  @@schema("edu")
+}
+
+enum AssessmentOutcome {
+  DAT
+  CHUA_DAT
+  @@schema("edu")
+}
+
+enum ReviewStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  @@schema("edu")
+}
+
+enum PromotionResult {
+  CHUA_DU_DIEU_KIEN
+  LEN_LOP
+  O_LAI
+  THI_LAI
+  @@schema("edu")
+}
+
+enum LoanStatus {
+  BORROWED
+  RETURNED
+  PARTIALLY_RETURNED
+  OVERDUE
+  LOST
+  @@schema("edu")
+}
+
+enum BookCopyStatus {
+  AVAILABLE
+  BORROWED
+  LOST
+  @@schema("edu")
+}
+
+enum PromotionJobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+  @@schema("edu")
+}
+
+enum StudyShift {
+  MORNING
+  AFTERNOON
+  @@schema("edu")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  /// Tài khoản đăng nhập DÙNG CHUNG với Cổng thông tin Đoàn (bảng public."User"): tên đăng nhập, mật khẩu,
+  /// trạng thái khoá và cờ "phải đổi mật khẩu" chỉ lưu ở đó. Bảng này chỉ giữ phần riêng của EduConnect.
+  accountId    String   @unique
+  account      DoanUser @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  /// Email liên hệ/đăng nhập phụ (vd quản trị viên cũ). Không phải khoá đăng nhập chính.
+  email        String   @unique
+  roles        Role[]
+  isActive     Boolean  @default(true)
+  tokenVersion Int      @default(1)
+  /// Lần đăng nhập thành công gần nhất (phục vụ rà soát tài khoản lâu không dùng).
+  lastLoginAt      DateTime?
+  /// Mọi phiên đăng nhập cấp TRƯỚC thời điểm này đều vô hiệu ("đăng xuất mọi nơi", kể cả phiên cũ chưa có bản ghi).
+  tokensValidAfter DateTime?
+  /// Đăng nhập sai liên tiếp; quá ngưỡng thì khoá tạm đến lockedUntil.
+  failedLogins     Int       @default(0)
+  lockedUntil      DateTime?
+  /// Đã xem hướng dẫn lần đầu theo vai trò.
+  onboardedAt      DateTime?
+  teacher      Teacher?
+  student      Student?
+  notifications Notification[]
+  sessions     UserSession[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@schema("edu")
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  actorEmail String
+  action     String
+  targetType String
+  beforeData Json?
+  afterData  Json?
+  reason     String?
+  targetId   String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorEmail])
+  @@index([targetType, createdAt])
+  @@schema("edu")
+}
+
+model AcademicYear {
+  id             String                    @id @default(cuid())
+  yearName       String                    @unique // vd "2026-2027"
+  /// Năm học tương ứng ở Cổng Đoàn (public."SchoolYear".startYear): 2026 = 2026-2027. Trigger giữ ngày bắt đầu/kết thúc/kỳ khớp hai bên.
+  schoolYear     Int?                      @unique
+  doanYear       DoanSchoolYear?           @relation(fields: [schoolYear], references: [startYear], onDelete: SetNull)
+  startDate      DateTime
+  endDate        DateTime
+  terms          AcademicTerm[]
+  classes        SchoolClass[]
+  enrollments    StudentClassEnrollment[]
+  yearEndResults YearEndResult[]
+  @@schema("edu")
+}
+
+model AcademicTerm {
+  examEvents ExamEvent[]
+  id                 String                   @id @default(cuid())
+  academicYearId     String
+  academicYear       AcademicYear             @relation(fields: [academicYearId], references: [id])
+  termName           String // "HK1" | "HK2"
+  startDate          DateTime
+  endDate            DateTime
+  isLocked           Boolean                  @default(false)
+  lockedAt           DateTime?
+  lockedBy           String?
+  // Khóa xem điểm: học sinh và phụ huynh không xem được điểm học kỳ này (giáo viên vẫn nhập, quản lý vẫn xem)
+  gradesHidden       Boolean                  @default(false)
+  gradesHiddenAt     DateTime?
+  gradesHiddenBy     String?
+  gradesHiddenNote   String?
+  assignments        ClassSubjectAssignment[]
+  scoreEntries       ScoreEntry[]
+  subjectAverages    SubjectTermAverage[]
+  timetableSlots     TimetableSlot[]
+  timetableVersions  TimetableVersion[]
+  scoreWeightConfig  ScoreWeightConfig?
+  emulationScores    ClassEmulationScore[]
+
+  @@unique([academicYearId, termName])
+  @@schema("edu")
+}
+
+model GradeLevel {
+  examEvents ExamEvent[]
+  id        String        @id @default(cuid())
+  gradeName String        @unique // "Khối 10" | "Khối 11" | "Khối 12"
+  sortOrder Int
+  classes   SchoolClass[]
+  questions Question[]
+  libraryLessons LibraryLesson[]
+  importJobs ImportJob[]
+  @@schema("edu")
+}
+
+model Room {
+  examRooms ExamRoom[]
+  id             String          @id @default(cuid())
+  roomName       String          @unique
+  roomType       String // THUONG | THI_NGHIEM | MAY_TINH ...
+  capacity       Int
+  classes        SchoolClass[]
+  timetableSlots TimetableSlot[]
+  @@schema("edu")
+}
+
+model Subject {
+  assessmentType AssessmentType @default(SCORE)
+  annualPeriods Int @default(70)
+  classes ClassSubject[]
+  examPapers ExamPaper[]
+  id                    String                    @id @default(cuid())
+  subjectName           String                    @unique
+  defaultPeriodsPerWeek Int
+  assignments           ClassSubjectAssignment[]
+  teachers              TeacherSubject[]
+  questions             Question[]
+  libraryLessons        LibraryLesson[]
+  importJobs            ImportJob[]
+  @@schema("edu")
+}
+
+model Teacher {
+  invigilations ExamInvigilation[]
+  questions Question[]
+  libraryLessons LibraryLesson[]
+  importJobs ImportJob[]
+  id              String                    @id @default(cuid())
+  code            String?                   @unique
+  userId          String                    @unique
+  user            User                      @relation(fields: [userId], references: [id])
+  fullName        String
+  phone           String?
+  gender          String? // MALE | FEMALE | OTHER
+  dob             DateTime?
+  contactEmail    String? // email liên hệ (khác email đăng nhập)
+  address         String?
+  idNumber        String? // CCCD/CMND
+  degree          String? // trình độ / bằng cấp
+  startDate       DateTime? // ngày bắt đầu công tác
+  note            String?
+  subjects        TeacherSubject[] // các môn giáo viên được phụ trách (chỉ được phân công dạy các môn này)
+  homeroomClasses SchoolClass[]
+  assignments     ClassSubjectAssignment[]
+  @@schema("edu")
+}
+
+model TeacherSubject {
+  teacherId String
+  teacher   Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([teacherId, subjectId])
+
+  @@index([subjectId])
+  @@schema("edu")
+}
+
+model Student {
+  youth StudentYouth?
+  examViolations ExamViolation[]
+  quizAttempts QuizAttempt[]
+  examSeats ExamSeat[]
+  assessments StudentAssessment[]
+  transfers ClassTransfer[]
+  periodAbsences ClassPeriodAbsence[]
+  id              String                   @id @default(cuid())
+  code            String?                  @unique
+  userId          String                   @unique
+  user            User                     @relation(fields: [userId], references: [id])
+  /// Hồ sơ đoàn viên tương ứng ở Cổng thông tin Đoàn (null: học sinh chưa có hồ sơ bên đó).
+  memberId        String?                  @unique
+  member          DoanMember?              @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  fullName        String
+  dob             DateTime?
+  guardianName    String?
+  guardianPhone   String?
+  gender          String? // MALE | FEMALE | OTHER
+  birthPlace      String?
+  ethnicity       String?
+  idNumber        String? // CCCD/CMND
+  phone           String?
+  contactEmail    String?
+  address         String?
+  guardianRelation String?
+  guardianEmail   String?
+  guardianJob     String?
+  note            String?
+  enrollments     StudentClassEnrollment[]
+  monitorOf       SchoolClass[]            @relation("ClassMonitor")
+  academicDeputyOf ClassAcademicDeputy[]
+  lessonPostViews LessonPostView[]
+  submissions     AssignmentSubmission[]
+  scoreEntries    ScoreEntry[]
+  subjectAverages SubjectTermAverage[]
+  loans           LibraryLoan[]
+  yearEndResults  YearEndResult[]
+  @@schema("edu")
+}
+
+model SchoolClass {
+  subjects ClassSubject[]
+  roomId            String?
+  room              Room? @relation(fields: [roomId], references: [id])
+  id                String                   @id @default(cuid())
+  className         String // "10A1"
+  /// Chi đoàn tương ứng ở Cổng Đoàn (chi đoàn CHÍNH LÀ lớp). Chỉ lớp của năm học hiện hành được đồng bộ.
+  departmentId      String?
+  doanDepartment    DoanDepartment?          @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  gradeLevelId      String
+  gradeLevel        GradeLevel               @relation(fields: [gradeLevelId], references: [id])
+  academicYearId    String
+  academicYear      AcademicYear             @relation(fields: [academicYearId], references: [id])
+  homeroomTeacherId String?
+  homeroomTeacher   Teacher?                 @relation(fields: [homeroomTeacherId], references: [id])
+  monitorStudentId  String? // lớp trưởng: chọn sau khi lớp đã có học sinh
+  monitorStudent    Student?                 @relation("ClassMonitor", fields: [monitorStudentId], references: [id], onDelete: SetNull)
+  shift             StudyShift               @default(MORNING)
+  enrollments       StudentClassEnrollment[]
+  assignments       ClassSubjectAssignment[]
+  timetableSlots    TimetableSlot[]
+  periodLogs        ClassPeriodLog[]
+  timetableActivities TimetableActivity[]
+  emulationScores   ClassEmulationScore[]
+  academicDeputies  ClassAcademicDeputy[]
+
+  @@unique([className, academicYearId])
+  @@unique([academicYearId, departmentId])
+  @@unique([academicYearId, roomId, shift])
+
+  @@index([gradeLevelId])
+  @@index([homeroomTeacherId])
+  @@schema("edu")
+}
+
+/// Lớp phó học tập: chỉ có ở EduConnect (không đồng bộ Cổng Đoàn), một lớp có thể có nhiều.
+model ClassAcademicDeputy {
+  id            String      @id @default(cuid())
+  schoolClassId String
+  schoolClass   SchoolClass @relation(fields: [schoolClassId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+
+  @@unique([schoolClassId, studentId])
+  @@index([studentId])
+  @@schema("edu")
+}
+
+model StudentClassEnrollment {
+  currentClassSince DateTime? @default(now())
+  id             String       @id @default(cuid())
+  studentId      String
+  student        Student      @relation(fields: [studentId], references: [id])
+  schoolClassId  String
+  schoolClass    SchoolClass  @relation(fields: [schoolClassId], references: [id])
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+
+  @@unique([studentId, academicYearId])
+
+  @@index([schoolClassId, academicYearId])
+  @@schema("edu")
+}
+
+model ClassSubject {
+  schoolClassId String
+  schoolClass SchoolClass @relation(fields: [schoolClassId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject Subject @relation(fields: [subjectId], references: [id])
+  assignments ClassSubjectAssignment[]
+
+  @@id([schoolClassId, subjectId])
+  @@schema("edu")
+}
+
+model ClassSubjectAssignment {
+  assessments StudentAssessment[]
+  curriculum ClassSubject @relation(fields: [schoolClassId, subjectId], references: [schoolClassId, subjectId])
+  id              String       @id @default(cuid())
+  schoolClassId   String
+  schoolClass     SchoolClass  @relation(fields: [schoolClassId], references: [id])
+  subjectId       String
+  subject         Subject      @relation(fields: [subjectId], references: [id])
+  teacherId       String
+  teacher         Teacher      @relation(fields: [teacherId], references: [id])
+  academicTermId  String
+  academicTerm    AcademicTerm @relation(fields: [academicTermId], references: [id])
+  lessonPosts     LessonPost[]
+  lessonPlans     LessonPlan[]
+  scoreEntries    ScoreEntry[]
+  subjectAverages SubjectTermAverage[]
+  timetableSlots  TimetableSlot[]
+
+  @@unique([schoolClassId, subjectId, academicTermId]) // 1 môn/lớp/kỳ chỉ 1 GV
+
+  @@index([teacherId, academicTermId])
+  @@index([subjectId])
+  @@schema("edu")
+}
+
+/// Bài học. Bài tập (Exercise) là phần đính kèm của một bài học, không đứng riêng.
+model LessonPost {
+  id           String                  @id @default(cuid())
+  assignmentId String
+  assignment   ClassSubjectAssignment  @relation(fields: [assignmentId], references: [id])
+  title        String
+  content      String
+  attachments  Json? // mảng url đính kèm
+  views        LessonPostView[]
+  exercises    Exercise[]
+  sourceLessonId String? // bài học trong kho mà bản này được đăng từ đó
+  createdAt    DateTime                @default(now())
+
+  @@index([sourceLessonId])
+
+  @@index([assignmentId])
+  @@schema("edu")
+}
+
+/// Bài tập thuộc một bài học (tab "Bài tập" trong bài học). quizMode=true: bài trắc nghiệm gồm các câu hỏi lấy từ ngân hàng câu hỏi, hệ thống tự chấm.
+model Exercise {
+  id           String                 @id @default(cuid())
+  lessonPostId String
+  lessonPost   LessonPost             @relation(fields: [lessonPostId], references: [id])
+  title        String
+  content      String
+  attachments  Json?
+  dueDate      DateTime?
+  quizMode     Boolean                @default(false)
+  showAnswers  String                 @default("AFTER_DUE") // AFTER_SUBMIT | AFTER_DUE | NEVER: khi nào học sinh thấy đáp án đúng
+  maxAttempts  Int                    @default(1) // số lần làm tối đa
+  attemptScoring String               @default("BEST") // BEST = lấy điểm cao nhất | LAST = lấy lần làm cuối
+  timeLimitMinutes Int                @default(0) // phút; 0 = không giới hạn, hết giờ tự nộp
+  allowReview  Boolean                @default(true) // cho học sinh xem lại bài sau khi hoàn thành
+  attempts     QuizAttempt[]
+  shuffleQuestions Boolean            @default(false) // mỗi học sinh một thứ tự câu hỏi khác nhau (cố định theo học sinh)
+  shuffleOptions   Boolean            @default(false) // mỗi học sinh một thứ tự đáp án khác nhau
+  secureMode   Boolean                @default(false) // chế độ thi nghiêm túc: toàn màn hình, giám sát chuyển tab/ứng dụng
+  maxViolations Int                   @default(3) // số vi phạm tối đa trước khi tự động nộp bài (0 = chỉ ghi nhận, không tự nộp)
+  violations   ExamViolation[]
+  questions    ExerciseQuestion[]
+  submissions  AssignmentSubmission[]
+  sourceExerciseId String? // bài tập mẫu trong kho mà bản này được đăng từ đó
+  createdAt    DateTime               @default(now())
+
+  @@index([lessonPostId])
+  @@schema("edu")
+}
+
+/// Ngân hàng câu hỏi: mỗi câu thuộc riêng một giáo viên (không chia sẻ), gắn với môn + khối.
+/// type: SINGLE_CHOICE (chọn 1 đáp án) | TRUE_FALSE_GROUP (cụm Đúng/Sai: các ý a, b, c, d) | SHORT_ANSWER (điền đáp án) | PASSAGE (đoạn văn + câu hỏi con, parentId)
+/// content/ảnh: Markdown + LaTeX ($...$). answerKey (SHORT_ANSWER): { mode: "NUMBER" | "TEXT", answers: string[], tolerance: number }
+model Question {
+  id           String             @id @default(cuid())
+  teacherId    String
+  teacher      Teacher            @relation(fields: [teacherId], references: [id])
+  subjectId    String
+  subject      Subject            @relation(fields: [subjectId], references: [id])
+  gradeLevelId String?
+  gradeLevel   GradeLevel?        @relation(fields: [gradeLevelId], references: [id])
+  type         String
+  content      String
+  images       Json? // mảng url ảnh đính kèm câu hỏi
+  topic        String? // chương / bài
+  difficulty   String             @default("MEDIUM") // EASY | MEDIUM | HARD
+  explanation  String? // lời giải / giải thích, hiện cùng đáp án đúng
+  answerKey    Json?
+  parentId     String?
+  parent       Question?          @relation("PassageChildren", fields: [parentId], references: [id])
+  children     Question[]         @relation("PassageChildren")
+  order        Int                @default(0)
+  archivedAt   DateTime? // "xóa" = lưu trữ, bài tập cũ vẫn tham chiếu được
+  libraryLessonId String? // thuộc bài học nào trong kho (null = chưa phân bài)
+  libraryLesson   LibraryLesson? @relation(fields: [libraryLessonId], references: [id])
+  reviewStatus    String   @default("READY") // READY | NEEDS_REVIEW (câu AI trích xuất chưa được giáo viên duyệt: chưa dùng được trong bài tập)
+  reviewNote      String?
+  importJobId     String?
+  options      QuestionOption[]
+  exercises    ExerciseQuestion[]
+  libraryExercises LibraryExerciseQuestion[]
+  answers      StudentAnswer[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([teacherId, subjectId, archivedAt])
+  @@index([libraryLessonId])
+  @@index([importJobId])
+
+  @@index([subjectId, gradeLevelId])
+  @@schema("edu")
+}
+
+model QuestionOption {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  label      String // A-D hoặc a-d
+  content    String
+  images     Json?
+  isCorrect  Boolean  @default(false)
+  order      Int      @default(0)
+
+  @@index([questionId])
+  @@schema("edu")
+}
+
+/// Câu hỏi được chọn vào một bài tập: thứ tự + số điểm riêng của câu trong bài đó.
+model ExerciseQuestion {
+  id         String   @id @default(cuid())
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id])
+  order      Int
+  points     Float    @default(1)
+
+  @@unique([exerciseId, questionId])
+  @@schema("edu")
+}
+
+/// Ngân hàng bài học: bài học mẫu riêng của từng giáo viên, theo môn + khối. Đăng cho lớp = sao chép thành LessonPost.
+model LibraryLesson {
+  id           String                  @id @default(cuid())
+  teacherId    String
+  teacher      Teacher                 @relation(fields: [teacherId], references: [id])
+  subjectId    String
+  subject      Subject                 @relation(fields: [subjectId], references: [id])
+  gradeLevelId String
+  gradeLevel   GradeLevel              @relation(fields: [gradeLevelId], references: [id])
+  title        String
+  content      String                  @default("")
+  attachments  Json?
+  orderNo      Int                     @default(0) // thứ tự trong môn + khối: "các bài học trước" là các bài có orderNo nhỏ hơn
+  archivedAt   DateTime?
+  questions    Question[]
+  exercises    LibraryExercise[]
+  sourceOf     LibraryExerciseSource[]
+  importJobs   ImportJob[]
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  @@index([teacherId, subjectId, gradeLevelId, archivedAt])
+  @@schema("edu")
+}
+
+/// Bài tập mẫu của một bài học trong kho. kind: NORMAL (câu hỏi của chính bài học) | REVIEW (bài ôn tập, lấy câu hỏi từ các bài học đã liên kết).
+model LibraryExercise {
+  id           String                    @id @default(cuid())
+  lessonId     String
+  lesson       LibraryLesson             @relation(fields: [lessonId], references: [id])
+  title        String
+  kind         String                    @default("NORMAL")
+  quizMode     Boolean                   @default(true)
+  instructions String                    @default("")
+  attachments  Json?
+  showAnswers  String                    @default("AFTER_DUE")
+  maxAttempts  Int                       @default(1)
+  attemptScoring String                  @default("BEST")
+  timeLimitMinutes Int                   @default(0)
+  allowReview  Boolean                   @default(true)
+  shuffleQuestions Boolean               @default(false)
+  shuffleOptions   Boolean               @default(false)
+  secureMode   Boolean                   @default(false)
+  maxViolations Int                      @default(3)
+  orderNo      Int                       @default(0)
+  archivedAt   DateTime?
+  questions    LibraryExerciseQuestion[]
+  sources      LibraryExerciseSource[]
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  @@schema("edu")
+}
+
+model LibraryExerciseQuestion {
+  id         String          @id @default(cuid())
+  exerciseId String
+  exercise   LibraryExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question        @relation(fields: [questionId], references: [id])
+  order      Int
+  points     Float           @default(1)
+
+  @@unique([exerciseId, questionId])
+  @@schema("edu")
+}
+
+/// Bài ôn tập liên kết với các bài học trước.
+model LibraryExerciseSource {
+  exerciseId String
+  exercise   LibraryExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  lessonId   String
+  lesson     LibraryLesson   @relation(fields: [lessonId], references: [id])
+
+  @@id([exerciseId, lessonId])
+  @@schema("edu")
+}
+
+/// Phiên nhập câu hỏi/đề kiểm tra từ tệp bằng AI. kind: QUESTIONS | TEST. status: PENDING | RUNNING | DONE | FAILED.
+model ImportJob {
+  id                String         @id @default(cuid())
+  teacherId         String
+  teacher           Teacher        @relation(fields: [teacherId], references: [id])
+  kind              String
+  status            String         @default("PENDING")
+  fileName          String
+  fileId            String
+  subjectId         String
+  subject           Subject        @relation(fields: [subjectId], references: [id])
+  gradeLevelId      String
+  gradeLevel        GradeLevel     @relation(fields: [gradeLevelId], references: [id])
+  libraryLessonId   String?
+  libraryLesson     LibraryLesson? @relation(fields: [libraryLessonId], references: [id])
+  libraryExerciseId String? // TEST: bài tập mẫu được tạo từ đề
+  questionCount     Int            @default(0)
+  flaggedCount      Int            @default(0)
+  warnings          Json?
+  error             String?
+  createdAt         DateTime       @default(now())
+  finishedAt        DateTime?
+
+  @@index([teacherId, createdAt])
+  @@schema("edu")
+}
+
+/// Một lượt làm bài trắc nghiệm của học sinh (bắt đầu lúc startedAt, nộp lúc submittedAt). Dùng để đếm số lần làm, tính giờ phía máy chủ và lưu lịch sử điểm.
+model QuizAttempt {
+  id            String    @id @default(cuid())
+  exerciseId    String
+  exercise      Exercise  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  attemptNo     Int
+  startedAt     DateTime  @default(now())
+  submittedAt   DateTime?
+  grade         Float?
+  isLate        Boolean   @default(false)
+  autoSubmitted Boolean   @default(false)
+  snapshot      Json? // đề, đáp án và kết quả từng lượt; chỉ đọc phía quản lý
+  overtime      Boolean   @default(false) // nộp sau khi hết giờ làm bài
+
+  @@unique([exerciseId, studentId, attemptNo])
+
+  @@index([studentId])
+  @@schema("edu")
+}
+
+/// Vi phạm ghi nhận khi học sinh làm bài ở chế độ thi nghiêm túc. type: EXIT_FULLSCREEN | TAB_SWITCH | WINDOW_BLUR | MOUSE_LEAVE | RELOAD
+model ExamViolation {
+  id         String   @id @default(cuid())
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  type       String
+  detail     String?
+  createdAt  DateTime @default(now())
+
+  @@index([exerciseId, studentId])
+  @@schema("edu")
+}
+
+model LessonPostView {
+  id           String     @id @default(cuid())
+  lessonPostId String
+  lessonPost   LessonPost @relation(fields: [lessonPostId], references: [id])
+  studentId    String
+  student      Student    @relation(fields: [studentId], references: [id])
+  viewedAt     DateTime   @default(now())
+
+  @@unique([lessonPostId, studentId])
+
+  @@index([studentId])
+  @@schema("edu")
+}
+
+model AssignmentSubmission {
+  id               String          @id @default(cuid())
+  exerciseId       String
+  exercise         Exercise        @relation(fields: [exerciseId], references: [id])
+  studentId        String
+  student          Student         @relation(fields: [studentId], references: [id])
+  attachments      Json?
+  content          String? // tự luận: text/file url
+  submittedAt      DateTime        @default(now())
+  isLate           Boolean         @default(false)
+  resubmittedCount Int             @default(0)
+  grade            Float? // tự luận: GV chấm tay; trắc nghiệm: hệ thống tự tính
+  feedback         String?
+  autoGraded       Boolean         @default(false)
+  autoSubmitted    Boolean         @default(false) // bị nộp tự động do vượt số vi phạm cho phép
+  attemptNo        Int             @default(1) // lần làm đang được tính điểm / hiển thị (khi làm nhiều lần)
+  extraAttempts    Int @default(0)
+  answers          StudentAnswer[]
+
+  @@unique([exerciseId, studentId])
+
+  @@index([studentId])
+  @@schema("edu")
+}
+
+/// Bài làm của học sinh cho một câu hỏi. answer: SINGLE_CHOICE -> { optionId }, TRUE_FALSE_GROUP -> { [optionId]: boolean }, SHORT_ANSWER -> { text }
+model StudentAnswer {
+  id           String               @id @default(cuid())
+  submissionId String
+  submission   AssignmentSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionId   String
+  question     Question             @relation(fields: [questionId], references: [id])
+  answer       Json?
+  score        Float // điểm đạt được, chốt tại thời điểm nộp
+  maxScore     Float // điểm tối đa của câu trong bài tập, chốt tại thời điểm nộp
+  isCorrect    Boolean // đúng hoàn toàn (để thống kê)
+
+  @@unique([submissionId, questionId])
+
+  @@index([questionId])
+  @@schema("edu")
+}
+
+model LessonPlan {
+  id           String                 @id @default(cuid())
+  assignmentId String
+  assignment   ClassSubjectAssignment @relation(fields: [assignmentId], references: [id])
+  title        String
+  content      String
+  attachment   String?
+  publishedAt  DateTime               @default(now())
+  @@schema("edu")
+}
+
+model ScoreWeightConfig {
+  id             String       @id @default(cuid())
+  academicTermId String       @unique
+  academicTerm   AcademicTerm @relation(fields: [academicTermId], references: [id])
+  txWeight       Float        @default(1)
+  gkWeight       Float        @default(2)
+  ckWeight       Float        @default(3)
+  @@schema("edu")
+}
+
+model ScoreEntry {
+  id             String       @id @default(cuid())
+  studentId      String
+  student        Student      @relation(fields: [studentId], references: [id])
+  assignmentId   String
+  assignment     ClassSubjectAssignment @relation(fields: [assignmentId], references: [id])
+  academicTermId String
+  academicTerm   AcademicTerm @relation(fields: [academicTermId], references: [id])
+  scoreType      ScoreType
+  value          Float
+  createdAt      DateTime     @default(now())
+
+  @@index([studentId, academicTermId])
+  @@index([assignmentId])
+  @@schema("edu")
+}
+
+model SubjectTermAverage {
+  id             String                 @id @default(cuid())
+  studentId      String
+  student        Student                @relation(fields: [studentId], references: [id])
+  assignmentId   String
+  assignment     ClassSubjectAssignment @relation(fields: [assignmentId], references: [id])
+  academicTermId String
+  academicTerm   AcademicTerm           @relation(fields: [academicTermId], references: [id])
+  averageValue   Float // computed, cập nhật lại mỗi khi ScoreEntry liên quan thay đổi
+
+  @@unique([studentId, assignmentId, academicTermId])
+
+  @@index([assignmentId])
+  @@schema("edu")
+}
+
+model TimetableVersion {
+  id             String @id @default(cuid())
+  academicTermId String
+  academicTerm   AcademicTerm @relation(fields: [academicTermId], references: [id])
+  startsOn       DateTime
+  // Exclusive boundary, maintained automatically when another version starts.
+  endsOn         DateTime?
+  createdAt      DateTime @default(now())
+  slots          TimetableSlot[]
+  settings       Json?
+  activities     TimetableActivity[]
+
+  @@unique([academicTermId, startsOn])
+  @@schema("edu")
+}
+
+model TimetableActivity {
+  id            String @id @default(cuid())
+  versionId     String
+  version       TimetableVersion @relation(fields: [versionId], references: [id])
+  schoolClassId String
+  schoolClass   SchoolClass @relation(fields: [schoolClassId], references: [id])
+  name          String
+  dayOfWeek     Int
+  periodNo      Int
+
+  @@unique([versionId, schoolClassId, dayOfWeek, periodNo])
+  @@schema("edu")
+}
+
+model TimetableSlot {
+  versionId      String
+  version        TimetableVersion @relation(fields: [versionId], references: [id])
+  id             String                 @id @default(cuid())
+  schoolClassId  String
+  schoolClass    SchoolClass            @relation(fields: [schoolClassId], references: [id])
+  assignmentId   String
+  assignment     ClassSubjectAssignment @relation(fields: [assignmentId], references: [id])
+  roomId         String
+  room           Room                   @relation(fields: [roomId], references: [id])
+  academicTermId String
+  academicTerm   AcademicTerm           @relation(fields: [academicTermId], references: [id])
+  dayOfWeek      Int // 2..7 (Thứ 2 .. Thứ 7)
+  periodNo       Int // tiết 1..10
+  periodLogs     ClassPeriodLog[]
+
+  @@unique([roomId, versionId, dayOfWeek, periodNo]) // phòng không trùng giờ
+  @@unique([assignmentId, versionId, dayOfWeek, periodNo])
+  // Ràng buộc "giáo viên không trùng giờ dạy 2 lớp" KHÔNG thể biểu diễn bằng @@unique
+  // vì phải join assignmentId -> teacherId. Kiểm tra bắt buộc ở tầng service (scheduling.service.ts)
+  // trước khi insert/update TimetableSlot.
+
+  @@index([schoolClassId, versionId])
+  @@index([versionId])
+  @@schema("edu")
+}
+
+model ClassPeriodLog {
+  id                    String        @id @default(cuid())
+  timetableSlotId       String
+  timetableSlot         TimetableSlot @relation(fields: [timetableSlotId], references: [id])
+  schoolClassId         String
+  schoolClass           SchoolClass   @relation(fields: [schoolClassId], references: [id])
+  logDate               DateTime
+  attendanceAbsentCount Int           @default(0)
+  conductRating         String? // mã xếp loại tiết (cấu hình ở Cấu hình → Quy chế; mặc định TOT/KHA/TB/YEU)
+  note                  String?
+  lessonTitle           String? // tên bài / nội dung bài dạy trong tiết
+  absences              ClassPeriodAbsence[]
+
+  @@unique([timetableSlotId, logDate])
+
+  @@index([schoolClassId])
+  @@schema("edu")
+}
+
+/// Học sinh vắng trong một tiết (có phép / không phép). attendanceAbsentCount của sổ = số dòng này khi có danh sách.
+model ClassPeriodAbsence {
+  id        String         @id @default(cuid())
+  logId     String
+  log       ClassPeriodLog @relation(fields: [logId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student        @relation(fields: [studentId], references: [id])
+  excused   Boolean        @default(false)
+
+  @@unique([logId, studentId])
+
+  @@index([studentId])
+  @@schema("edu")
+}
+
+model EmulationCriteria {
+  id           String @id @default(cuid())
+  criteriaName String
+  weight       Float
+  @@schema("edu")
+}
+
+model ClassEmulationScore {
+  id             String       @id @default(cuid())
+  schoolClassId  String
+  schoolClass    SchoolClass  @relation(fields: [schoolClassId], references: [id])
+  academicTermId String
+  academicTerm   AcademicTerm @relation(fields: [academicTermId], references: [id])
+  periodLabel    String // "Tuần 1", "Tháng 10"...
+  totalScore     Float
+  rank           Int?
+
+  @@unique([schoolClassId, academicTermId, periodLabel])
+  @@schema("edu")
+}
+
+model LibraryBookTitle {
+  id            String            @id @default(cuid())
+  code          String?           @unique
+  title         String
+  author        String?
+  publisher     String?
+  publishYear   Int?
+  category      String?
+  shelfLocation String?
+  description   String?
+  isbn          String?           @unique
+  totalCopies   Int               @default(0)
+  copies        LibraryBookCopy[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @default(now()) @updatedAt
+  @@schema("edu")
+}
+
+model LibraryBookCopy {
+  id          String            @id @default(cuid())
+  bookTitleId String
+  bookTitle   LibraryBookTitle  @relation(fields: [bookTitleId], references: [id], onDelete: Cascade)
+  copyCode    String            @unique
+  status      BookCopyStatus    @default(AVAILABLE)
+  condition   String?
+  loans       LibraryLoan[]
+  loanItems   LibraryLoanItem[]
+  createdAt   DateTime          @default(now())
+
+  @@index([bookTitleId])
+  @@schema("edu")
+}
+
+model LibraryLoan {
+  id           String            @id @default(cuid())
+  loanCode     String?           @unique
+  bookCopyId   String?
+  bookCopy     LibraryBookCopy?  @relation(fields: [bookCopyId], references: [id])
+  studentId    String
+  student      Student           @relation(fields: [studentId], references: [id])
+  borrowedDate DateTime          @default(now())
+  dueDate      DateTime
+  returnedDate DateTime?
+  status       LoanStatus        @default(BORROWED)
+  note         String?
+  items        LibraryLoanItem[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @default(now()) @updatedAt
+
+  @@index([studentId])
+  @@schema("edu")
+}
+
+model LibraryLoanItem {
+  id           String          @id @default(cuid())
+  loanId       String
+  loan         LibraryLoan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  bookCopyId   String
+  bookCopy     LibraryBookCopy @relation(fields: [bookCopyId], references: [id])
+  status       LoanStatus      @default(BORROWED)
+  returnedDate DateTime?
+  note         String?
+  createdAt    DateTime        @default(now())
+
+  @@index([loanId])
+  @@index([bookCopyId])
+  @@schema("edu")
+}
+
+model YearEndResult {
+  id             String          @id @default(cuid())
+  studentId      String
+  student        Student         @relation(fields: [studentId], references: [id])
+  academicYearId String
+  academicYear   AcademicYear    @relation(fields: [academicYearId], references: [id])
+  overallAverage Float?
+  reviewStatus ReviewStatus @default(DRAFT)
+  submittedBy String?
+  approvedBy String?
+  approvedAt DateTime?
+  absenceDays Int?
+  evaluation Json?
+  conductRank    String?
+  result         PromotionResult
+
+  @@unique([studentId, academicYearId])
+
+  @@index([academicYearId])
+  @@schema("edu")
+}
+
+model ClassPromotionJob {
+  id                 String              @id @default(cuid())
+  academicYearFromId String
+  academicYearToId   String
+  status             PromotionJobStatus  @default(PENDING)
+  log                String?
+  createdAt          DateTime            @default(now())
+  @@schema("edu")
+}
+
+/// Cấu hình chung của trường (tên, logo) — luôn chỉ có đúng 1 dòng, id cố định "school".
+model SchoolSetting {
+  id            String   @id @default("school")
+  schoolName    String   @default("EduConnect")
+  logoUrl       String?
+  logoPublicId  String?
+  policy        Json? // quy chế học tập & danh mục do admin cấu hình (xem src/lib/policy-schema.ts); null = dùng mặc định
+  updatedAt     DateTime @updatedAt
+  @@schema("edu")
+}
+
+enum ExamStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  @@schema("edu")
+}
+
+enum ExamGrouping {
+  CLASS
+  ALPHABET
+  @@schema("edu")
+}
+
+model ExamEvent {
+  id             String @id @default(cuid())
+  title          String
+  category       String
+  academicTermId String
+  academicTerm   AcademicTerm @relation(fields: [academicTermId], references: [id])
+  gradeLevelId   String
+  gradeLevel     GradeLevel @relation(fields: [gradeLevelId], references: [id])
+  status         ExamStatus @default(DRAFT)
+  publishedAt    DateTime?
+  revision       Int @default(0)
+  notes          String?
+  createdBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  papers         ExamPaper[]
+
+  @@index([academicTermId, gradeLevelId, status])
+  @@schema("edu")
+}
+
+model ExamPaper {
+  id            String @id @default(cuid())
+  eventId       String
+  event         ExamEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  subjectId     String
+  subject       Subject @relation(fields: [subjectId], references: [id])
+  grouping      ExamGrouping
+  roomCount     Int?
+  maxPerRoom    Int?
+  startsAt      DateTime
+  endsAt        DateTime
+  excludedStudentIds String[] @default([])
+  reportMinutes Int @default(15)
+  rooms         ExamRoom[]
+  seats         ExamSeat[]
+
+  @@unique([eventId, subjectId])
+  @@index([startsAt, endsAt])
+  @@schema("edu")
+}
+
+model ExamRoom {
+  id            String @id @default(cuid())
+  paperId       String
+  paper         ExamPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  groupKey      String
+  label         String
+  roomId        String?
+  room          Room? @relation(fields: [roomId], references: [id])
+  seats         ExamSeat[]
+  invigilators  ExamInvigilation[]
+
+  @@unique([paperId, groupKey])
+  @@index([roomId])
+  @@schema("edu")
+}
+
+model ExamSeat {
+  id             String @id @default(cuid())
+  paperId        String
+  paper          ExamPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  examRoomId     String
+  examRoom       ExamRoom @relation(fields: [examRoomId], references: [id], onDelete: Cascade)
+  studentId      String
+  student        Student @relation(fields: [studentId], references: [id])
+  registrationNo String
+  seatNo         Int
+  fullName       String
+  studentCode    String
+  className      String
+
+  @@unique([paperId, studentId])
+  @@unique([paperId, registrationNo])
+  @@unique([examRoomId, seatNo])
+  @@index([studentId])
+  @@schema("edu")
+}
+
+model ExamInvigilation {
+  examRoomId String
+  examRoom   ExamRoom @relation(fields: [examRoomId], references: [id], onDelete: Cascade)
+  teacherId  String
+  teacher    Teacher @relation(fields: [teacherId], references: [id])
+  position   Int
+
+  @@id([examRoomId, teacherId])
+
+  @@index([teacherId])
+  @@schema("edu")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  type      String   @default("SYSTEM") // SYSTEM | EXAM | ASSIGNMENT | LIBRARY | SCHEDULE | GRADE
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+  @@schema("edu")
+}
+
+/// Tài khoản Cổng Phụ huynh (Sổ liên lạc điện tử) — tách riêng với tài khoản cán bộ/học sinh.
+/// Đăng nhập bằng số điện thoại người giám hộ; mật khẩu mặc định khởi tạo là 123456.
+model ParentAccount {
+  id           String   @id @default(cuid())
+  phone        String   @unique
+  fullName     String?
+  passwordHash String
+  /// Đã xác minh quyền sử dụng số điện thoại bằng mã SMS. Khi bật SMS, chưa xác minh thì chưa được xem thông tin.
+  phoneVerifiedAt DateTime?
+  /// Bắt buộc đặt mật khẩu mới trước khi xem thông tin (lần đầu qua SMS, hoặc đang dùng mật khẩu mặc định).
+  mustChangePwd   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([phone])
+  @@schema("edu")
+}
+
+// Kết quả nhận xét và các quyết định miễn/điều chỉnh theo môn, học kỳ.
+model StudentAssessment {
+  id String @id @default(cuid())
+  studentId String
+  student Student @relation(fields: [studentId], references: [id])
+  assignmentId String
+  assignment ClassSubjectAssignment @relation(fields: [assignmentId], references: [id])
+  outcome AssessmentOutcome?
+  isExempt Boolean @default(false)
+  comment String?
+  adjustmentReason String?
+  decisionReference String?
+  updatedBy String
+  updatedAt DateTime @updatedAt
+  @@unique([studentId, assignmentId])
+
+  @@index([assignmentId])
+  @@schema("edu")
+}
+
+// Lưu vết chuyển lớp; enrollment hiện tại vẫn là con trỏ lớp đang theo học.
+model ClassTransfer {
+  id String @id @default(cuid())
+  studentId String
+  student Student @relation(fields: [studentId], references: [id])
+  academicYearId String
+  fromClassId String
+  toClassId String
+  fromDate DateTime?
+  effectiveAt DateTime
+  reason String
+  decisionReference String
+  actorEmail String
+  createdAt DateTime @default(now())
+  @@index([studentId, academicYearId, effectiveAt])
+  @@schema("edu")
+}
+
+// Mở quyền sửa có thời hạn cho đúng người yêu cầu và đúng lớp-môn.
+model ScoreUnlockRequest {
+  id String @id @default(cuid())
+  assignmentId String
+  academicTermId String
+  requestedBy String
+  requesterEmail String
+  reason String
+  durationHours Int
+  status ReviewStatus @default(SUBMITTED)
+  reviewedBy String?
+  reviewReason String?
+  approvedAt DateTime?
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([assignmentId, requestedBy, status, expiresAt])
+  @@schema("edu")
+}
+
+// Đường dẫn nội bộ ổn định; backend lưu trữ được ghi theo từng tệp.
+model StoredFile {
+  id String @id @default(cuid())
+  provider String
+  storageKey String @unique
+  bucket String?
+  fileName String
+  mimeType String
+  size Int
+  uploadedBy String
+  assignmentId String? // null với ảnh câu hỏi (purpose QUESTION)
+  purpose String
+  exerciseId String?
+  createdAt DateTime @default(now())
+  @@index([assignmentId, purpose])
+  @@index([uploadedBy, createdAt])
+  @@schema("edu")
+}
+
+model LoginThrottle {
+  key String @id
+  count Int
+  expiresAt DateTime
+  @@index([expiresAt])
+  @@schema("edu")
+}
+
+/// Hàng đợi tác vụ nền (nhập AI, dọn dẹp...). Worker nhận việc bằng FOR UPDATE SKIP LOCKED nên nhiều instance chạy song song không trùng việc.
+model Job {
+  id          String    @id @default(cuid())
+  type        String
+  payload     Json
+  status      String    @default("PENDING") // PENDING | RUNNING | DONE | FAILED
+  dedupeKey   String?   @unique
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  runAt       DateTime  @default(now())
+  lockedAt    DateTime?
+  lockedBy    String?
+  progress    Int       @default(0)
+  result      Json?
+  lastError   String?
+  createdBy   String?
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+
+  @@index([status, runAt])
+  @@index([type, createdAt])
+  @@schema("edu")
+}
+
+/// Lỗi hệ thống được gom theo "dấu vân tay" (cùng lỗi, cùng route chỉ một dòng, tăng count). Quản trị xem tại /van-hanh.
+model ErrorLog {
+  id          String   @id @default(cuid())
+  fingerprint String   @unique
+  source      String // render | route | action | job | client
+  message     String
+  stack       String?
+  route       String?
+  method      String?
+  digest      String?
+  requestId   String?
+  count       Int      @default(1)
+  status      String   @default("OPEN") // OPEN | RESOLVED
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  @@index([status, lastSeenAt])
+  @@schema("edu")
+}
+
+/// Thông báo cho phụ huynh. Khoá theo SĐT người giám hộ (9 số cuối) vì tài khoản Cổng Phụ huynh chỉ được tạo khi đăng nhập lần đầu,
+/// còn thông báo có thể phát sinh trước đó. Cùng cách ghép phụ huynh với học sinh như trang /phu-huynh.
+model ParentNotification {
+  id        String   @id @default(cuid())
+  phoneKey  String
+  studentId String?
+  title     String
+  content   String
+  type      String   @default("SYSTEM") // GRADE | ATTENDANCE | SYSTEM
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phoneKey, isRead])
+  @@index([phoneKey, createdAt])
+  @@schema("edu")
+}
+
+/// Mã OTP xác minh số điện thoại phụ huynh (chỉ lưu băm HMAC, hết hạn nhanh, giới hạn số lần thử).
+model ParentOtp {
+  id         String    @id @default(cuid())
+  phoneKey   String
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phoneKey, createdAt])
+  @@schema("edu")
+}
+
+/// Nhật ký gửi SMS: không lưu số điện thoại rõ (chỉ băm để đếm hạn mức và dạng che 090****123 để tra cứu) và không lưu nội dung.
+model SmsLog {
+  id           String   @id @default(cuid())
+  purpose      String // OTP | NOTICE
+  phoneHash    String
+  phoneMasked  String
+  status       String // SENT | FAILED | SKIPPED
+  provider     String
+  providerCode String?
+  providerRef  String?
+  error        String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([phoneHash, createdAt])
+  @@index([status, createdAt])
+  @@schema("edu")
+}
+
+/// Một phiên đăng nhập (một thiết bị/trình duyệt). Mã phiên nằm trong cookie; thu hồi ở đây là vô hiệu ngay.
+model UserSession {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device     String // "Chrome trên Windows"
+  ipMasked   String // 113.161.*.*
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+
+  @@index([userId, revokedAt])
+  @@schema("edu")
+}
+
+/// Thùng rác của quản trị: bản chụp dữ liệu đã xoá (kèm các bản ghi phụ thuộc) để khôi phục trong thời hạn lưu.
+model TrashItem {
+  id          String    @id @default(cuid())
+  kind        String // STUDENT | CLASS | LESSON_POST | QUESTION | LIBRARY_LESSON
+  label       String
+  detail      String?
+  payload     Json
+  deletedBy   String
+  deletedAt   DateTime  @default(now())
+  expiresAt   DateTime
+  restoredAt  DateTime?
+
+  @@index([kind, deletedAt])
+  @@index([expiresAt])
+  @@schema("edu")
+}
+
+/// Đã gửi nhắc việc nào (khoá duy nhất) để chạy lại tác vụ nhắc không gửi trùng.
+model ReminderSent {
+  key       String   @id
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@schema("edu")
+}
+
+/// Khoá API cấp cho hệ thống bên ngoài (vd hệ thống Đoàn). Chỉ lưu băm SHA-256 của khoá; khoá gốc hiện đúng một lần khi tạo.
+model ApiKey {
+  id              String          @id @default(cuid())
+  name            String
+  keyPrefix       String // 8 ký tự đầu để nhận ra khoá trong danh sách
+  keyHash         String          @unique
+  scopes          String[]
+  ipAllowlist     String[]        @default([])
+  rateLimitPerMin Int             @default(120)
+  expiresAt       DateTime?
+  revokedAt       DateTime?
+  lastUsedAt      DateTime?
+  lastUsedIp      String?
+  note            String?
+  createdBy       String
+  createdAt       DateTime        @default(now())
+  logs            ApiRequestLog[]
+  changes         ApiChange[]
+  idempotency     ApiIdempotency[]
+  @@schema("edu")
+}
+
+/// Nhật ký gọi API theo khoá (không lưu địa chỉ IP đầy đủ, không lưu nội dung phản hồi). Giữ 30 ngày.
+model ApiRequestLog {
+  id        String   @id @default(cuid())
+  keyId     String
+  key       ApiKey   @relation(fields: [keyId], references: [id], onDelete: Cascade)
+  method    String
+  path      String
+  status    Int
+  ms        Int
+  ipMasked  String
+  createdAt DateTime @default(now())
+
+  @@index([keyId, createdAt])
+  @@index([createdAt])
+  @@schema("edu")
+}
+
+/// Thông tin Đoàn của học sinh (do hệ thống Đoàn cập nhật qua API ngoài; tách khỏi hồ sơ học tập).
+model StudentYouth {
+  studentId String   @id
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  isMember  Boolean  @default(false)
+  joinedAt  DateTime?
+  branch    String? // chi đoàn
+  position  String? // chức vụ trong Đoàn
+  note      String?
+  updatedBy String
+  updatedAt DateTime @updatedAt
+  @@schema("edu")
+}
+
+/// Mỗi lần hệ thống ngoài GHI dữ liệu: lưu trước/sau để quản trị xem và hoàn tác.
+model ApiChange {
+  id         String    @id @default(cuid())
+  keyId      String
+  key        ApiKey    @relation(fields: [keyId], references: [id], onDelete: Cascade)
+  kind       String // STUDENT_CREATE | STUDENT_UPDATE | STUDENT_CLASS | YOUTH_UPDATE | TEACHER_CREATE | TEACHER_UPDATE | CLASS_CREATE | CLASS_UPDATE
+  entityType String
+  entityId   String
+  label      String
+  before     Json?
+  after      Json?
+  meta       Json?
+  createdAt  DateTime  @default(now())
+  revertedAt DateTime?
+  revertedBy String?
+
+  @@index([createdAt])
+  @@index([keyId, createdAt])
+  @@index([entityType, entityId])
+  @@schema("edu")
+}
+
+/// Chống gửi trùng: cùng Idempotency-Key + cùng nội dung thì trả lại đúng kết quả lần đầu, không tạo bản ghi thứ hai.
+model ApiIdempotency {
+  id          String   @id @default(cuid())
+  keyId       String
+  key         ApiKey   @relation(fields: [keyId], references: [id], onDelete: Cascade)
+  idemKey     String
+  requestHash String
+  status      Int      @default(0)
+  response    Json?
+  createdAt   DateTime @default(now())
+
+  @@unique([keyId, idemKey])
+  @@index([createdAt])
+  @@schema("edu")
+}
+
+/// Công tắc đồng bộ dữ liệu dùng chung với Cổng Đoàn (năm học, lớp = chi đoàn, học sinh). Mặc định TẮT: DB thử nghiệm/CI/seed không bị đồng bộ.
+/// Bật bằng: UPDATE edu."SyncSetting" SET enabled = true (sau khi sao lưu). Xem docs/db-dung-chung.md.
+model SyncSetting {
+  id          Int     @id @default(1)
+  enabled     Boolean @default(false)
+  /// Tên miền email nội bộ cho học sinh tự nhận từ Cổng Đoàn (mã@tên-miền).
+  emailDomain String  @default("doan.local")
+  /// Vai trò PostgreSQL mà Cổng Đoàn dùng để kết nối; bật chặn cứng quyền ghi (edu."DoanWritePolicy") cho kết nối này. NULL = tắt.
+  doanRole    String?
+  @@schema("edu")
+}
+
+/// Nhật ký đồng bộ lỗi (phía Cổng Đoàn → EduConnect không bao giờ làm hỏng thao tác của Cổng Đoàn; lỗi được ghi ở đây để đối chiếu).
+model SyncIssue {
+  id     BigInt   @id @default(autoincrement())
+  at     DateTime @default(now())
+  source String
+  detail String
+  @@index([at])
+  @@schema("edu")
+}
+
+/// Quyền ghi dữ liệu dùng chung của Cổng Đoàn do admin EduConnect đặt (một dòng id=1). true = Cổng Đoàn được ghi; false = chỉ EduConnect ghi.
+/// Chỉ có hiệu lực khi đồng bộ bật (edu."SyncSetting".enabled). Mặc định mở hết để không đổi hành vi hiện có.
+model DoanWritePolicy {
+  id         Int      @id @default(1)
+  years      Boolean  @default(true) // năm học, học kỳ, lịch năm học
+  classes    Boolean  @default(true) // tạo / đổi tên / xóa lớp (chi đoàn)
+  placement  Boolean  @default(true) // xếp lớp, chuyển chi đoàn, chuyển năm học
+  profiles   Boolean  @default(true) // hồ sơ học sinh (họ tên, ngày sinh, giới tính), tạo / xóa học sinh
+  updatedAt  DateTime @default(now()) @updatedAt
+  updatedBy  String?
+
+  @@schema("edu")
+}
+
+// ───────────── Bản sao Cổng thông tin Đoàn (schema "public") ─────────────
+enum DoanRole {
+  ADMIN
+  SECRETARY
+  MONITOR // Cờ đỏ: đoàn viên được gán thêm vai trò theo dõi nề nếp, báo cáo vi phạm của Chi đoàn
+  MEMBER
+  DEPARTMENT_ACCOUNT // Tài khoản chung của một Chi đoàn (Admin cấp đầu năm học, không gắn hồ sơ đoàn viên)
+  EXTERNAL // Tài khoản dùng chung với hệ thống khác (EduConnect) nhưng KHÔNG có quyền vào Cổng thông tin Đoàn: không đăng nhập được, không nhận thông báo
+  GUEST // Khách tự đăng ký: chỉ chơi trò chơi, ôn thi lái xe và hộp thư tư vấn tâm lý; mọi chỗ khác coi như chưa đăng nhập
+  @@map("Role")
+  @@schema("public")
+}
+enum DoanAccountStatus {
+  ACTIVE
+  LOCKED
+  @@map("AccountStatus")
+  @@schema("public")
+}
+enum DoanMemberStatus {
+  ACTIVE // Đang sinh hoạt
+  TRANSFERRED // Đã chuyển sinh hoạt
+  GRADUATED // Đã ra trường
+  @@map("MemberStatus")
+  @@schema("public")
+}
+enum DoanRegistrationStatus {
+  REGISTERED
+  CANCELLED
+  @@map("RegistrationStatus")
+  @@schema("public")
+}
+enum DoanAttendanceMethod {
+  QR
+  MANUAL
+  @@map("AttendanceMethod")
+  @@schema("public")
+}
+enum DoanPointType {
+  ACTIVITY
+  ADJUSTMENT
+  GAME // Điểm từ trò chơi tích điểm (có trần mỗi tuần)
+  DAILY // Điểm danh hằng ngày (+1 mỗi ngày, thưởng khi đạt chuỗi 7 và 30 ngày)
+  @@map("PointType")
+  @@schema("public")
+}
+enum DoanBadgeCriteria {
+  ACTIVITY_COUNT
+  VOLUNTEER_HOURS
+  TOTAL_POINTS
+  CATEGORY_COUNT
+  GAME_COUNT // Số trò chơi đã hoàn thành
+  @@map("BadgeCriteria")
+  @@schema("public")
+}
+enum DoanArticleKind {
+  NEWS // Tin tức
+  PLAN // Kế hoạch
+  EVENT // Sự kiện
+  ANNOUNCEMENT // Thông báo
+  STORY // Câu chuyện đẹp (Chi đoàn đăng mỗi tuần)
+  GAME // Trò chơi (BCH đăng, học sinh tương tác)
+  CAREER // Định hướng nghề nghiệp
+  DOCUMENT // Tài liệu sinh hoạt Chi đoàn (kèm tệp đính kèm)
+  @@map("ArticleKind")
+  @@schema("public")
+}
+enum DoanFeedbackStatus {
+  NEW
+  READ
+  RESOLVED
+  @@map("FeedbackStatus")
+  @@schema("public")
+}
+enum DoanNotificationType {
+  ACTIVITY_CREATED
+  ACTIVITY_REMINDER
+  ACTIVITY_CANCELLED
+  REGISTRATION
+  CHECKIN
+  POINTS
+  BADGE
+  FEED
+  POLL
+  SYSTEM
+  CERTIFICATE
+  VIOLATION
+  @@map("NotificationType")
+  @@schema("public")
+}
+model DoanUser {
+  id                 String        @id @default(cuid())
+  username           String        @unique
+  passwordHash       String
+  fullName           String
+  role               DoanRole
+  status             DoanAccountStatus @default(ACTIVE)
+  mustChangePassword Boolean       @default(true)
+  superAdmin         Boolean       @default(false) // quản trị tối cao hệ thống (chỉ vai trò ADMIN); ADMIN không phải superAdmin = Ban chấp hành Đoàn trường
+  position           String? // chức danh (Bí thư Đoàn trường, Phó Bí thư Đoàn trường...)
+  avatarUrl          String? // ảnh đại diện của tài khoản không có hồ sơ đoàn viên (vd Admin)
+  avatarPublicId     String?
+  lastLoginAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  member             DoanMember?
+  presidentOf        DoanDepartment? @relation("DepartmentPresident")
+  secretaryOf        DoanDepartment?
+  notifications      DoanNotification[]
+  auditLogs          DoanAuditLog[]
+  createdActivities  DoanActivity[]         @relation("ActivityCreator")
+  pointTransactions  DoanPointTransaction[] @relation("PointCreator")
+  manualCheckins     DoanAttendance[]       @relation("CheckedInBy")
+  posts              DoanPost[]
+  postLikes          DoanPostLike[]
+  postComments       DoanPostComment[]
+  emulationRecords   DoanEmulationRecord[]
+  pushSubscriptions  DoanPushSubscription[]
+  passkeys           DoanPasskey[]
+  teamMessages       DoanTeamMessage[]
+  teamChatRead       DoanTeamChatRead?
+  articles           DoanArticle[]
+  quizzes            DoanQuiz[]
+  chapterReports     DoanChapterReport[]
+  reportPeriods      DoanReportPeriod[]
+  monitorOf          DoanDepartmentMonitor?
+  recordedViolations DoanViolation[]        @relation("ViolationRecorder")
+  challengesCreated DoanSevenDayChallenge[]
+  challengeEntries  DoanChallengeSubmission[] @relation("ChallengeAuthor")
+  challengeFeedback DoanChallengeSubmission[] @relation("ChallengeReviewer")
+  managesDepartment  DoanDepartment?        @relation("DepartmentAccount")
+  counselingThreads  DoanFeedback[]
+  guestAttempts      DoanGuestQuizAttempt[]
+  gplxProgress       DoanGplxProgress?
+
+  @@index([role, status])
+  eduUser User? // EduConnect: hồ sơ riêng của tài khoản này
+  @@map("User")
+  @@schema("public")
+}
+model DoanDepartment {
+  id          String    @id @default(cuid())
+  name        String // tên hiện tại, tự đổi theo năm học: 10A1 -> 11A1 -> 12A1
+  description String?
+  startYear   Int? // năm vào lớp 10 (khóa): 2026 => niên khóa 2026–2029
+  graduatedAt DateTime? // đã ra trường (tài khoản bị khóa, không còn trong thi đua)
+  deletedAt   DateTime? // xóa mềm: chi đoàn bị xóa cùng lớp ở EduConnect (kèm graduatedAt nên mọi danh sách "đang học" tự ẩn); khôi phục lớp thì khôi phục chi đoàn
+  isTeacher   Boolean   @default(false) // Chi đoàn giáo viên: không có khối/khóa, không lên lớp, không tính vào thống kê và thi đua của học sinh
+  presidentId String?   @unique
+  president DoanUser? @relation("DepartmentPresident", fields: [presidentId], references: [id], onDelete: SetNull)
+  secretaryId String?   @unique
+  accountId   String?   @unique // tài khoản chung của Chi đoàn (role DEPARTMENT_ACCOUNT), Admin cấp đầu năm học
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  secretary         DoanUser?               @relation(fields: [secretaryId], references: [id], onDelete: SetNull)
+  account           DoanUser?               @relation("DepartmentAccount", fields: [accountId], references: [id], onDelete: SetNull)
+  classes           DoanClass[]
+  members           DoanMember[]
+  activities        DoanActivity[]
+  volunteerRequests DoanVolunteerRequest[]
+  posts             DoanPost[]
+  emulationRecords  DoanEmulationRecord[]
+  chapterReports    DoanChapterReport[]
+  articles          DoanArticle[]
+  monitors          DoanDepartmentMonitor[]
+  violations        DoanViolation[]
+
+  @@unique([name, startYear])
+  @@index([graduatedAt])
+  eduClasses SchoolClass[] // EduConnect: lớp (chi đoàn chính là lớp)
+  @@map("Department")
+  @@schema("public")
+}
+model DoanClass {
+  id           String   @id @default(cuid())
+  name         String
+  grade        Int?
+  departmentId String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department DoanDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  members    DoanMember[]
+
+  @@unique([departmentId, name])
+  @@map("Class")
+  @@schema("public")
+}
+model DoanMember {
+  id               String       @id @default(cuid())
+  code             String       @unique
+  userId           String       @unique
+  fullName         String
+  gender           String?
+  dateOfBirth      DateTime?
+  joinedAt         DateTime? // ngày vào Đoàn (chỉ đoàn viên)
+  isDoanVien       Boolean      @default(true) // true: đoàn viên; false: thanh niên (học sinh chưa vào Đoàn)
+  cohort           Int? // Khóa (năm nhập học)
+  status           DoanMemberStatus @default(ACTIVE)
+  deletedAt        DateTime? // xóa mềm: học sinh bị xóa ở EduConnect (đoàn viên bị ẩn khỏi mọi danh sách và không đăng nhập được); khôi phục học sinh thì khôi phục đoàn viên
+  deletedFromStatus DoanMemberStatus? // trạng thái trước khi xóa mềm, để khôi phục đúng
+  classId          String
+  departmentId     String
+  avatarUrl        String?
+  avatarPublicId   String?
+  qrToken          String       @unique @default(cuid())
+  totalPoints      Int          @default(0)
+  volunteerMinutes Int          @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  user          DoanUser                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  class         DoanClass                  @relation(fields: [classId], references: [id], onDelete: Restrict)
+  department    DoanDepartment             @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  registrations DoanActivityRegistration[]
+  attendances   DoanAttendance[]
+  points        DoanPointTransaction[]
+  badges        DoanMemberBadge[]
+  quizAttempts  DoanQuizAttempt[]
+  dailyCheckins DoanDailyCheckin[]
+  certificates  DoanCertificate[]
+  detail        DoanMemberDetail?
+  violations    DoanViolation[]
+
+  @@index([departmentId, status])
+  @@index([classId])
+  @@index([cohort])
+  @@index([fullName])
+  eduStudent Student? // EduConnect: hồ sơ học sinh
+  @@map("Member")
+  @@schema("public")
+}
+model DoanDepartmentMonitor {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  departmentId String
+  createdAt    DateTime @default(now())
+
+  user       DoanUser       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department DoanDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@index([departmentId])
+  @@map("DepartmentMonitor")
+  @@schema("public")
+}
+model DoanViolation {
+  id           String   @id @default(cuid())
+  departmentId String
+  memberId     String
+  type         String // loại vi phạm (vd: đồng phục, tác phong, vệ sinh, giờ giấc...)
+  content      String // nội dung chi tiết
+  recordedAt   DateTime @default(now())
+  recordedById String
+  createdAt    DateTime @default(now())
+
+  department DoanDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  member     DoanMember     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  recordedBy DoanUser       @relation("ViolationRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([departmentId, recordedAt])
+  @@index([memberId])
+  @@index([recordedAt])
+  @@map("Violation")
+  @@schema("public")
+}
+model DoanActivityCategory {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  defaultPoints Int      @default(3)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  activities DoanActivity[]
+  badges     DoanBadge[]
+  @@map("ActivityCategory")
+  @@schema("public")
+}
+model DoanActivity {
+  id              String    @id @default(cuid())
+  title           String
+  description     String?
+  location        String
+  startAt         DateTime
+  endAt           DateTime
+  categoryId      String
+  departmentId    String? // null = hoạt động toàn trường
+  maxParticipants Int?
+  points          Int       @default(0)
+  volunteerHours  Float     @default(0)
+  imageUrl        String?
+  imagePublicId   String?
+  cancelledAt     DateTime?
+  reminderSentAt  DateTime? // đã gửi nhắc lịch cho người đăng ký
+  checkinOpen     Boolean   @default(false)
+  qrNonce         String    @default(cuid()) // đổi nonce => mọi QR cũ vô hiệu
+  createdById     String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  category          DoanActivityCategory       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  department        DoanDepartment?            @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  createdBy         DoanUser                   @relation("ActivityCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  registrations     DoanActivityRegistration[]
+  attendances       DoanAttendance[]
+  images            DoanActivityImage[]
+  pointTransactions DoanPointTransaction[]
+  volunteerRequest  DoanVolunteerRequest?
+
+  @@index([startAt])
+  @@index([departmentId, startAt])
+  @@index([categoryId])
+  @@map("Activity")
+  @@schema("public")
+}
+model DoanActivityImage {
+  id         String   @id @default(cuid())
+  activityId String
+  imageUrl   String
+  publicId   String
+  createdAt  DateTime @default(now())
+
+  activity DoanActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([activityId])
+  @@map("ActivityImage")
+  @@schema("public")
+}
+model DoanActivityRegistration {
+  id         String             @id @default(cuid())
+  activityId String
+  memberId   String
+  status     DoanRegistrationStatus @default(REGISTERED)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  activity DoanActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  member   DoanMember   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, memberId])
+  @@index([memberId])
+  @@map("ActivityRegistration")
+  @@schema("public")
+}
+model DoanAttendance {
+  id            String           @id @default(cuid())
+  activityId    String
+  memberId      String
+  checkedInAt   DateTime         @default(now())
+  method        DoanAttendanceMethod @default(QR)
+  deviceInfo    String? // user-agent
+  ipAddress     String?
+  latitude      Float? // dự phòng cho xác thực GPS
+  longitude     Float?
+  checkedInById String? // người điểm danh hộ (nếu MANUAL)
+  createdAt     DateTime         @default(now())
+
+  activity    DoanActivity          @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  member      DoanMember            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  checkedInBy DoanUser?             @relation("CheckedInBy", fields: [checkedInById], references: [id], onDelete: SetNull)
+  point       DoanPointTransaction?
+
+  @@unique([activityId, memberId])
+  @@index([memberId, checkedInAt])
+  @@map("Attendance")
+  @@schema("public")
+}
+model DoanPointTransaction {
+  id           String    @id @default(cuid())
+  memberId     String
+  activityId   String?
+  attendanceId String?   @unique
+  type         DoanPointType
+  points       Int
+  reason       String
+  createdById  String?
+  createdAt    DateTime  @default(now())
+
+  member     DoanMember      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  activity   DoanActivity?   @relation(fields: [activityId], references: [id], onDelete: SetNull)
+  attendance DoanAttendance? @relation(fields: [attendanceId], references: [id], onDelete: SetNull)
+  createdBy  DoanUser?       @relation("PointCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([memberId, createdAt])
+  @@map("PointTransaction")
+  @@schema("public")
+}
+model DoanDailyCheckin {
+  id        String   @id @default(cuid())
+  memberId  String
+  day       String // ngày điểm danh theo giờ Việt Nam, dạng YYYY-MM-DD
+  streak    Int      @default(1) // số ngày học điểm danh liên tiếp tính tới ngày này
+  createdAt DateTime @default(now())
+
+  member DoanMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, day])
+  @@index([day])
+  @@map("DailyCheckin")
+  @@schema("public")
+}
+model DoanBadge {
+  id          String        @id @default(cuid())
+  name        String        @unique
+  description String
+  icon        String        @default("award") // tên icon Lucide
+  criteria    DoanBadgeCriteria
+  threshold   Int
+  categoryId  String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  category DoanActivityCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  members  DoanMemberBadge[]
+  @@map("Badge")
+  @@schema("public")
+}
+model DoanMemberBadge {
+  id        String   @id @default(cuid())
+  memberId  String
+  badgeId   String
+  awardedAt DateTime @default(now())
+
+  member DoanMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  badge  DoanBadge  @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, badgeId])
+  @@map("MemberBadge")
+  @@schema("public")
+}
+model DoanNotification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      DoanNotificationType
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user DoanUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("Notification")
+  @@schema("public")
+}
+model DoanAuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  target    String
+  targetId  String?
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  user DoanUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([target, targetId])
+  @@index([userId])
+  @@map("AuditLog")
+  @@schema("public")
+}
+model DoanPost {
+  id            String   @id @default(cuid())
+  authorId      String
+  departmentId  String? // null = toàn trường (chỉ Admin đăng)
+  content       String
+  imageUrl      String?
+  imagePublicId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  author     DoanUser          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  department DoanDepartment?   @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  likes      DoanPostLike[]
+  comments   DoanPostComment[]
+
+  @@index([createdAt])
+  @@index([departmentId, createdAt])
+  @@map("Post")
+  @@schema("public")
+}
+model DoanPostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post DoanPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user DoanUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@map("PostLike")
+  @@schema("public")
+}
+model DoanPostComment {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+
+  post DoanPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user DoanUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+  @@map("PostComment")
+  @@schema("public")
+}
+model DoanEmulationRecord {
+  id           String   @id @default(cuid())
+  departmentId String
+  points       Int
+  reason       String
+  recordedAt   DateTime
+  createdById  String?
+  createdAt    DateTime @default(now())
+
+  department DoanDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  createdBy  DoanUser?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([departmentId, recordedAt])
+  @@index([recordedAt])
+  @@map("EmulationRecord")
+  @@schema("public")
+}
+model DoanPushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user DoanUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("PushSubscription")
+  @@schema("public")
+}
+model DoanArticle {
+  id            String      @id @default(cuid())
+  kind          DoanArticleKind
+  title         String
+  slug          String      @unique
+  summary       String?
+  content       String
+  coverUrl      String?
+  coverPublicId String?
+  eventAt       DateTime? // dùng cho Sự kiện
+  eventLocation String?
+  departmentId  String? // Câu chuyện đẹp: Chi đoàn thực hiện
+  categoryId    String? // Danh mục (hiện dùng cho Kế hoạch: kế hoạch tháng, chào cờ, diễn đàn...)
+  embedUrl      String? // Trò chơi: đường dẫn nhúng (Wordwall, Kahoot, Google Forms...)
+  published     Boolean     @default(true)
+  publishedAt   DateTime?
+  viewCount     Int         @default(0) // số lượt xem trang công khai
+  authorId      String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  author      DoanUser?               @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  department  DoanDepartment?         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  category    DoanArticleCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  attachments DoanArticleAttachment[]
+
+  @@index([kind, published, publishedAt])
+  @@map("Article")
+  @@schema("public")
+}
+model DoanArticleViewDay {
+  articleId String
+  day       String // YYYY-MM-DD
+  count     Int    @default(0)
+
+  @@id([articleId, day])
+  @@index([day])
+  @@map("ArticleViewDay")
+  @@schema("public")
+}
+model DoanSitePage {
+  slug        String   @id
+  viewCount   Int      @default(0) // số lượt xem trang công khai
+  title       String
+  content     String
+  tabs        Json? // chia nhiều tab: [{ title, content, attachments }]; có tab thì trang công khai hiện các tab, bỏ qua content
+  attachments Json? // tệp đính kèm của trang khi KHÔNG chia tab: [{ name, url, publicId, size, mime }]
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+  @@map("SitePage")
+  @@schema("public")
+}
+model DoanReportPeriod {
+  id           String    @id @default(cuid())
+  title        String
+  description  String?
+  startDate    DateTime?
+  endDate      DateTime?
+  academicYear String?
+  status       String    @default("OPEN") // OPEN | CLOSED
+  createdById  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  createdBy DoanUser?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  reports   DoanChapterReport[]
+
+  @@index([status, createdAt])
+  @@map("ReportPeriod")
+  @@schema("public")
+}
+model DoanChapterReport {
+  id               String   @id @default(cuid())
+  viewCount        Int      @default(0) // số lượt xem trang công khai
+  departmentId     String
+  periodId         String?
+  title            String
+  content          String
+  imageUrl         String?
+  imagePublicId    String?
+  participantCount Int? // số đoàn viên tham gia hoạt động nêu trong báo cáo (trống ở báo cáo cũ)
+  createdById      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  department DoanDepartment    @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  period     DoanReportPeriod? @relation(fields: [periodId], references: [id], onDelete: SetNull)
+  createdBy  DoanUser?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([departmentId, periodId])
+  @@index([departmentId, createdAt])
+  @@index([periodId])
+  @@map("ChapterReport")
+  @@schema("public")
+}
+model DoanSiteSetting {
+  key   String @id
+  value String
+  @@map("SiteSetting")
+  @@schema("public")
+}
+model DoanArticleAttachment {
+  id        String   @id @default(cuid())
+  articleId String
+  name      String
+  url       String
+  publicId  String
+  size      Int      @default(0)
+  mime      String?
+  createdAt DateTime @default(now())
+
+  article DoanArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId])
+  @@map("ArticleAttachment")
+  @@schema("public")
+}
+model DoanMarqueeItem {
+  id        String   @id @default(cuid())
+  text      String
+  link      String?
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([active, sortOrder])
+  @@map("MarqueeItem")
+  @@schema("public")
+}
+model DoanFeedback {
+  id        String         @id @default(cuid())
+  category  String?
+  content   String
+  contact   String? // cách liên hệ (không bắt buộc)
+  status    DoanFeedbackStatus @default(NEW)
+  note      String? // ghi chú xử lý của Admin
+  userId    String? // tài khoản khách gửi (tư vấn tâm lý có hộp thư riêng); null = gửi ẩn danh
+  guestSeenAt DateTime? // lần cuối khách xem hộp thư: có tin của Admin mới hơn mốc này là "chưa đọc"
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user     DoanUser?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages DoanFeedbackMessage[]
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@map("Feedback")
+  @@schema("public")
+}
+model DoanFeedbackMessage {
+  id         String   @id @default(cuid())
+  feedbackId String
+  fromStaff  Boolean
+  authorId   String?
+  content    String
+  createdAt  DateTime @default(now())
+
+  feedback DoanFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId, createdAt])
+  @@map("FeedbackMessage")
+  @@schema("public")
+}
+model DoanGplxProgress {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  data      Json
+  updatedAt DateTime @updatedAt
+
+  user DoanUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("GplxProgress")
+  @@schema("public")
+}
+model DoanPoll {
+  id          String    @id @default(cuid())
+  question    String
+  description String?
+  multiple    Boolean   @default(false)
+  closesAt    DateTime?
+  closed      Boolean   @default(false)
+  createdById String?
+  createdAt   DateTime  @default(now())
+
+  options DoanPollOption[]
+  votes   DoanPollVote[]
+
+  @@index([createdAt])
+  @@map("Poll")
+  @@schema("public")
+}
+model DoanPollOption {
+  id        String @id @default(cuid())
+  pollId    String
+  text      String
+  sortOrder Int    @default(0)
+
+  poll  DoanPoll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes DoanPollVote[]
+
+  @@index([pollId])
+  @@map("PollOption")
+  @@schema("public")
+}
+model DoanPollVote {
+  id        String   @id @default(cuid())
+  pollId    String
+  optionId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  poll   DoanPoll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option DoanPollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, userId, optionId])
+  @@index([pollId, userId])
+  @@map("PollVote")
+  @@schema("public")
+}
+model DoanSchoolYear {
+  startYear  Int    @id // năm bắt đầu của năm học (2026 = năm học 2026–2027)
+  week1Start String // yyyy-MM-dd (giờ VN): ngày bắt đầu Tuần 1
+  sem1Weeks  Int    @default(18) // số tuần học kỳ 1
+  totalWeeks Int    @default(35) // tổng số tuần (HK1 + HK2)
+  eduYear AcademicYear? // EduConnect: năm học tương ứng
+  @@map("SchoolYear")
+  @@schema("public")
+}
+model DoanWeeklySchedule {
+  id          String    @id @default(cuid())
+  startYear   Int // năm học (2026 = 2026–2027)
+  week        Int // tuần trong năm học
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  items DoanWeeklyScheduleItem[]
+
+  @@unique([startYear, week])
+  @@map("WeeklySchedule")
+  @@schema("public")
+}
+model DoanWeeklyScheduleItem {
+  id         String   @id @default(cuid())
+  scheduleId String
+  date       DateTime // ngày (00:00 giờ VN) thuộc tuần
+  time       String? // vd "07:30" hoặc "Cả ngày"
+  content    String // nội dung công việc
+  assignee   String? // người/đơn vị phụ trách
+  place      String? // địa điểm
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  schedule DoanWeeklySchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  @@index([scheduleId, date])
+  @@map("WeeklyScheduleItem")
+  @@schema("public")
+}
+model DoanPasskey {
+  id           String    @id @default(cuid())
+  userId       String
+  credentialId String    @unique // base64url
+  publicKey    String // base64url
+  counter      Int       @default(0)
+  transports   String? // danh sách, cách nhau bằng dấu phẩy
+  deviceName   String?
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  user DoanUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("Passkey")
+  @@schema("public")
+}
+enum DoanQuestionKind {
+  CHOICE // Trắc nghiệm / đúng-sai (một đáp án đúng)
+  FILL // Điền từ / đuổi hình bắt chữ
+  ORDER // Sắp xếp đúng thứ tự
+  @@map("QuestionKind")
+  @@schema("public")
+}
+model DoanQuiz {
+  id                 String    @id @default(cuid())
+  title              String
+  description        String?
+  theme              String    @default("quiz") // quiz | truefalse | picture | order | mix (chỉ để hiển thị biểu tượng, màu)
+  points             Int       @default(5) // điểm tối đa khi trả lời đúng hết (còn bị trần điểm trò chơi mỗi tuần giới hạn)
+  secondsPerQuestion Int       @default(20)
+  startsAt           DateTime?
+  endsAt             DateTime?
+  published          Boolean   @default(false)
+  departmentIds      String[]  @default([]) // rỗng: toàn trường; có giá trị: chỉ các Chi đoàn này được chơi
+  authorId           String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  author    DoanUser?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  questions DoanQuizQuestion[]
+  attempts  DoanQuizAttempt[]
+  guestAttempts DoanGuestQuizAttempt[]
+
+  @@index([published, createdAt])
+  @@map("Quiz")
+  @@schema("public")
+}
+model DoanQuizQuestion {
+  id            String       @id @default(cuid())
+  quizId        String
+  position      Int
+  kind          DoanQuestionKind @default(CHOICE)
+  text          String
+  imageUrl      String?
+  imagePublicId String?
+  /// CHOICE: các lựa chọn; ORDER: các mục theo ĐÚNG thứ tự; FILL: các đáp án được chấp nhận
+  options       Json
+  correct       Int          @default(0) // CHOICE: chỉ số đáp án đúng
+  explanation   String?
+
+  quiz    DoanQuiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers DoanQuizAnswer[]
+  guestAnswers DoanGuestQuizAnswer[]
+
+  @@index([quizId, position])
+  @@map("QuizQuestion")
+  @@schema("public")
+}
+model DoanQuizAttempt {
+  id              String    @id @default(cuid())
+  quizId          String
+  memberId        String
+  startedAt       DateTime  @default(now())
+  questionShownAt DateTime  @default(now()) // thời điểm câu hiện tại được hiển thị (máy chủ tính giờ)
+  questionStarted Boolean   @default(false) // câu hiện tại đã được gửi cho người chơi chưa (đồng hồ chỉ chạy từ lúc đó)
+  currentIndex    Int       @default(0)
+  finishedAt      DateTime?
+  total           Int
+  correctCount    Int       @default(0)
+  bestStreak      Int       @default(0)
+  earnedPoints    Int       @default(0) // điểm đạt được theo kết quả
+  pointsAwarded   Int       @default(0) // điểm thực nhận sau khi áp trần tuần
+
+  quiz    DoanQuiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  member  DoanMember       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  answers DoanQuizAnswer[]
+
+  @@unique([quizId, memberId])
+  @@index([memberId, finishedAt])
+  @@map("QuizAttempt")
+  @@schema("public")
+}
+model DoanQuizAnswer {
+  id         String   @id @default(cuid())
+  attemptId  String
+  questionId String
+  response   Json?
+  correct    Boolean
+  timeMs     Int
+  answeredAt DateTime @default(now())
+
+  attempt  DoanQuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question DoanQuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@map("QuizAnswer")
+  @@schema("public")
+}
+model DoanArticleCategory {
+  id        String      @id @default(cuid())
+  kind      DoanArticleKind
+  name      String
+  sortOrder Int         @default(0)
+  createdAt DateTime    @default(now())
+
+  articles DoanArticle[]
+
+  @@unique([kind, name])
+  @@index([kind, sortOrder])
+  @@map("ArticleCategory")
+  @@schema("public")
+}
+enum DoanCertificateKind {
+  COMMENDATION // Giấy khen (tuyên dương)
+  VOLUNTEER // Giấy chứng nhận giờ tình nguyện
+  CAMPAIGN // Giấy chứng nhận hoàn thành chiến dịch / hoạt động
+  OTHER // Giấy chứng nhận khác
+  @@map("CertificateKind")
+  @@schema("public")
+}
+model DoanCertificate {
+  id             String          @id @default(cuid())
+  code           String          @unique // mã xác thực, ví dụ GK-7F3K9Q2M
+  kind           DoanCertificateKind
+  title          String // tiêu đề trên giấy, ví dụ "Giấy khen"
+  reason         String // lý do, nội dung ghi trên giấy
+  memberId       String
+  fullName       String // lưu lại tên và Chi đoàn tại thời điểm cấp (đổi sau không ảnh hưởng giấy đã cấp)
+  departmentName String
+  volunteerHours Float? // giờ tình nguyện (cho giấy loại VOLUNTEER)
+  activityId     String?
+  issuedAt       DateTime
+  issuedById     String?
+  issuerName     String? // chức danh người ký, ví dụ "Bí thư Đoàn trường"
+  revokedAt      DateTime?
+  revokedReason  String?
+  createdAt      DateTime        @default(now())
+
+  member DoanMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, issuedAt])
+  @@index([issuedAt])
+  @@map("Certificate")
+  @@schema("public")
+}
+model DoanMemberDetail {
+  id                String    @id @default(cuid())
+  memberId          String    @unique
+  ethnicity         String? // Dân tộc
+  religion          String? // Tôn giáo
+  idNumber          String? // CMND/CCCD (nhạy cảm)
+  idIssuedAt        DateTime?
+  idIssuedPlace     String?
+  educationLevel    String? // Trình độ văn hóa
+  specialization    String? // Trình độ chuyên môn
+  politicalTheory   String? // Lý luận chính trị
+  itSkill           String? // Trình độ tin học
+  foreignLanguage   String? // Ngoại ngữ
+  hometownProvince  String? // Quê quán
+  hometownWard      String?
+  hometownAddress   String? // số nhà, đường, thôn/xóm
+  permanentProvince String? // Thường trú
+  permanentWard     String?
+  permanentAddress  String? // số nhà, đường, thôn/xóm
+  currentProvince   String? // Nơi ở hiện nay
+  currentWard       String?
+  currentAddress    String? // số nhà, đường, thôn/xóm
+  occupation        String? // Nghề nghiệp hiện nay
+  phone             String?
+  email             String?
+  updatedAt         DateTime  @updatedAt
+  createdAt         DateTime  @default(now())
+
+  member DoanMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  @@map("MemberDetail")
+  @@schema("public")
+}
+enum DoanVolunteerStatus {
+  PENDING // chờ Ban chấp hành duyệt
+  APPROVED // đã duyệt: hiện trên lịch tình nguyện; bí thư bấm Hoàn thành sau buổi làm việc
+  COMPLETED // bí thư đã xác nhận hoàn thành: điểm đã tự động cộng cho các đoàn viên của Chi đoàn
+  REJECTED // bị từ chối
+  @@map("VolunteerStatus")
+  @@schema("public")
+}
+model DoanVolunteerRequest {
+  id            String          @id @default(cuid())
+  departmentId  String
+  task          String
+  startAt       DateTime
+  endAt         DateTime
+  location      String
+  hours         Float // giờ tình nguyện mỗi em
+  points        Int // điểm mỗi em
+  note          String?
+  status        DoanVolunteerStatus @default(PENDING)
+  requestedById String
+  reviewedById  String?
+  reviewedAt    DateTime?
+  rejectReason  String?
+  completedAt   DateTime? // lúc bí thư bấm Hoàn thành
+  activityId    String?         @unique // không còn dùng (trước đây gắn với hoạt động)
+  createdAt     DateTime        @default(now())
+
+  department DoanDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  activity   DoanActivity?  @relation(fields: [activityId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([departmentId, startAt])
+  @@map("VolunteerRequest")
+  @@schema("public")
+}
+enum DoanConfessionStatus {
+  PENDING // chờ Admin/Ban chấp hành duyệt
+  APPROVED // đã duyệt: hiện công khai
+  REJECTED // không được duyệt
+  @@map("ConfessionStatus")
+  @@schema("public")
+}
+model DoanConfession {
+  id           String           @id @default(cuid())
+  content      String
+  nickname     String? // biệt danh tự đặt (không bắt buộc), không phải danh tính thật
+  status       DoanConfessionStatus @default(PENDING)
+  rejectReason String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime         @default(now())
+
+  likes    DoanConfessionLike[]
+  comments DoanConfessionComment[]
+
+  @@index([status, createdAt])
+  @@map("Confession")
+  @@schema("public")
+}
+model DoanConfessionLike {
+  id           String   @id @default(cuid())
+  confessionId String
+  userId       String?
+  anonKey      String?
+  createdAt    DateTime @default(now())
+
+  confession DoanConfession @relation(fields: [confessionId], references: [id], onDelete: Cascade)
+
+  @@unique([confessionId, userId])
+  @@unique([confessionId, anonKey])
+  @@map("ConfessionLike")
+  @@schema("public")
+}
+model DoanConfessionComment {
+  id           String   @id @default(cuid())
+  confessionId String
+  userId       String?
+  authorName   String
+  content      String
+  createdAt    DateTime @default(now())
+
+  confession DoanConfession @relation(fields: [confessionId], references: [id], onDelete: Cascade)
+
+  @@index([confessionId, createdAt])
+  @@map("ConfessionComment")
+  @@schema("public")
+}
+model DoanTeamMessage {
+  id          String    @id @default(cuid())
+  authorId    String
+  content     String? // có thể trống nếu chỉ gửi tệp
+  attachments Json? // [{ url, publicId, name, size, mime, kind: "image" | "video" | "file" }]
+  deletedAt   DateTime? // thu hồi tin nhắn: nội dung bị xóa, vẫn giữ dấu vết "đã thu hồi"
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  author DoanUser @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@map("TeamMessage")
+  @@schema("public")
+}
+model DoanTeamChatRead {
+  userId     String   @id
+  lastReadAt DateTime @default(now())
+
+  user DoanUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("TeamChatRead")
+  @@schema("public")
+}
+model DoanSevenDayChallenge {
+  id          String                @id @default(cuid())
+  title       String
+  startsOn    DateTime              @db.Date
+  questions   String[]
+  createdAt   DateTime              @default(now())
+  creatorId   String?
+  creator     DoanUser?                 @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  submissions DoanChallengeSubmission[]
+
+  @@index([startsOn])
+  @@map("SevenDayChallenge")
+  @@schema("public")
+}
+model DoanChallengeSubmission {
+  id          String            @id @default(cuid())
+  challengeId String
+  challenge   DoanSevenDayChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      DoanUser              @relation("ChallengeAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  day         Int
+  answer      String
+  submittedAt DateTime          @default(now())
+  feedback    String?
+  reviewerId  String?
+  reviewer    DoanUser?             @relation("ChallengeReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@unique([challengeId, authorId, day])
+  @@index([challengeId, submittedAt])
+  @@map("ChallengeSubmission")
+  @@schema("public")
+}
+model DoanGuestQuizAttempt {
+  id              String    @id @default(cuid())
+  quizId          String
+  userId          String
+  startedAt       DateTime  @default(now())
+  questionShownAt DateTime  @default(now())
+  questionStarted Boolean   @default(false)
+  currentIndex    Int       @default(0)
+  finishedAt      DateTime?
+  total           Int
+  correctCount    Int       @default(0)
+  bestStreak      Int       @default(0)
+
+  quiz    DoanQuiz              @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user    DoanUser              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers DoanGuestQuizAnswer[]
+
+  @@unique([quizId, userId])
+  @@index([userId])
+  @@map("GuestQuizAttempt")
+  @@schema("public")
+}
+model DoanGuestQuizAnswer {
+  id         String   @id @default(cuid())
+  attemptId  String
+  questionId String
+  response   Json?
+  correct    Boolean
+  timeMs     Int
+  answeredAt DateTime @default(now())
+
+  attempt  DoanGuestQuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question DoanQuizQuestion     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@map("GuestQuizAnswer")
+  @@schema("public")
+}
+enum DoanScheduledPostStatus {
+  PENDING // chờ đến ngày đăng
+  PUBLISHED // đã tạo bài viết
+  FAILED // lỗi khi đăng (xem trường error)
+  CANCELLED // người dùng hủy
+  REVIEW // lấy từ Facebook, chờ Admin duyệt (thêm cuối enum để db push không phải tạo lại enum)
+  @@map("ScheduledPostStatus")
+  @@schema("public")
+}
+model DoanScheduledPost {
+  id           String              @id @default(cuid())
+  status       DoanScheduledPostStatus @default(PENDING)
+  kind         DoanArticleKind
+  title        String
+  summary      String?
+  content      String
+  scheduledFor DateTime // 00:00 giờ Việt Nam của ngày đăng
+  sourceName   String // tên tệp gốc, hoặc "Facebook"
+  sourceUrl    String? // liên kết bài gốc trên Facebook
+  fbPostId     String?             @unique // chống nhập trùng bài Facebook
+  coverUrl     String?
+  coverPublicId String?
+  imageIds     String[] // ảnh trong thân bài (Cloudinary), dọn khi hủy/xóa bài chưa đăng
+  aiDrafted    Boolean             @default(false) // do AI soạn/viết lại: luôn qua bước duyệt, hiện nhãn "AI soạn"
+  aiNote       String? // cảnh báo cho người duyệt (vd số liệu do AI thêm)
+  autoKey      String?             @unique // khóa chống tạo trùng bài tự sinh (vd bản tin tuần)
+  error        String?
+  articleId    String?
+  createdById  String?
+  createdAt    DateTime            @default(now())
+  publishedAt  DateTime?
+
+  @@index([status, scheduledFor])
+  @@map("ScheduledPost")
+  @@schema("public")
+}

@@ -1,28 +1,61 @@
 {
-  "name": "educonnect",
+  "name": "@edu/educonnect",
+  "version": "0.1.0",
   "private": true,
-  "workspaces": [
-    "app"
-  ],
   "scripts": {
-    "dev": "npm run dev --workspace=app",
-    "build": "npm run build --workspace=app",
-    "prisma:generate": "npm run prisma:generate --workspace=app",
-    "prisma:migrate": "npm run prisma:migrate --workspace=app",
-    "prisma:deploy": "npm run prisma:deploy --workspace=app",
-    "prisma:status": "npm run prisma:status --workspace=app",
-    "seed": "npm run seed --workspace=app",
-    "typecheck": "npm run typecheck --workspace=app",
-    "test": "npm run test --workspace=app",
-    "lint": "npm run lint --workspace=app",
-    "openapi": "npm run openapi --workspace=app"
+    "dev": "next dev",
+    "build": "node scripts/build-schema.mjs --check && prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "db:schema": "node scripts/build-schema.mjs",
+    "db:schema:check": "node scripts/build-schema.mjs --check && node scripts/check-migrations-edu-only.mjs",
+    "prisma:generate": "prisma generate",
+    "db:new-migration": "bash scripts/new-migration.sh",
+    "prisma:deploy": "bash scripts/db-deploy.sh",
+    "prisma:status": "bash scripts/db-deploy.sh --status",
+    "seed": "tsx prisma/seed.ts && tsx prisma/seed-gv.ts && tsx prisma/seed-lessons.ts && tsx prisma/seed-yearend.ts && tsx prisma/seed-parent.ts && tsx prisma/seed-bank.ts && tsx prisma/seed-secure-exam.ts && tsx prisma/seed-quiz-variants.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:db": "RUN_DATABASE_TESTS=1 node --import tsx --test --test-concurrency=1 tests/*.integration.test.ts",
+    "openapi": "tsx scripts/openapi.ts",
+    "ops:explain": "tsx scripts/ops/explain.ts"
   },
-  "allowScripts": {
-    "@prisma/client@6.19.3": true,
-    "prisma@6.19.3": true,
-    "@prisma/engines@6.19.3": true
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "@edu/utils": "*",
+    "@prisma/client": "^6",
+    "@sentry/nextjs": "^11.12.0",
+    "bcryptjs": "^3",
+    "cloudinary": "^2.11.0",
+    "clsx": "^2.1.1",
+    "exceljs": "^4.4.0",
+    "jsonwebtoken": "^9",
+    "jszip": "^3.10.1",
+    "katex": "^0.16.11",
+    "lucide-react": "^1.70.0",
+    "minio": "^8.0.7",
+    "next": "16.4.5",
+    "pino": "^10.4.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "xml2js": "^0.6.2",
+    "zod": "^4"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7"
+    "@edu/tsconfig": "*",
+    "@tailwindcss/turbopack": "^4",
+    "@types/bcryptjs": "^2",
+    "@types/jsonwebtoken": "^9",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/xml2js": "^0.4.14",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.5",
+    "prisma": "^6",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
   }
 }

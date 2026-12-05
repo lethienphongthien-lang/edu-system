@@ -1,0 +1,130 @@
+name: EduConnect CI
+
+on:
+  pull_request:
+    paths:
+      - "apps/educonnect/**"
+      - "apps/doan/prisma/schema.prisma" # EduConnect sinh schema từ schema của Doan
+      - "docs/educonnect/openapi.json"
+      - "packages/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/educonnect-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/educonnect/**"
+      - "apps/doan/prisma/schema.prisma" # EduConnect sinh schema từ schema của Doan
+      - "packages/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/educonnect-ci.yml"
+
+concurrency:
+  group: educonnect-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  # Giá trị giả chỉ để build/test; không bao giờ trỏ tới DB thật.
+  JWT_SECRET: ci-only-secret-at-least-32-characters-long
+
+jobs:
+  quality:
+    name: Lint · Typecheck · Unit test · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run prisma:generate -w @edu/educonnect
+      - name: schema.prisma khớp edu.prisma + schema Doan (apps/doan); migration chỉ chạm schema edu
+        run: npm run db:schema:check -w @edu/educonnect
+      - name: Prisma schema hợp lệ
+        run: npm exec -w @edu/educonnect -- prisma validate --schema prisma/schema.prisma
+      - run: npm run lint -w @edu/educonnect
+      - run: npm run typecheck -w @edu/educonnect
+      - run: npm run test -w @edu/educonnect
+      - name: Tài liệu OpenAPI không lệch so với mã
+        run: |
+          npm run openapi -w @edu/educonnect
+          git diff --exit-code docs/educonnect/openapi.json || { echo "::error::docs/educonnect/openapi.json cũ. Chạy 'npm run openapi -w @edu/educonnect' và commit."; exit 1; }
+      - run: npm run build -w @edu/educonnect
+      - name: Cache Next.js
+        uses: actions/cache@v4
+        with:
+          path: apps/educonnect/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('apps/educonnect/src/**') }}
+          restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+  integration:
+    name: Integration test (PostgreSQL thật)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: ci, POSTGRES_PASSWORD: ci, POSTGRES_DB: ci }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+      RUN_DATABASE_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run prisma:generate -w @edu/educonnect
+      # DB dùng chung: dựng bảng của Doan (public) từ apps/doan/prisma/schema.prisma, rồi áp migration của EduConnect (chỉ schema edu).
+      - run: npm exec -w @edu/doan -- prisma db push --skip-generate --schema prisma/schema.prisma
+      - run: npm run prisma:deploy -w @edu/educonnect
+      - run: npm run seed -w @edu/educonnect
+      - run: npm run test:db -w @edu/educonnect
+
+  migration-chain:
+    name: Migration chain (chặn PR làm lệch migration và schema; không được chạm public của khkt)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: ci, POSTGRES_PASSWORD: ci, POSTGRES_DB: ci }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm exec -w @edu/doan -- prisma db push --skip-generate --schema prisma/schema.prisma
+      - run: npm run prisma:deploy -w @edu/educonnect
+      - name: Schema sau migration phải khớp schema.prisma (cả public lẫn edu)
+        run: npm exec -w @edu/educonnect -- prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+      - name: Chạy lại deploy phải không làm gì (idempotent)
+        run: npm run prisma:deploy -w @edu/educonnect | grep -q "0 migration mới"
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm audit --omit=dev --audit-level=high

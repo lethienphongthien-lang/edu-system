@@ -8,10 +8,10 @@ Hệ thống web gồm **cổng thông tin công khai** của Đoàn trường v
 
 | Tài liệu | Nội dung | Dành cho |
 |---|---|---|
-| [docs/MO-TA-HE-THONG.md](docs/MO-TA-HE-THONG.md) | Mô tả **chức năng** từng màn hình, quy tắc nghiệp vụ, mô hình dữ liệu | Người dùng, ban giám khảo |
-| [docs/SITEMAP.md](docs/SITEMAP.md) | Sơ đồ trang và ma trận phân quyền theo vai trò | Mọi người |
-| [docs/KIEN-TRUC-VA-VAN-HANH.md](docs/KIEN-TRUC-VA-VAN-HANH.md) | **Kiến trúc, dịch vụ, biến môi trường, triển khai, cron, xử lý sự cố** | Người vận hành/phát triển |
-| [docs/SAO-LUU.md](docs/SAO-LUU.md) | Sao lưu tự động hằng ngày và cách khôi phục | Người vận hành |
+| [docs/MO-TA-HE-THONG.md](../../docs/doan/MO-TA-HE-THONG.md) | Mô tả **chức năng** từng màn hình, quy tắc nghiệp vụ, mô hình dữ liệu | Người dùng, ban giám khảo |
+| [docs/SITEMAP.md](../../docs/doan/SITEMAP.md) | Sơ đồ trang và ma trận phân quyền theo vai trò | Mọi người |
+| [docs/KIEN-TRUC-VA-VAN-HANH.md](../../docs/doan/KIEN-TRUC-VA-VAN-HANH.md) | **Kiến trúc, dịch vụ, biến môi trường, triển khai, cron, xử lý sự cố** | Người vận hành/phát triển |
+| [docs/SAO-LUU.md](../../docs/doan/SAO-LUU.md) | Sao lưu tự động hằng ngày và cách khôi phục | Người vận hành |
 | [AGENTS.md](AGENTS.md) | Lưu ý khi viết mã (phiên bản Next.js có thay đổi) | Người/AI viết mã |
 
 ## Chạy trên máy cá nhân
@@ -23,7 +23,7 @@ npm run db:push          # tạo/đồng bộ bảng theo prisma/schema.prisma
 npm run dev              # http://localhost:3000
 ```
 
-- Tên và ý nghĩa từng biến môi trường: xem mục 6 của [docs/KIEN-TRUC-VA-VAN-HANH.md](docs/KIEN-TRUC-VA-VAN-HANH.md) và tệp `.env.example`.
+- Tên và ý nghĩa từng biến môi trường: xem mục 6 của [docs/KIEN-TRUC-VA-VAN-HANH.md](../../docs/doan/KIEN-TRUC-VA-VAN-HANH.md) và tệp `.env.example`.
 - Dữ liệu demo (chỉ dùng cho cơ sở dữ liệu **trống**, không chạy trên dữ liệu thật): `npm run db:seed`. Tài khoản demo xem trong `prisma/seed.ts`.
 - Kiểm tra kiểu: `npm run lint` (tức `tsc --noEmit`).
 - Máy phát triển thường dùng chung cơ sở dữ liệu thật: khi thử chức năng chỉ dùng dữ liệu có tiền tố "[Test]" và dọn ngay.
@@ -33,7 +33,7 @@ npm run dev              # http://localhost:3000
 - Push lên nhánh `main` → Vercel tự build (`prisma generate` → `db push` → khởi tạo cơ sở dữ liệu trống → `next build`) và triển khai.
 - Cron hằng ngày (nhắc lịch, chuyển năm học, dọn dữ liệu cũ) khai báo trong `vercel.json`.
 - Sao lưu cơ sở dữ liệu mỗi ngày 04:00 (giờ VN) bằng GitHub Actions, mã hóa, giữ 7 bản. Kho GitHub phải để **Private**.
-- Chi tiết, kèm bảng xử lý sự cố: [docs/KIEN-TRUC-VA-VAN-HANH.md](docs/KIEN-TRUC-VA-VAN-HANH.md).
+- Chi tiết, kèm bảng xử lý sự cố: [docs/KIEN-TRUC-VA-VAN-HANH.md](../../docs/doan/KIEN-TRUC-VA-VAN-HANH.md).
 
 ## Cấu trúc nhanh
 
