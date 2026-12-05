@@ -13,6 +13,8 @@ Số liệu truy vấn trực tiếp mỗi lần mở trang, không cache. Trư�
 
 ## Đăng nhập
 
+Dashboard có **trang đăng nhập riêng**: nhập tên đăng nhập và mật khẩu của tài khoản dùng chung, đúng người được xem thì đặt cookie `edu_sso`, nên Cổng Đoàn và EduConnect cũng tự nhận phiên. Tài khoản đang dùng mật khẩu được cấp (`mustChangePassword`) phải đổi mật khẩu ở EduConnect trước. Giới hạn nhập sai (8 lần/15 phút) đếm trong bộ nhớ từng instance vì dashboard không ghi được vào DB. Có thể đăng nhập ở EduConnect rồi mở dashboard như trước.
+
 Không có phiên riêng. Dashboard đọc cookie `edu_sso` (xem [dang-nhap-mot-lan.md](dang-nhap-mot-lan.md)) rồi kiểm tra lại trong DB ở mỗi yêu cầu: tài khoản còn hoạt động, không bị khóa tạm, mật khẩu chưa đổi, chưa "đăng xuất mọi nơi", và có vai trò được phép.
 Chưa đăng nhập thì trang chỉ có nút sang EduConnect. **Bắt buộc đặt `EDU_SSO_SECRET` giống hai app kia**, nếu không không ai vào được.
 

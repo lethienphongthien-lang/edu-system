@@ -1,26 +1,26 @@
 import { getViewer } from "@/lib/auth";
 import { logout } from "@/lib/actions";
 import { Nav } from "@/components/nav";
+import { LoginForm } from "@/components/login-form";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const loginUrl = () => `${(process.env.EDUCONNECT_URL ?? "http://localhost:3001").replace(/\/$/, "")}/login`;
 const trim = (u: string) => u.replace(/\/$/, "");
 const doanUrl = () => trim(process.env.DOAN_URL ?? "http://localhost:3000");
 const eduUrl = () => trim(process.env.EDUCONNECT_URL ?? "http://localhost:3001");
 const ROLE = { PRINCIPAL: "Hiệu trưởng", VICE_PRINCIPAL: "Hiệu phó", SUPERADMIN: "Quản trị tối cao" } as const;
 
+async function school() {
+  const s = await prisma.schoolSetting.findUnique({ where: { id: "school" }, select: { schoolName: true, logoUrl: true } }).catch(() => null);
+  const logo = s?.logoUrl ? (s.logoUrl.startsWith("/") ? `${eduUrl()}${s.logoUrl}` : s.logoUrl) : "";
+  return { name: s?.schoolName ?? "Nhà trường", logo };
+}
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
-  if (viewer.status === "anonymous") {
-    return (
-      <div className="center">
-        <h1>Tổng quan nhà trường</h1>
-        <p className="sub">Đăng nhập bằng tài khoản Hiệu trưởng hoặc Hiệu phó. Sau khi đăng nhập, quay lại trang này.</p>
-        <a className="primary" href={loginUrl()}>Đăng nhập</a>
-      </div>
-    );
-  }
+  const sch = await school();
+  if (viewer.status === "anonymous") return <LoginForm eduUrl={eduUrl()} name={sch.name} logo={sch.logo} />;
   if (viewer.status === "forbidden") {
     return (
       <div className="center">
@@ -33,7 +33,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="shell">
       <aside className="side">
-        <div className="brand">Tổng quan<br />nhà trường</div>
+        <div className="brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {sch.logo ? <img className="logo" src={sch.logo} alt="" /> : <div className="logo">{sch.name.slice(0, 1).toUpperCase()}</div>}
+          <div className="t"><b>{sch.name}</b><span>Dashboard lãnh đạo</span></div>
+        </div>
         <Nav />
         <div className="ext">
           <div className="sub">Hệ thống khác</div>

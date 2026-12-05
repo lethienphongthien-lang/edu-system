@@ -6,6 +6,11 @@ import { prisma } from "@/lib/prisma";
 /** Hiệu trưởng và Hiệu phó được xem dashboard; quản trị tối cao (superAdmin của Cổng Đoàn) cũng xem được. ADMIN thường thì không. */
 export const VIEWER_ROLES = ["PRINCIPAL", "VICE_PRINCIPAL"] as const;
 
+/** Vai trò xem dashboard của một hồ sơ EduConnect + tài khoản dùng chung, hoặc undefined nếu không được xem. */
+export function viewerRoleOf(roles: readonly string[], account: { role: string; superAdmin: boolean }) {
+  return VIEWER_ROLES.find((r) => roles.includes(r)) ?? (account.role === "ADMIN" && account.superAdmin ? ("SUPERADMIN" as const) : undefined);
+}
+
 export type ViewerState =
   | { status: "anonymous" }
   | { status: "forbidden"; name: string }
@@ -30,7 +35,6 @@ export async function getViewer(): Promise<ViewerState> {
   if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) return { status: "anonymous" };
   if (user.tokensValidAfter && sso.iat * 1000 < user.tokensValidAfter.getTime()) return { status: "anonymous" };
   const name = user.teacher?.fullName ?? user.account.fullName ?? user.email;
-  const isSuper = user.account.role === "ADMIN" && user.account.superAdmin;
-  const role = VIEWER_ROLES.find((r) => user.roles.includes(r)) ?? (isSuper ? "SUPERADMIN" as const : undefined);
+  const role = viewerRoleOf(user.roles, user.account);
   return role ? { status: "ok", name, role } : { status: "forbidden", name };
 }
