@@ -62,8 +62,11 @@ export async function getSessionUserId(): Promise<string | null> {
   }
 }
 
-/** Đọc session và nạp lại người dùng từ DB (để khóa tài khoản có hiệu lực ngay). */
-export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
+/**
+ * Đọc session và nạp lại tài khoản từ DB (để khóa tài khoản có hiệu lực ngay). Gồm cả tài khoản KHÁCH.
+ * Chỉ dùng cho các chức năng dành cho khách (trò chơi, hộp thư tư vấn, ôn thi lái xe, trang khách). Mọi chỗ khác dùng getCurrentUser.
+ */
+export const getCurrentAccount = cache(async (): Promise<SessionUser | null> => {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -103,8 +106,17 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   };
 });
 
-export async function requireUser(opts: { allowPasswordChange?: boolean; next?: string } = {}): Promise<SessionUser> {
-  const user = await getCurrentUser();
+/**
+ * Người dùng của Cổng Đoàn (Admin, bí thư, đoàn viên...). Tài khoản khách luôn bị coi như CHƯA ĐĂNG NHẬP,
+ * nên mọi chức năng cũ tự động từ chối khách mà không phải sửa từng chỗ.
+ */
+export async function getCurrentUser(): Promise<SessionUser | null> {
+  const u = await getCurrentAccount();
+  return u && u.role !== "GUEST" ? u : null;
+}
+
+export async function requireUser(opts: { allowPasswordChange?: boolean; next?: string; allowGuest?: boolean } = {}): Promise<SessionUser> {
+  const user = opts.allowGuest ? await getCurrentAccount() : await getCurrentUser();
   if (!user) redirect(opts.next ? `/login?next=${encodeURIComponent(opts.next)}` : "/login");
   if (user.mustChangePassword && !opts.allowPasswordChange) redirect("/change-password");
   return user;

@@ -23,14 +23,14 @@ const isActive = (pathname: string, href: string) => {
 };
 
 /** Đã đăng nhập chưa (hỏi nhẹ /api/me để trang công khai vẫn được cache). */
-function useLoggedIn() {
-  const [yes, setYes] = useState(false);
+function useLoggedIn(): "yes" | "guest" | "no" {
+  const [state, setState] = useState<"yes" | "guest" | "no">("no");
   useEffect(() => {
     let alive = true;
-    fetch("/api/me", { cache: "no-store" }).then((r) => r.json()).then((d) => alive && setYes(!!d.loggedIn)).catch(() => {});
+    fetch("/api/me", { cache: "no-store" }).then((r) => r.json()).then((d) => alive && setState(d.loggedIn ? "yes" : d.guest ? "guest" : "no")).catch(() => {});
     return () => { alive = false; };
   }, []);
-  return yes;
+  return state;
 }
 
 function Today() {
@@ -66,7 +66,9 @@ export function SiteHeader({ address, bannerUrl, phone, email, facebook, youtube
   useEffect(() => {
     if (lastPath.current !== pathname) { lastPath.current = pathname; setOpen(false); }
   }, [pathname]);
-  const loggedIn = useLoggedIn();
+  const loginState = useLoggedIn();
+  const loggedIn = loginState === "yes";
+  const isGuest = loginState === "guest";
   const tl = (x: { id: string; label: string }) => menuLabel(t, x.id, x.label);
   const main = menu.top.filter((it) => !it.hidden).map((it) => ({ ...it, label: tl(it), short: locale === "vi" ? it.short : undefined, children: it.children?.filter((c) => !c.hidden).map((c) => ({ ...c, label: tl(c) })) }));
   // Điện thoại: các mục thanh trên, rồi các nhóm của thanh bên trái (bỏ mục trùng liên kết đã có ở trên)
@@ -108,9 +110,9 @@ export function SiteHeader({ address, bannerUrl, phone, email, facebook, youtube
             className="flex size-9 shrink-0 items-center justify-center rounded-full text-primary-dark hover:bg-primary-light active:bg-primary-light">
             {searchOpen ? <X className="size-5" /> : <Search className="size-5" />}
           </button>
-          <Link href={loggedIn ? "/dashboard" : "/login"} aria-label={loggedIn ? t("common.goManage") : t("common.login")}
+          <Link href={loggedIn ? "/dashboard" : isGuest ? "/khach" : "/login"} aria-label={loggedIn ? t("common.goManage") : isGuest ? "Tài khoản khách" : t("common.login")}
             className="ml-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-white hover:bg-primary-dark">
-            {loggedIn ? <LayoutDashboard className="size-[18px]" /> : <LogIn className="size-[18px]" />}
+            {loggedIn || isGuest ? <LayoutDashboard className="size-[18px]" /> : <LogIn className="size-[18px]" />}
           </Link>
         </div>
         {searchOpen && <div className="px-3 pb-3"><SearchBox className="w-full" autoFocus /></div>}
@@ -198,8 +200,8 @@ export function SiteHeader({ address, bannerUrl, phone, email, facebook, youtube
               ))}
             </ul>
             <LanguageSwitcher className="ml-auto mr-1" />
-            <Link href={loggedIn ? "/dashboard" : "/login"} className="flex shrink-0 items-center px-3 py-1.5 text-xs font-semibold tracking-wide whitespace-nowrap text-white/90 uppercase hover:bg-white/10 hover:text-white sm:px-4 sm:text-sm">
-              {loggedIn ? t("common.manage") : t("common.login")}
+            <Link href={loggedIn ? "/dashboard" : isGuest ? "/khach" : "/login"} className="flex shrink-0 items-center px-3 py-1.5 text-xs font-semibold tracking-wide whitespace-nowrap text-white/90 uppercase hover:bg-white/10 hover:text-white sm:px-4 sm:text-sm">
+              {loggedIn ? t("common.manage") : isGuest ? "Tài khoản khách" : t("common.login")}
             </Link>
           </div>
         </nav>

@@ -64,7 +64,7 @@ export async function loginAction(input: unknown) {
     await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     await createSession(user.id);
     await audit(user.id, "auth.login", "User", user.id);
-    return { data: { mustChangePassword: user.mustChangePassword } };
+    return { data: { mustChangePassword: user.mustChangePassword, guest: user.role === "GUEST" } };
   });
 }
 
@@ -76,7 +76,7 @@ export async function logoutAction() {
 export async function changePasswordAction(input: unknown) {
   return run(async () => {
     const t = await getT();
-    const user = await requireUser({ allowPasswordChange: true });
+    const user = await requireUser({ allowPasswordChange: true, allowGuest: true });
     const data = changePasswordSchema.parse(input);
     const record = await db.user.findUniqueOrThrow({ where: { id: user.id } });
     if (!(await verifyPassword(data.currentPassword, record.passwordHash))) {

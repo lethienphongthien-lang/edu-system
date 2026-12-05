@@ -15,6 +15,15 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Vui lòng nhập mật khẩu"),
 });
 
+/** Đăng ký tài khoản khách: tên đăng nhập chữ thường/số/. _ - (3-30 ký tự), mật khẩu tối thiểu 8 ký tự. */
+export const registerGuestSchema = z.object({
+  username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,30}$/, "Tên đăng nhập 3-30 ký tự: chữ thường không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang"),
+  fullName: z.string().trim().min(2, "Nhập tên hiển thị (ít nhất 2 ký tự)").max(60, "Tên hiển thị tối đa 60 ký tự"),
+  password: z.string().min(8, "Mật khẩu tối thiểu 8 ký tự").max(72, "Mật khẩu tối đa 72 ký tự").regex(/[A-Za-z]/, "Mật khẩu cần có chữ cái").regex(/\d/, "Mật khẩu cần có chữ số"),
+  confirm: z.string(),
+  website: z.string().max(0).optional(), // ô chống robot: người thật không thấy nên luôn để trống
+}).refine((d) => d.password === d.confirm, { message: "Mật khẩu nhập lại không khớp", path: ["confirm"] });
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại"),
