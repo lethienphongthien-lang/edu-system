@@ -1069,3 +1069,38 @@ model ChallengeSubmission {
   @@unique([challengeId, authorId, day])
   @@index([challengeId, submittedAt])
 }
+
+enum ScheduledPostStatus {
+  PENDING // chờ đến ngày đăng
+  PUBLISHED // đã tạo bài viết
+  FAILED // lỗi khi đăng (xem trường error)
+  CANCELLED // người dùng hủy
+  REVIEW // lấy từ Facebook, chờ Admin duyệt (thêm cuối enum để db push không phải tạo lại enum)
+}
+
+/// Hàng đợi đăng bài tự động: tệp tải lên hàng loạt, tới ngày đăng thì cron 8h sáng tạo thành Article.
+model ScheduledPost {
+  id           String              @id @default(cuid())
+  status       ScheduledPostStatus @default(PENDING)
+  kind         ArticleKind
+  title        String
+  summary      String?
+  content      String
+  scheduledFor DateTime // 00:00 giờ Việt Nam của ngày đăng
+  sourceName   String // tên tệp gốc, hoặc "Facebook"
+  sourceUrl    String? // liên kết bài gốc trên Facebook
+  fbPostId     String?             @unique // chống nhập trùng bài Facebook
+  coverUrl     String?
+  coverPublicId String?
+  imageIds     String[] // ảnh trong thân bài (Cloudinary), dọn khi hủy/xóa bài chưa đăng
+  aiDrafted    Boolean             @default(false) // do AI soạn/viết lại: luôn qua bước duyệt, hiện nhãn "AI soạn"
+  aiNote       String? // cảnh báo cho người duyệt (vd số liệu do AI thêm)
+  autoKey      String?             @unique // khóa chống tạo trùng bài tự sinh (vd bản tin tuần)
+  error        String?
+  articleId    String?
+  createdById  String?
+  createdAt    DateTime            @default(now())
+  publishedAt  DateTime?
+
+  @@index([status, scheduledFor])
+}
