@@ -123,6 +123,7 @@ async function seed(tx: Tx) {
   const busy = new Set<string>(); // giáo viên đã có tiết ở ô (thứ,tiết)
   const slotRows: Prisma.TimetableSlotCreateManyInput[] = [];
   const slotsOf: { slotId: string; classId: string; day: number; period: number }[] = [];
+  const asgSubject = new Map<string, number>(); // slotId → chỉ số môn
   for (const c of classes) {
     const room = rooms.find((r) => r.classId === c.id)!;
     const used = new Map<number, number>(); // số tiết đã xếp mỗi môn
@@ -135,6 +136,7 @@ async function seed(tx: Tx) {
       const slotId = id();
       slotRows.push({ id: slotId, versionId: version.id, schoolClassId: c.id, assignmentId: asg.get(`${c.id}:${pick}`)!.id, roomId: room.id, academicTermId: term.id, dayOfWeek: day, periodNo: period });
       slotsOf.push({ slotId, classId: c.id, day, period });
+      asgSubject.set(slotId, pick);
     }
   }
   await tx.timetableSlot.createMany({ data: slotRows });
@@ -170,8 +172,10 @@ async function seed(tx: Tx) {
       const cls = classes.find((c) => c.id === s.classId)!;
       const k = rand() < 0.4 ? 0 : 1 + Math.floor(rand() * 3);
       const picked = [...new Set(Array.from({ length: k }, () => cls.students[Math.floor(rand() * cls.students.length)].id))];
+      if (back > 0 && rand() < 0.12) continue; // một số tiết (các ngày đã qua) chưa ghi sổ, để thấy được cảnh báo
       const logId = id();
-      logs.push({ id: logId, timetableSlotId: s.slotId, schoolClassId: s.classId, logDate: d, attendanceAbsentCount: picked.length, conductRating: RATING[Math.floor(rand() * RATING.length)] });
+      const sub = subjects[asgSubject.get(s.slotId) ?? 0].name.replace(" [Demo]", "");
+      logs.push({ id: logId, timetableSlotId: s.slotId, schoolClassId: s.classId, logDate: d, attendanceAbsentCount: picked.length, conductRating: RATING[Math.floor(rand() * RATING.length)], lessonTitle: `${sub}: bài ${1 + Math.floor(rand() * 20)}`, note: rand() < 0.15 ? "Học sinh tích cực, cần ôn thêm phần bài tập." : null });
       for (const sid of picked) abs.push({ id: id(), logId, studentId: sid, excused: rand() < 0.55 });
     }
   }

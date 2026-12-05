@@ -51,9 +51,9 @@ h3 { font-size: 14px; margin: 0 0 14px; font-weight: 600; color: var(--text); }
 .nav a.active { background: #fff; color: var(--sidebar); font-weight: 600; }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: auto; font-size: 14px; }
 /* Màn hình vừa: thu gọn để tất cả tab vẫn nằm cùng hàng với tên trường (tên người dùng chỉ còn ảnh đại diện). */
-@media (max-width: 1699px) { .nav a { font-size: 13px; padding: 8px 8px; } .dd-user .who-text { display: none; } .brand .t b { font-size: 15px; } .topbar-row { gap: 8px 12px; } }
+@media (max-width: 1899px) { .nav a { font-size: 13px; padding: 8px 8px; } .dd-user .who-text { display: none; } .brand .t b { font-size: 15px; } .topbar-row { gap: 8px 12px; } }
 /* Màn hình nhỏ: tab xuống hàng dưới, các ô rộng bằng nhau (7 ô/hàng; hẹp hơn 5, rất hẹp 4), hàng cuối căn giữa, không nền riêng cho từng tab. */
-@media (max-width: 1479px) {
+@media (max-width: 1579px) {
   .nav { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: center; overflow: visible; gap: 2px 0; margin-top: 2px; padding-top: 8px; border-top: 1px solid rgb(255 255 255 / 0.18); }
   .nav a { flex: 0 0 calc(100% / 7 - 6px); margin: 0 3px; min-width: 0; text-align: center; white-space: normal; line-height: 1.25; padding: 9px 4px; font-size: 14px; border-radius: 8px; }
   .nav a.active { background: #fff; }
@@ -217,7 +217,7 @@ a.primary { display: inline-block; background: var(--primary); color: #fff; padd
 
 /* Chỉ MỘT hàng: đủ chỗ (từ ~1480px) thì tất cả tab nằm cùng hàng với tên trường; không đủ thì gom sau nút Menu, bấm mới mở bảng tab chia đều. */
 .nav-toggle { display: none; }
-@media (max-width: 1479px) {
+@media (max-width: 1579px) {
   .nav-toggle { display: inline-flex; align-items: center; gap: 8px; order: 1; margin-left: auto; font: inherit; font-size: 14px; font-weight: 600; color: var(--sidebar); background: #fff; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
   .topbar-right { order: 2; margin-left: 0; }
   .nav { display: none; }

@@ -38,7 +38,7 @@ export async function emulation(f: Filters) {
   }).sort((a, b) => b.weakRate - a.weakRate).slice(0, 10);
   return {
     latest, ranking, accumulated, periods: periods.length,
-    ratingDistribution: Object.entries(ratingAll).map(([label, value]): Bar => ({ label, value })).sort((a, b) => b.value - a.value),
+    ratingDistribution: ["Yếu", "Trung bình", "Khá", "Tốt"].map((label): Bar => ({ label, value: ratingAll[label] ?? 0 })), // thứ tự cố định thấp → cao
     weak, logged: logs.length,
   };
 }

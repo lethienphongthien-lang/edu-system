@@ -5,6 +5,7 @@ import { attendance } from "@/lib/queries/attendance";
 import { academics } from "@/lib/queries/academics";
 import { library } from "@/lib/queries/library";
 import { teachers } from "@/lib/queries/teachers";
+import { diary } from "@/lib/queries/diary";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,9 @@ export async function GET(req: NextRequest) {
   } else if (type === "giao-vien") {
     const t = await teachers(r.f);
     body = csv(["Mã", "Họ tên", "Môn", "Chủ nhiệm", "Môn-lớp phụ trách", "Đã có điểm", "Tiến độ (%)", "Bài đăng 30 ngày", "Lượt coi thi"], t.rows.map((x) => [x.code, x.name, x.subjects, x.homeroom, x.assignments, x.scored, x.progress.toFixed(0), x.posts30, x.invigilations]));
+  } else if (type === "so-dau-bai") {
+    const d = await diary(r.f, { date: sp.date || undefined, classId: sp.cls || undefined });
+    body = csv(["Ngày", "Tiết", "Lớp", "Môn", "Giáo viên", "Phòng", "Trạng thái", "Tên bài", "Ghi chú", "Vắng", "Nề nếp"], d.rows.map((x) => [d.date, x.period, x.className, x.subject, x.teacher, x.room, x.logged ? "Đã ghi" : "Chưa ghi", x.title, x.note, x.absent, x.rating]));
   } else return new NextResponse("Loại báo cáo không hợp lệ", { status: 400 });
   return new NextResponse(body, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${type}-${new Date().toISOString().slice(0, 10)}.csv"`, "cache-control": "private, no-store" } });
 }

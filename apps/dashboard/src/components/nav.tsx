@@ -11,6 +11,7 @@ export const NAV = [
   { href: "/lop-hoc", label: "Lớp học" },
   { href: "/giao-vien", label: "Giáo viên" },
   { href: "/thoi-khoa-bieu", label: "Thời khóa biểu" },
+  { href: "/so-dau-bai", label: "Sổ đầu bài" },
   { href: "/chuyen-can", label: "Chuyên cần" },
   { href: "/hoc-luc", label: "Học lực" },
   { href: "/thi-cu", label: "Lịch thi" },

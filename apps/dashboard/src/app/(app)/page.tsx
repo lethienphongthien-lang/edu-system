@@ -9,7 +9,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const r = await resolveFilters(await searchParams);
   if (!r) return <p className="empty">Chưa có năm học nào trong hệ thống.</p>;
   const d = await overviewData(r.f);
-  const { att, acad, teach, lib, exam, youth, emu } = d;
+  const { att, acad, teach, lib, exam, youth, emu, dia } = d;
   return (
     <>
       <header className="top">
@@ -20,12 +20,13 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <FilterBar r={r} show={["year", "term", "grade", "days"]} />
       </header>
 
-      <Kpi n={8}>
+      <Kpi n={9}>
         <Stat label="Học sinh" value={d.students} note={`${d.classes} lớp`} />
         <Stat label="Giáo viên" value={teach.total} note={`${teach.teaching} đang được phân công dạy`} />
         <Stat label="Vắng hôm nay" value={att.absentToday} note={`${att.rateToday.toFixed(1)}% · ${att.loggedToday} tiết đã điểm danh`} tone={att.rateToday >= 5 ? "bad" : undefined} />
         <Stat label="Điểm trung bình" value={acad.overall === null ? "—" : acad.overall.toFixed(2)} note={`${acad.atRisk.length} học sinh dưới 5.0`} tone={acad.atRisk.length ? "warn" : undefined} />
         <Stat label="Tiến độ nhập điểm" value={acad.progress.total ? `${Math.round((acad.progress.done / acad.progress.total) * 100)}%` : "—"} note={`${acad.progress.done}/${acad.progress.total} môn-lớp`} />
+        <Stat label="Ghi sổ đầu bài" value={dia.hasTimetable && dia.total ? `${dia.logged}/${dia.total}` : "—"} note={dia.hasTimetable && dia.total ? `${dia.pct}% số tiết ngày ${dia.date.slice(8)}/${dia.date.slice(5, 7)}` : "chưa có thời khóa biểu"} tone={dia.hasTimetable && dia.missing ? "warn" : undefined} />
         <Stat label="Sách quá hạn" value={lib.overdue} note={`${lib.active} phiếu đang mượn`} tone={lib.overdue ? "warn" : undefined} />
         <Stat label="Đoàn viên" value={youth.doanVien} note={`${youth.doanRate.toFixed(0)}% học sinh · ${youth.activities30} hoạt động/30 ngày`} />
         <Stat label="Môn thi sắp tới" value={exam.upcomingCount} note="đã công bố" />

@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       </Section>
       <Section title="Nề nếp theo tiết">
         <Row>
-          <S span={5}><Donut title="Xếp loại các tiết" items={e.ratingDistribution} centerLabel="tiết" empty="Chưa có tiết nào được xếp loại." /></S>
+          <S span={5}><Donut title="Xếp loại các tiết" items={e.ratingDistribution} palette="status" centerLabel="tiết" empty="Chưa có tiết nào được xếp loại." /></S>
           <S span={7}><DataTable title="Lớp có tỷ lệ tiết xếp loại Yếu cao nhất" rows={e.weak} empty="Chưa có dữ liệu."
             cols={[{ head: "Lớp", cell: (x) => x.className }, { head: "Số tiết", cell: (x) => x.n, align: "right" }, { head: "Yếu", cell: (x) => (x.weakRate >= 20 ? <Badge tone="bad">{x.weakRate.toFixed(0)}%</Badge> : `${x.weakRate.toFixed(0)}%`), align: "right" }, { head: "Tốt", cell: (x) => x.good, align: "right" }]} /></S>
         </Row>
