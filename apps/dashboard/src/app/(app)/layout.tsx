@@ -2,24 +2,15 @@ import { getViewer } from "@/lib/auth";
 import { logout } from "@/lib/actions";
 import { Nav } from "@/components/nav";
 import { LoginForm } from "@/components/login-form";
-import { prisma } from "@/lib/prisma";
+import { doanUrl, eduUrl, getSchool } from "@/lib/school";
 
 export const dynamic = "force-dynamic";
 
-const trim = (u: string) => u.replace(/\/$/, "");
-const doanUrl = () => trim(process.env.DOAN_URL ?? "http://localhost:3000");
-const eduUrl = () => trim(process.env.EDUCONNECT_URL ?? "http://localhost:3001");
 const ROLE = { PRINCIPAL: "Hiệu trưởng", VICE_PRINCIPAL: "Hiệu phó", SUPERADMIN: "Quản trị tối cao" } as const;
-
-async function school() {
-  const s = await prisma.schoolSetting.findUnique({ where: { id: "school" }, select: { schoolName: true, logoUrl: true } }).catch(() => null);
-  const logo = s?.logoUrl ? (s.logoUrl.startsWith("/") ? `${eduUrl()}${s.logoUrl}` : s.logoUrl) : "";
-  return { name: s?.schoolName ?? "Nhà trường", logo: logo || "/favicon.svg" }; // giống EduConnect: logo trường, không có thì dùng biểu tượng mặc định
-}
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
-  const sch = await school();
+  const sch = await getSchool();
   if (viewer.status === "anonymous") return <LoginForm eduUrl={eduUrl()} name={sch.name} logo={sch.logo} />;
   if (viewer.status === "forbidden") {
     return (

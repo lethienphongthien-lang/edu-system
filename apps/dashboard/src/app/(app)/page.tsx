@@ -1,17 +1,15 @@
-import Link from "next/link";
 import { resolveFilters, type SP } from "@/lib/filters";
 import { overviewData } from "@/lib/queries/alerts";
 import { fmtDateTime } from "@/lib/dates";
-import { Alert, BarList, Columns, DataTable, Kpi, LineChart, Row, S, Section, Stat } from "@/components/ui";
+import { BarList, Columns, DataTable, Kpi, LineChart, Row, S, Section, Stat } from "@/components/ui";
 import { Donut } from "@/components/charts";
-import { FilterBar, qs } from "@/components/filter-bar";
+import { FilterBar } from "@/components/filter-bar";
 
 export default async function Overview({ searchParams }: { searchParams: Promise<SP> }) {
   const r = await resolveFilters(await searchParams);
   if (!r) return <p className="empty">Chưa có năm học nào trong hệ thống.</p>;
   const d = await overviewData(r.f);
   const { att, acad, teach, lib, exam, youth, emu } = d;
-  const q = qs(r);
   return (
     <>
       <header className="top">
@@ -32,12 +30,6 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Stat label="Đoàn viên" value={youth.doanVien} note={`${youth.doanRate.toFixed(0)}% học sinh · ${youth.activities30} hoạt động/30 ngày`} />
         <Stat label="Môn thi sắp tới" value={exam.upcomingCount} note="đã công bố" />
       </Kpi>
-
-      <Section title="Cần chú ý" action={<Link className="btn" href={`/canh-bao?${q}`}>Xem tất cả</Link>}>
-        {d.alerts.length === 0 ? <p className="empty">Không có cảnh báo nào.</p> : (
-          <div className="alerts">{d.alerts.slice(0, 6).map((a) => <Alert key={a.title} tone={a.tone} title={a.title} detail={a.detail} count={a.count} href={`${a.href}?${q}`} />)}</div>
-        )}
-      </Section>
 
       <Section title="Học tập và chuyên cần">
         <Row>
