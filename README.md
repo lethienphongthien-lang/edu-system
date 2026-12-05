@@ -8,12 +8,14 @@
 | Thư mục | Package | Mô tả |
 |---|---|---|
 | [apps/doan](apps/doan) | `@edu/doan` | Cổng thông tin và quản lý Đoàn: đoàn viên, hoạt động, điểm danh QR, thi đua, trò chơi tích điểm, báo cáo, trợ lý AI. Dữ liệu ở Postgres schema `public`. |
+| [apps/dashboard](apps/dashboard) | `@edu/dashboard` | Tổng quan cho Hiệu trưởng và Hiệu phó: chuyên cần, học lực, hoạt động Đoàn. Chỉ đọc dữ liệu của hai schema, đăng nhập bằng SSO. |
 | [apps/educonnect](apps/educonnect) | `@edu/educonnect` | Nền tảng quản lý nhà trường và học tập số: thời khóa biểu, lịch thi, bài học, bài kiểm tra, điểm, điểm danh, thư viện. Dữ liệu ở schema `edu`. |
 
 ### Thư viện dùng chung (`packages/`)
 
 | Thư mục | Package | Mô tả |
 |---|---|---|
+| [packages/auth](packages/auth) | `@edu/auth` | Cookie cầu nối đăng nhập một lần giữa các app ([docs/dang-nhap-mot-lan.md](docs/dang-nhap-mot-lan.md)). |
 | [packages/utils](packages/utils) | `@edu/utils` | Hàm dùng chung (bỏ dấu tiếng Việt, tạo slug). |
 | [packages/tsconfig](packages/tsconfig) | `@edu/tsconfig` | Cấu hình TypeScript dùng chung (`base.json`, `nextjs.json`). |
 
@@ -57,6 +59,7 @@ npm run build
 Chạy một script trong một workspace: `npm run <script> -w @edu/doan`. Xem thêm `make help`.
 Mỗi app có `.env` riêng (xem `.env.example` của app đó). File `.env` không được commit.
 
+Đăng nhập một lần giữa hai app: [docs/dang-nhap-mot-lan.md](docs/dang-nhap-mot-lan.md).
 Hướng dẫn chi tiết từng app: [apps/doan/README.md](apps/doan/README.md) · [apps/educonnect/README.md](apps/educonnect/README.md).
 Tài liệu vận hành, kiến trúc, bảo mật: thư mục [docs/](docs).
 
@@ -69,6 +72,7 @@ Mỗi app là một project Vercel riêng, đặt **Root Directory** như sau v�
 |---|---|
 | Doan | `apps/doan` |
 | EduConnect | `apps/educonnect` |
+| Dashboard | `apps/dashboard` |
 
 ## Quy ước
 

@@ -9,6 +9,7 @@
   "scripts": {
     "dev:doan": "npm run dev -w @edu/doan",
     "dev:educonnect": "npm run dev -w @edu/educonnect",
+    "dev:dashboard": "npm run dev -w @edu/dashboard",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",

@@ -1,0 +1,29 @@
+{
+  "name": "@edu/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run db:schema && prisma generate && next dev",
+    "build": "npm run db:schema && prisma generate && next build",
+    "start": "next start",
+    "db:schema": "node scripts/sync-schema.mjs",
+    "typecheck": "npm run db:schema && prisma generate && tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@edu/auth": "*",
+    "@prisma/client": "^6",
+    "next": "16.4.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@edu/tsconfig": "*",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prisma": "^6",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
