@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { invalidatePublic } from "@/lib/public-cache";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { ssoSetCookie } from "@edu/auth";
 import { db } from "@/lib/db";
 import { run, UserError } from "@/lib/action";
 import { audit, getRequestMeta } from "@/lib/audit";
@@ -82,10 +84,14 @@ export async function changePasswordAction(input: unknown) {
     if (!(await verifyPassword(data.currentPassword, record.passwordHash))) {
       throw new UserError(t("app.auth.wrongCurrent"));
     }
+    const newHash = await hashPassword(data.newPassword);
     await db.user.update({
       where: { id: user.id },
-      data: { passwordHash: await hashPassword(data.newPassword), mustChangePassword: false },
+      data: { passwordHash: newHash, mustChangePassword: false },
     });
+    // Cookie đăng nhập một lần gắn với mật khẩu cũ: cấp lại để thiết bị này vẫn vào được EduConnect.
+    const sso = user.role === "GUEST" ? null : ssoSetCookie(user.id, newHash);
+    if (sso) (await cookies()).set(sso.name, sso.value, sso.options);
     await audit(user.id, "auth.change_password", "User", user.id);
     return { message: t("app.auth.changed") };
   });

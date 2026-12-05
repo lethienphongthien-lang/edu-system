@@ -10,6 +10,8 @@ export type SessionUser = {
   /** Mã phiên đăng nhập (UserSession) và thời điểm cấp token (giây) — do máy chủ gắn khi đăng nhập. */
   sid?: string;
   iat?: number;
+  /** Id tài khoản dùng chung nếu phiên được cấp cùng cookie cầu nối đăng nhập một lần (edu_sso). */
+  sso?: string;
 };
 
 export function hasRole(user: SessionUser, role: Role): boolean {

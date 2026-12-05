@@ -3,6 +3,7 @@ import { observe } from "@/lib/observability/observe";
 import { mapErrorToResponse } from "@/lib/api/handler";
 import { signSessionToken } from "@/lib/auth/jwt";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/request-session";
+import { ssoFor } from "@/lib/auth/sso";
 import { loginSchema } from "@/modules/auth/auth.schema";
 import * as authService from "@/modules/auth/auth.service";
 
@@ -13,7 +14,8 @@ export const POST = observe(async (request: NextRequest): Promise<Response> => {
     const sessionUser = await authService.login(input);
     // Mỗi lần đăng nhập là một phiên có tên thiết bị: người dùng xem và thu hồi được ở /phien-dang-nhap.
     const sid = await authService.startSession(sessionUser.userId, request.headers.get("user-agent"), request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null);
-    const token = signSessionToken({ ...sessionUser, sid });
+    const sso = await ssoFor(sessionUser.userId);
+    const token = signSessionToken({ ...sessionUser, sid, ...(sso.accountId && sso.cookie ? { sso: sso.accountId } : {}) });
 
     const response = NextResponse.json({ data: sessionUser });
     response.cookies.set({
@@ -25,6 +27,7 @@ export const POST = observe(async (request: NextRequest): Promise<Response> => {
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
+    if (sso.cookie) response.cookies.set(sso.cookie.name, sso.cookie.value, sso.cookie.options);
     return response;
   } catch (error) {
     return mapErrorToResponse(error);

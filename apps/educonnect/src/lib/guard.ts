@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { resolveSessionIdentity } from "@/modules/auth/auth.service";
 import { verifySessionToken } from "@/lib/auth/jwt";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/request-session";
+import { ssoClaimValidInPage } from "@/lib/auth/sso";
 import type { SessionUser } from "@/lib/auth/session";
 
 export type Role = "ADMIN" | "PRINCIPAL" | "VICE_PRINCIPAL" | "HOMEROOM_TEACHER" | "SUBJECT_TEACHER" | "LIBRARIAN" | "STUDENT";
@@ -15,7 +16,7 @@ export type Me = SessionUser & { id: string; name: string; mustChangePwd: boolea
 export const getMe = cache(async (): Promise<Me | null> => {
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   const session = token ? verifySessionToken(token) : null;
-  if (!session) return null;
+  if (!session || !(await ssoClaimValidInPage(session.sso))) return null;
   return resolveSessionIdentity(session.userId, session.credentialTag, { sid: session.sid, iat: session.iat });
 });
 

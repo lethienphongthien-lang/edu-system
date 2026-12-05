@@ -6,6 +6,7 @@ import { assertRole } from "@/lib/guard";
 import { wrap, str } from "@/lib/action";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/request-session";
 import { verifySessionToken } from "@/lib/auth/jwt";
+import { ssoClearCookie } from "@edu/auth";
 import * as sessions from "@/modules/auth/session.repository";
 
 /** Mã phiên của thiết bị đang dùng (để không tự đăng xuất nhầm). */
@@ -35,6 +36,9 @@ export const revokeMyOtherSessions = wrap(async () => {
 export const logoutEverywhere = wrap(async () => {
   const me = await assertRole();
   await sessions.revokeEverywhere(me.id);
-  (await cookies()).delete(SESSION_COOKIE_NAME);
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE_NAME);
+  const c = ssoClearCookie();
+  jar.set(c.name, c.value, c.options);
   redirect("/login");
 });

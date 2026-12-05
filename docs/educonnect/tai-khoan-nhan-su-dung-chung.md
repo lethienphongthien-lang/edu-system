@@ -6,7 +6,7 @@
 - **Học sinh tham gia BCH phải dùng tài khoản BCH riêng.** Tài khoản học sinh, điểm, lớp, mật khẩu và các quyền học sinh giữ nguyên. Tài khoản BCH riêng không có `edu.User`/`edu.Teacher`/`Member` tự tạo.
 - Có thể tạo BCH riêng cho người chưa có hồ sơ giáo viên. Không tạo giáo viên ngầm khi tạo tài khoản BCH.
 - Khóa/mở hoặc cấp lại mật khẩu BCH riêng chỉ tác động tài khoản đó. Thu hồi BCH khỏi giáo viên chuyển role Đoàn về EXTERNAL, giữ nguyên trạng thái khóa/mật khẩu/vai trò EduConnect. Cấp lại mật khẩu giáo viên dùng chung có ảnh hưởng đăng nhập cả hai bên và được thông báo trước.
-- Quản trị tối cao Đoàn và tài khoản chung chi đoàn không liên kết EduConnect. Thành viên BCH không tự cấp hoặc thu hồi BCH.
+- Tài khoản chung chi đoàn không bao giờ liên kết EduConnect. Quản trị tối cao Đoàn chỉ có hồ sơ EduConnect khi được tạo tường minh với vai trò ADMIN (không phải học sinh); xem migration `20261205000000_superadmin_edu_access`. Mặc định không ai có. Thành viên BCH không tự cấp hoặc thu hồi BCH.
 
 ## Giao diện
 

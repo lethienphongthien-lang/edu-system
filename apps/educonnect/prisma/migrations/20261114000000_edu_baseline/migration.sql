@@ -1426,7 +1426,7 @@ CREATE INDEX "ApiIdempotency_createdAt_idx" ON "edu"."ApiIdempotency"("createdAt
 CREATE UNIQUE INDEX "ApiIdempotency_keyId_idemKey_key" ON "edu"."ApiIdempotency"("keyId", "idemKey");
 
 -- AddForeignKey
-ALTER TABLE "edu"."User" ADD CONSTRAINT "User_accountId_fkey" FOREIGN KEY ("accountId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "edu"."User" ADD CONSTRAINT "User_accountId_fkey" FOREIGN KEY ("accountId") REFERENCES "public"."User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "edu"."AcademicTerm" ADD CONSTRAINT "AcademicTerm_academicYearId_fkey" FOREIGN KEY ("academicYearId") REFERENCES "edu"."AcademicYear"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

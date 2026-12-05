@@ -6,6 +6,7 @@ import { SignJWT, jwtVerify } from "jose";
 import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getAuthSecret } from "@/lib/env";
+import { SSO_COOKIE, ssoClearCookie, ssoSetCookie, verifySso } from "@edu/auth";
 
 export const SESSION_COOKIE = "doan_session";
 export const SESSION_DAYS = 30;
@@ -29,8 +30,21 @@ export type SessionUser = {
   departmentName: string | null;
 };
 
+/**
+ * Phiên có "sso" là phiên được cấp cùng cookie cầu nối edu_sso. Cookie cầu nối mất hoặc đổi sang tài khoản khác
+ * (đăng xuất/đổi người dùng ở EduConnect) thì phiên này không còn hiệu lực.
+ */
+function ssoStillValid(claim: unknown, userId: string, jar: Awaited<ReturnType<typeof cookies>>): boolean {
+  if (!claim) return true;
+  const p = verifySso(jar.get(SSO_COOKIE)?.value);
+  return !!p && p.accountId === userId;
+}
+
 export async function createSession(userId: string) {
-  const token = await new SignJWT({})
+  // Khách (GUEST) chỉ dùng Cổng Đoàn, không tham gia đăng nhập một lần.
+  const acct = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true, role: true } });
+  const sso = acct && acct.role !== "GUEST" ? ssoSetCookie(userId, acct.passwordHash) : null;
+  const token = await new SignJWT(sso ? { sso: 1 } : {})
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -44,19 +58,24 @@ export async function createSession(userId: string) {
     path: "/",
     maxAge: SESSION_DAYS * 24 * 3600,
   });
+  if (sso) jar.set(sso.name, sso.value, sso.options);
 }
 
 export async function destroySession() {
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);
+  const c = ssoClearCookie();
+  jar.set(c.name, c.value, c.options);
 }
 
 /** Chỉ giải mã JWT (không chạm DB) – để chạy song song các truy vấn khác với việc nạp người dùng. */
 export async function getSessionUserId(): Promise<string | null> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    return (await jwtVerify(token, getAuthSecret())).payload.sub ?? null;
+    const { payload } = await jwtVerify(token, getAuthSecret());
+    return payload.sub && ssoStillValid(payload.sso, payload.sub, jar) ? payload.sub : null;
   } catch {
     return null;
   }
@@ -74,10 +93,10 @@ export const getCurrentAccount = cache(async (): Promise<SessionUser | null> => 
   try {
     const { payload } = await jwtVerify(token, getAuthSecret());
     userId = payload.sub;
+    if (!userId || !ssoStillValid(payload.sso, userId, jar)) return null;
   } catch {
     return null;
   }
-  if (!userId) return null;
   const user = await db.user.findUnique({
     where: { id: userId },
     include: {

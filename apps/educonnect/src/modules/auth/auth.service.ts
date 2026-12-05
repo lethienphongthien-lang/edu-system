@@ -2,6 +2,7 @@ import { forbiddenSharedAccount } from "@/lib/auth/shared-account";
 import { consumeLoginAttempt } from "./login-throttle.repository";
 import { credentialTag, matchesCredential } from "@/lib/auth/credential-tag";
 import bcrypt from "bcryptjs";
+import { ssoMatchesPassword, type SsoPayload } from "@edu/auth";
 import * as authRepository from "@/modules/auth/auth.repository";
 import * as sessions from "@/modules/auth/session.repository";
 import { describeDevice, maskIp } from "@/lib/auth/device";
@@ -58,6 +59,28 @@ export async function login(input: LoginInput): Promise<SessionUser> {
   }
   await sessions.recordLoginSuccess(user.id);
 
+  return {
+    credentialTag: credentialTag(user.passwordHash),
+    userId: user.id,
+    email: user.email,
+    roles: user.roles,
+    teacherId: user.teacher?.id ?? null,
+    studentId: user.student?.id ?? null,
+  };
+}
+
+/**
+ * Đăng nhập một lần: đổi cookie cầu nối edu_sso (do Cổng Đoàn đặt) thành phiên EduConnect.
+ * Cùng các điều kiện như đăng nhập thường (tài khoản còn hoạt động, không bị khóa tạm) và thêm hai điều kiện:
+ * mật khẩu chưa đổi kể từ lúc cấp cookie, và "đăng xuất mọi nơi" sau đó có hiệu lực.
+ */
+export async function loginBySso(sso: SsoPayload): Promise<SessionUser | null> {
+  const user = await authRepository.findUserByAccountId(sso.accountId);
+  if (!user || !ssoMatchesPassword(sso, user.passwordHash)) return null;
+  if (!user.isActive || user.accountStatus !== "ACTIVE" || forbiddenSharedAccount(user)) return null;
+  if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) return null;
+  if (user.tokensValidAfter && sso.iat * 1000 < user.tokensValidAfter.getTime()) return null;
+  await sessions.touchLastLogin(user.id);
   return {
     credentialTag: credentialTag(user.passwordHash),
     userId: user.id,

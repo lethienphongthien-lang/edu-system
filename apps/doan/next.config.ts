@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@edu/utils"],
+  transpilePackages: ["@edu/auth", "@edu/utils"],
   // Cho phép mở dev server từ điện thoại qua IP mạng LAN (nếu không, trang không "hydrate" và nút không bấm được)
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   serverExternalPackages: ["@prisma/client", "bcryptjs", "exceljs"],

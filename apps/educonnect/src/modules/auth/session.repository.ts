@@ -34,5 +34,7 @@ export async function recordFailedLogin(userId: string): Promise<Date | null> {
   return r && r.failedLogins === 0 ? r.lockedUntil : null;
 }
 export const recordLoginSuccess = (userId: string) => prisma.user.update({ where: { id: userId }, data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } });
+/** Đăng nhập một lần không được xóa khóa tạm do nhập sai mật khẩu, chỉ ghi nhận lần vào gần nhất. */
+export const touchLastLogin = (userId: string) => prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
 export const clearLock = (userId: string) => prisma.user.update({ where: { id: userId }, data: { failedLogins: 0, lockedUntil: null } });
 export const writeAudit = (actorEmail: string, action: string, targetId: string) => prisma.activityLog.create({ data: { actorEmail, action, targetType: "User", targetId } });

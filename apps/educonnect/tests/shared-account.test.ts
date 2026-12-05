@@ -5,7 +5,9 @@ test("BCH rights never grant Edu access without a teacher; superadmin and studen
   const u = { accountRole: "ADMIN", accountSuperAdmin: false, teacher: { id: "t" }, roles: ["SUBJECT_TEACHER"] };
   assert.equal(forbiddenSharedAccount(u), false);
   assert.equal(forbiddenSharedAccount({ ...u, teacher: null }), true);
-  assert.equal(forbiddenSharedAccount({ ...u, accountSuperAdmin: true }), true);
+  assert.equal(forbiddenSharedAccount({ ...u, accountSuperAdmin: true }), true); // quản trị tối cao không có vai trò ADMIN ở EduConnect
+  assert.equal(forbiddenSharedAccount({ ...u, accountSuperAdmin: true, teacher: null, roles: ["ADMIN"] }), false); // có hồ sơ ADMIN tường minh
+  assert.equal(forbiddenSharedAccount({ ...u, accountSuperAdmin: true, teacher: null, roles: ["ADMIN", "STUDENT"] }), true);
   assert.equal(forbiddenSharedAccount({ ...u, roles: ["STUDENT"] }), true);
   assert.equal(forbiddenSharedAccount({ ...u, accountRole: "DEPARTMENT_ACCOUNT" }), true);
   assert.equal(forbiddenSharedAccount({ ...u, accountRole: "EXTERNAL" }), false);

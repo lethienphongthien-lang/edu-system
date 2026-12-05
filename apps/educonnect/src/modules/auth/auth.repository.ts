@@ -28,3 +28,9 @@ export async function findSessionIdentity(id: string) {
   });
   return u && flattenAccount(u);
 }
+
+/** Tìm người dùng EduConnect theo tài khoản dùng chung (đăng nhập một lần từ cookie cầu nối). */
+export async function findUserByAccountId(accountId: string) {
+  const u = await prisma.user.findUnique({ where: { accountId }, include });
+  return u && flattenAccount(u);
+}
