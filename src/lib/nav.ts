@@ -1,4 +1,4 @@
-import { MessagesSquare, FileText, Flag, Globe, Settings, Award, BarChart3, CalendarDays, CheckSquare, IdCard, LayoutDashboard, Newspaper, QrCode, Trophy, School, History, Users, Vote, MessageSquare, Inbox, ClipboardList, Bell, BookOpen, Megaphone, HeartHandshake, Gamepad2, Compass, Puzzle, ScrollText, CarFront, CalendarClock, type LucideIcon } from "lucide-react";
+import { MessagesSquare, FileText, Flag, Globe, Settings, Award, BarChart3, CalendarDays, CheckSquare, IdCard, LayoutDashboard, Newspaper, QrCode, Trophy, School, History, Users, Vote, MessageSquare, Inbox, ClipboardList, Bell, BookOpen, Megaphone, HeartHandshake, Gamepad2, Compass, Puzzle, ScrollText, CarFront, CalendarClock, TrendingUp, type LucideIcon } from "lucide-react";
 import type { Role } from "@prisma/client";
 import { vi as viDict } from "@/lib/i18n/messages";
 import type { MessageKey, TFn } from "@/lib/i18n/translate";
@@ -13,6 +13,7 @@ export function navFor(role: Role): NavItem[] {
     return [
       { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
       { href: "/profile", label: "Hồ sơ & thẻ số", icon: IdCard },
+      { href: "/growth", label: "Quá trình trưởng thành", icon: TrendingUp },
       { href: "/emulation", label: "Thi đua", icon: Trophy },
       { href: "/games", label: "Trò chơi", icon: Gamepad2 },
       { href: "/driving-test", label: "Ôn thi lái xe", icon: CarFront },
@@ -24,6 +25,7 @@ export function navFor(role: Role): NavItem[] {
       { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
       { href: "/violations", label: "Cờ đỏ", icon: Flag },
       { href: "/profile", label: "Hồ sơ & thẻ số", icon: IdCard },
+      { href: "/growth", label: "Quá trình trưởng thành", icon: TrendingUp },
       { href: "/emulation", label: "Thi đua", icon: Trophy },
       { href: "/games", label: "Trò chơi", icon: Gamepad2 },
       { href: "/driving-test", label: "Ôn thi lái xe", icon: CarFront },
@@ -34,6 +36,7 @@ export function navFor(role: Role): NavItem[] {
     return [
       { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
       { href: "/members", label: "Đoàn viên & thanh niên", icon: Users },
+      { href: "/growth", label: "Quá trình trưởng thành", icon: TrendingUp },
       { href: "/volunteer", label: "Tình nguyện", icon: HeartHandshake },
       { href: "/emulation", label: "Thi đua", icon: Trophy },
       { href: "/violations", label: "Vi phạm", icon: Flag },
@@ -45,6 +48,7 @@ export function navFor(role: Role): NavItem[] {
     return [
       { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
       { href: "/members", label: "Đoàn viên & thanh niên", icon: Users },
+      { href: "/growth", label: "Quá trình trưởng thành", icon: TrendingUp },
       { href: "/volunteer", label: "Tình nguyện", icon: HeartHandshake },
       { href: "/emulation", label: "Thi đua", icon: Trophy },
       { href: "/violations", label: "Vi phạm", icon: Flag },
@@ -70,7 +74,7 @@ export function navFor(role: Role): NavItem[] {
   return [
     { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/approvals", label: "Hàng chờ duyệt", icon: Inbox },
-    { href: "/members", label: "Tổ chức", icon: Users, children: [{ href: "/members", label: "Đoàn viên & thanh niên", icon: Users }, { href: "/departments", label: "Chi đoàn", icon: School }] },
+    { href: "/members", label: "Tổ chức", icon: Users, children: [{ href: "/members", label: "Đoàn viên & thanh niên", icon: Users }, { href: "/departments", label: "Chi đoàn", icon: School }, { href: "/growth", label: "Quá trình trưởng thành", icon: TrendingUp }] },
     {
       href: "/volunteer", label: "Tình nguyện & lịch", icon: HeartHandshake,
       children: [{ href: "/volunteer", label: "Tình nguyện", icon: HeartHandshake }, { href: "/schedule", label: "Lịch công tác", icon: ClipboardList }],
@@ -144,7 +148,7 @@ export const ROLE_LABEL: Record<Role, string> = { ADMIN: "Ban chấp hành Đoà
 
 export const PAGE_TITLES: Record<string, string> = {
   dashboard: "Tổng quan", members: "Đoàn viên & thanh niên", departments: "Chi đoàn", activities: "Hoạt động", attendance: "Điểm danh",
-  volunteer: "Tình nguyện", games: "Trò chơi", quizzes: "Trò chơi tích điểm", marquee: "Dòng chữ chạy", cms: "Cổng thông tin", "tin-tuc": "Tin tức", "dang-tu-dong": "Đăng tự động", "ke-hoach": "Kế hoạch", "su-kien": "Sự kiện", "thong-bao": "Thông báo", "cau-chuyen-dep": "Câu chuyện đẹp", "tro-choi": "Trò chơi", "dinh-huong-nghe-nghiep": "Hướng nghiệp", "tai-lieu-sinh-hoat": "Tài liệu sinh hoạt Chi đoàn", pages: "Trang giới thiệu", "chapter-reports": "Báo cáo Chi đoàn", emulation: "Thi đua", achievements: "Thành tích", reports: "Báo cáo", audit: "Nhật ký hệ thống", settings: "Cấu hình & Cài đặt", accounts: "Tài khoản & Nhân sự", profile: "Hồ sơ & thẻ số", checkin: "Quét QR điểm danh",
+  volunteer: "Tình nguyện", games: "Trò chơi", quizzes: "Trò chơi tích điểm", marquee: "Dòng chữ chạy", cms: "Cổng thông tin", "tin-tuc": "Tin tức", growth: "Quá trình trưởng thành", "dang-tu-dong": "Đăng tự động", "ke-hoach": "Kế hoạch", "su-kien": "Sự kiện", "thong-bao": "Thông báo", "cau-chuyen-dep": "Câu chuyện đẹp", "tro-choi": "Trò chơi", "dinh-huong-nghe-nghiep": "Hướng nghiệp", "tai-lieu-sinh-hoat": "Tài liệu sinh hoạt Chi đoàn", pages: "Trang giới thiệu", "chapter-reports": "Báo cáo Chi đoàn", emulation: "Thi đua", achievements: "Thành tích", reports: "Báo cáo", audit: "Nhật ký hệ thống", settings: "Cấu hình & Cài đặt", accounts: "Tài khoản & Nhân sự", profile: "Hồ sơ & thẻ số", checkin: "Quét QR điểm danh",
   history: "Lịch sử hoạt động", notifications: "Thông báo", confessions: "Sơn Hà Confession", "team-chat": "Kênh chat", feedback: "Góp ý", counseling: "Tư vấn tâm lý", "dien-dan": "Diễn đàn", approvals: "Hàng chờ duyệt", schedule: "Lịch công tác tuần", new: "Tạo mới", edit: "Chỉnh sửa", violations: "Vi phạm",
 };
 

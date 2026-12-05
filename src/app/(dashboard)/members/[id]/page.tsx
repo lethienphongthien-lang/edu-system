@@ -1,5 +1,8 @@
 import { getT } from "@/lib/i18n/server";
 import { getEduPolicy } from "@/lib/services/edu-policy";
+import Link from "next/link";
+import { TrendingUp } from "lucide-react";
+import { buttonClass } from "@/components/ui/button";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { getMemberForUser } from "@/lib/services/queries";
@@ -21,7 +24,7 @@ export default async function MemberDetailPage({ params, searchParams }: { param
   return (
     <>
       <PageHeader title={t("members.profile")}
-        actions={user.role === "ADMIN" && <MemberAdminActions canDelete={policy.profiles} id={member.id} locked={member.user.status === "LOCKED"} isAdmin code={member.code} fullName={member.fullName} doanVien={member.isDoanVien} />} />
+        actions={<><Link href={`/growth/${member.id}`} className={buttonClass("secondary")}><TrendingUp className="size-4" />Quá trình trưởng thành</Link>{user.role === "ADMIN" && <MemberAdminActions canDelete={policy.profiles} id={member.id} locked={member.user.status === "LOCKED"} isAdmin code={member.code} fullName={member.fullName} doanVien={member.isDoanVien} />}</>} />
       <MemberProfile member={member} showAudit detail={user.role === "ADMIN"} tab={tab} basePath={`/members/${id}`} />
     </>
   );
