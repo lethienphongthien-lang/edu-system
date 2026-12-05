@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowDownRight, ArrowLeft, ArrowUpRight, Award, CalendarCheck, Flame, Gamepad2, HandHeart, Medal, Minus, SlidersHorizontal, UserMinus, UserPlus, XCircle, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowDownRight, ArrowLeft, ArrowUpRight, Award, Flame, Gamepad2, HandHeart, Medal, Minus, SlidersHorizontal, UserPlus, type LucideIcon } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
 import { getMemberForUser } from "@/lib/services/queries";
 import { getMemberJourney, schoolYearLabel, TYPE_LABEL, type JourneyType, type Tone } from "@/lib/services/member-journey";
@@ -13,9 +13,9 @@ export async function generateMetadata() { return { title: "Quá trình trưởn
 
 const TEXT: Record<Tone, string> = { good: "text-emerald-500", bad: "text-red-500", neutral: "text-muted" };
 const RING: Record<Tone, string> = { good: "bg-emerald-500/15 text-emerald-500", bad: "bg-red-500/15 text-red-500", neutral: "bg-slate-500/15 text-slate-400" };
-const ICON: Record<JourneyType, LucideIcon> = { JOIN: UserPlus, ATTEND: CalendarCheck, VOLUNTEER: HandHeart, NOSHOW: UserMinus, CANCEL: XCircle, BADGE: Medal, CERT: Award, GAME: Gamepad2, STREAK: Flame, POINTS: SlidersHorizontal, VIOLATION: AlertTriangle };
+const ICON: Record<JourneyType, LucideIcon> = { JOIN: UserPlus, VOLUNTEER: HandHeart, BADGE: Medal, CERT: Award, GAME: Gamepad2, STREAK: Flame, POINTS: SlidersHorizontal, VIOLATION: AlertTriangle };
 // Màu cố định theo từng loại số liệu (không đổi theo thứ hạng): xanh dương, xanh lá, xanh ngọc, đỏ cho vi phạm, tím
-const C = { attend: "#338ced", volunteer: "#0aac23", checkin: "#00a888", violation: "#eb6263", game: "#9887ef" };
+const C = { volunteer: "#0aac23", checkin: "#00a888", violation: "#eb6263", game: "#9887ef" };
 
 function Tile({ label, value, hint, icon: Icon }: { label: string; value: React.ReactNode; hint?: string; icon: LucideIcon }) {
   return (
@@ -82,22 +82,21 @@ export default async function MemberJourneyPage({ params, searchParams }: { para
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-        <Tile icon={CalendarCheck} label="Hoạt động" value={j.totals.activities} hint="lần tham gia" />
-        <Tile icon={HandHeart} label="Tình nguyện" value={j.totals.volunteerHours} hint="giờ" />
+      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+        <Tile icon={HandHeart} label="Tình nguyện" value={j.totals.drives} hint={`đợt · ${j.totals.volunteerHours} giờ`} />
         <Tile icon={Medal} label="Điểm tích lũy" value={j.totals.points} hint={`${j.totals.badges} huy hiệu · ${j.totals.certs} khen thưởng`} />
         <Tile icon={Flame} label="Điểm danh web" value={j.totals.checkinDays} hint="ngày" />
-        <Tile icon={UserMinus} label="Đăng ký nhưng vắng" value={j.totals.noShows} hint="hoạt động đã qua" />
-        {withViolations ? <Tile icon={AlertTriangle} label="Vi phạm nề nếp" value={j.totals.violations} hint="lần được ghi nhận" /> : <Tile icon={Gamepad2} label="Trò chơi" value={j.totals.games} hint="lượt hoàn thành" />}
+        <Tile icon={Gamepad2} label="Trò chơi" value={j.totals.games} hint="lượt hoàn thành" />
+        {withViolations && <Tile icon={AlertTriangle} label="Vi phạm nề nếp" value={j.totals.violations} hint="lần được ghi nhận" />}
       </div>
 
       <section className="mt-5">
         <h2 className="mb-2 font-semibold">Diễn biến theo tháng</h2>
         <div className="grid gap-x-6 gap-y-5 rounded-lg border border-border bg-white/85 p-4 md:grid-cols-2">
-          <MonthlyBars title="Tham gia hoạt động" unit="lần" rows={j.monthly.map((r) => ({ label: r.label, v: r.attend }))} color={C.attend} />
-          <MonthlyBars title="Giờ tình nguyện" unit="giờ" rows={j.monthly.map((r) => ({ label: r.label, v: r.volunteerHours }))} color={C.volunteer} />
+          <MonthlyBars title="Tình nguyện" unit="giờ" rows={j.monthly.map((r) => ({ label: r.label, v: r.volunteerHours }))} color={C.volunteer} />
           <MonthlyBars title="Điểm danh trên web" unit="ngày" rows={j.monthly.map((r) => ({ label: r.label, v: r.checkins }))} color={C.checkin} />
-          {withViolations ? <MonthlyBars title="Vi phạm nề nếp" unit="lần" rows={j.monthly.map((r) => ({ label: r.label, v: r.violations }))} color={C.violation} /> : <MonthlyBars title="Trò chơi hoàn thành" unit="lượt" rows={j.monthly.map((r) => ({ label: r.label, v: r.games }))} color={C.game} />}
+          <MonthlyBars title="Trò chơi hoàn thành" unit="lượt" rows={j.monthly.map((r) => ({ label: r.label, v: r.games }))} color={C.game} />
+          {withViolations && <MonthlyBars title="Vi phạm nề nếp" unit="lần" rows={j.monthly.map((r) => ({ label: r.label, v: r.violations }))} color={C.violation} />}
         </div>
       </section>
 
