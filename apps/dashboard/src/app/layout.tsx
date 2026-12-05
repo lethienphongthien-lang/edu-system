@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
 import { getSchool } from "@/lib/school";
 
@@ -16,9 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const theme = (await cookies()).get("dash_theme")?.value === "dark" ? "dark" : "light"; // mặc định sáng
   return (
-    <html lang="vi">
+    <html lang="vi" data-theme={theme}>
       <body>{children}</body>
     </html>
   );
