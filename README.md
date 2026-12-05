@@ -3,12 +3,19 @@
 **Monorepo of the school's digital education systems.** One repository, one lockfile, shared tooling and shared code.
 **Monorepo các hệ thống giáo dục số của nhà trường (THPT Sơn Hà).**
 
-| | Path | Package | Mô tả |
-|---|---|---|---|
-| App | [apps/doan](apps/doan) | `@edu/doan` | Cổng thông tin và quản lý Đoàn: đoàn viên, hoạt động, điểm danh QR, thi đua, trò chơi tích điểm, báo cáo, trợ lý AI. Dữ liệu ở Postgres schema `public`. |
-| App | [apps/educonnect](apps/educonnect) | `@edu/educonnect` | Nền tảng quản lý nhà trường và học tập số: thời khóa biểu, lịch thi, bài học, bài kiểm tra, điểm, điểm danh, thư viện. Dữ liệu ở schema `edu`. |
-| Package | [packages/utils](packages/utils) | `@edu/utils` | Hàm dùng chung (bỏ dấu tiếng Việt, tạo slug). |
-| Package | [packages/tsconfig](packages/tsconfig) | `@edu/tsconfig` | Cấu hình TypeScript dùng chung (`base.json`, `nextjs.json`). |
+### Ứng dụng (`apps/`)
+
+| Thư mục | Package | Mô tả |
+|---|---|---|
+| [apps/doan](apps/doan) | `@edu/doan` | Cổng thông tin và quản lý Đoàn: đoàn viên, hoạt động, điểm danh QR, thi đua, trò chơi tích điểm, báo cáo, trợ lý AI. Dữ liệu ở Postgres schema `public`. |
+| [apps/educonnect](apps/educonnect) | `@edu/educonnect` | Nền tảng quản lý nhà trường và học tập số: thời khóa biểu, lịch thi, bài học, bài kiểm tra, điểm, điểm danh, thư viện. Dữ liệu ở schema `edu`. |
+
+### Thư viện dùng chung (`packages/`)
+
+| Thư mục | Package | Mô tả |
+|---|---|---|
+| [packages/utils](packages/utils) | `@edu/utils` | Hàm dùng chung (bỏ dấu tiếng Việt, tạo slug). |
+| [packages/tsconfig](packages/tsconfig) | `@edu/tsconfig` | Cấu hình TypeScript dùng chung (`base.json`, `nextjs.json`). |
 
 Công nghệ chung: Next.js 16 · React 19 · TypeScript · PostgreSQL + Prisma 6 · Tailwind CSS 4 · Vercel.
 
