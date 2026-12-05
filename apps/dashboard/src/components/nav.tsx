@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 /** Toàn bộ chức năng nằm thẳng trên thanh. Tên rút gọn cho vừa một hàng; tên đầy đủ hiện ở tiêu đề trang và khi rê chuột. */
 export const NAV = [
@@ -21,12 +22,22 @@ export const NAV = [
 
 export function Nav() {
   const path = usePathname();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]); // chuyển trang thì đóng bảng tab (màn hình hẹp)
+  const on = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const current = NAV.find((n) => on(n.href));
   return (
-    <nav className="nav" aria-label="Chức năng">
-      {NAV.map((n) => {
-        const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
-        return <Link key={n.href} href={n.href} title={"title" in n ? n.title : undefined} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>{n.label}</Link>;
-      })}
-    </nav>
+    <>
+      <button type="button" className="nav-toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>{open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
+        {current?.label ?? "Menu"}
+      </button>
+      <nav id="main-nav" className={`nav${open ? " open" : ""}`} aria-label="Chức năng">
+        {NAV.map((n) => {
+          const active = on(n.href);
+          return <Link key={n.href} href={n.href} title={"title" in n ? n.title : undefined} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>{n.label}</Link>;
+        })}
+      </nav>
+    </>
   );
 }
