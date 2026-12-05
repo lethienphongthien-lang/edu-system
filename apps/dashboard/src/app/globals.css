@@ -215,9 +215,9 @@ a.primary { display: inline-block; background: var(--primary); color: #fff; padd
 :root[data-theme="dark"] .login .head .logo, :root[data-theme="dark"] .brand .logo { background: #fff; }
 :root[data-theme="dark"] .filters select, :root[data-theme="dark"] .filters input, :root[data-theme="dark"] .login-form input { background: var(--bg); }
 
-/* Màn hình hẹp: tab gom sau nút Menu (bấm để mở bảng tab chia đều), tiết kiệm chiều cao. */
+/* Chỉ MỘT hàng: đủ chỗ (từ ~1480px) thì tất cả tab nằm cùng hàng với tên trường; không đủ thì gom sau nút Menu, bấm mới mở bảng tab chia đều. */
 .nav-toggle { display: none; }
-@media (max-width: 1099px) {
+@media (max-width: 1479px) {
   .nav-toggle { display: inline-flex; align-items: center; gap: 8px; order: 1; margin-left: auto; font: inherit; font-size: 14px; font-weight: 600; color: var(--sidebar); background: #fff; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
   .topbar-right { order: 2; margin-left: 0; }
   .nav { display: none; }
