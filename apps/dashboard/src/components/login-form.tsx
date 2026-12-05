@@ -8,7 +8,7 @@ export function LoginForm({ eduUrl, name, logo }: { eduUrl: string; name: string
     <div className="login-bg"><div className="login">
       <div className="head">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {logo ? <img className="logo" src={logo} alt="" /> : <div className="logo">{name.slice(0, 1).toUpperCase()}</div>}
+        <img className="logo" src={logo} alt="" />
         <div><h1>{name}</h1><div className="sub">Dashboard lãnh đạo</div></div>
       </div>
       <p className="sub" style={{ marginTop: 14 }}>Dành cho Hiệu trưởng, Hiệu phó và Quản trị tối cao.</p>
