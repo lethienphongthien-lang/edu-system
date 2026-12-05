@@ -13,6 +13,31 @@ export function Stat({ label, value, note, tone }: { label: string; value: strin
   );
 }
 
+/** Lưới chỉ số: số cột chọn theo số ô để các hàng luôn đều nhau (8 ô → 2 hàng × 4, hoặc 1 hàng × 8 khi màn hình rộng). */
+export function Kpi({ children, n }: { children: ReactNode; n: number }) {
+  return <div className={`kpi k${n}`}>{children}</div>;
+}
+
+/** Hàng 12 cột: bọc từng khối bằng <S span={n}>. */
+export function Row({ children }: { children: ReactNode }) {
+  return <div className="row">{children}</div>;
+}
+export function S({ span, children }: { span: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12; children: ReactNode }) {
+  return <div className={`s${span}`}>{children}</div>;
+}
+
+export function Pager({ page, pages, total, href }: { page: number; pages: number; total: number; href: (p: number) => string }) {
+  return (
+    <div className="pager">
+      <span>{total} kết quả · trang {page}/{Math.max(pages, 1)}</span>
+      <span style={{ display: "flex", gap: 8 }}>
+        {page > 1 ? <Link href={href(page - 1)}>← Trước</Link> : <span className="btn">← Trước</span>}
+        {page < pages ? <Link href={href(page + 1)}>Sau →</Link> : <span className="btn">Sau →</span>}
+      </span>
+    </div>
+  );
+}
+
 export function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
     <section>
@@ -70,7 +95,7 @@ export function Columns({ title, bars, decimals = 0 }: { title: string; bars: Ba
 
 /** Biểu đồ đường SVG một chuỗi (cho chuỗi dài). Mỗi điểm có tooltip; đầu và cuối trục có nhãn. */
 export function LineChart({ title, points, decimals = 0, unit = "" }: { title: string; points: Bar[]; decimals?: number; unit?: string }) {
-  const W = 560, H = 160, P = { l: 34, r: 10, t: 12, b: 24 };
+  const W = 900, H = 210, P = { l: 36, r: 14, t: 14, b: 28 };
   const max = Math.max(...points.map((p) => p.value), 1);
   const x = (i: number) => P.l + (points.length <= 1 ? 0 : (i / (points.length - 1)) * (W - P.l - P.r));
   const y = (v: number) => P.t + (1 - v / max) * (H - P.t - P.b);
@@ -82,17 +107,17 @@ export function LineChart({ title, points, decimals = 0, unit = "" }: { title: s
           {[0, 0.5, 1].map((t) => (
             <g key={t}>
               <line x1={P.l} x2={W - P.r} y1={y(max * t)} y2={y(max * t)} stroke="var(--line)" strokeWidth="1" />
-              <text x={P.l - 6} y={y(max * t) + 4} textAnchor="end" fontSize="10" fill="var(--text-2)">{(max * t).toFixed(decimals > 0 ? 1 : 0)}</text>
+              <text x={P.l - 6} y={y(max * t) + 4} textAnchor="end" fontSize="11" fill="var(--text-2)">{(max * t).toFixed(decimals > 0 ? 1 : 0)}</text>
             </g>
           ))}
           <path d={path} fill="none" stroke="var(--series-1)" strokeWidth="2" />
           {points.map((p, i) => (
-            <circle key={p.label} cx={x(i)} cy={y(p.value)} r="3.5" fill="var(--series-1)" stroke="var(--surface)" strokeWidth="2">
+            <circle key={p.label} cx={x(i)} cy={y(p.value)} r="4" fill="var(--series-1)" stroke="var(--surface)" strokeWidth="2">
               <title>{`${p.label}: ${p.value.toFixed(decimals)}${unit}`}</title>
             </circle>
           ))}
-          <text x={P.l} y={H - 6} fontSize="10" fill="var(--text-2)">{points[0].label}</text>
-          <text x={W - P.r} y={H - 6} fontSize="10" textAnchor="end" fill="var(--text-2)">{points[points.length - 1].label}</text>
+          <text x={P.l} y={H - 8} fontSize="11" fill="var(--text-2)">{points[0].label}</text>
+          <text x={W - P.r} y={H - 8} fontSize="11" textAnchor="end" fill="var(--text-2)">{points[points.length - 1].label}</text>
         </svg>
       )}
     </Card>
@@ -104,7 +129,7 @@ export type Col<T> = { head: string; cell: (r: T) => ReactNode; align?: "right";
 export function DataTable<T>({ title, rows, cols, empty = "Không có dữ liệu.", csv, limitNote }: { title?: string; rows: T[]; cols: Col<T>[]; empty?: string; csv?: string; limitNote?: string }) {
   return (
     <Card title={title}>
-      {csv ? <div className="tbl-tools"><a className="btn" href={csv}>Xuất CSV</a></div> : null}
+      {csv ? <div className={`tbl-tools${title ? "" : " flat"}`}><a className="btn" href={csv}>Xuất CSV</a></div> : null}
       {rows.length === 0 ? <p className="empty">{empty}</p> : (
         <div className="tbl-wrap">
           <table className="tbl">

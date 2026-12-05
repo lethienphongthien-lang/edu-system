@@ -2,7 +2,7 @@ import type { Resolved } from "@/lib/filters";
 import { DAY_OPTIONS } from "@/lib/filters";
 
 /** Bộ lọc dạng form GET: đổi lựa chọn rồi bấm "Áp dụng", trạng thái nằm trong URL nên chia sẻ được. */
-export function FilterBar({ r, show = ["year", "term", "grade"] }: { r: Resolved; show?: ("year" | "term" | "grade" | "days")[] }) {
+export function FilterBar({ r, show = ["year", "term", "grade"], children }: { r: Resolved; show?: ("year" | "term" | "grade" | "days")[]; children?: React.ReactNode }) {
   return (
     <form className="filters" method="get">
       {show.includes("year") && (
@@ -28,6 +28,7 @@ export function FilterBar({ r, show = ["year", "term", "grade"] }: { r: Resolved
           <select name="days" defaultValue={String(r.f.days)}>{DAY_OPTIONS.map((d) => <option key={d} value={d}>{d} ngày gần nhất</option>)}</select>
         </label>
       )}
+      {children}
       <button type="submit">Áp dụng</button>
     </form>
   );

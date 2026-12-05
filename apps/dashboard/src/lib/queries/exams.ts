@@ -33,6 +33,20 @@ export async function exams(f: Filters) {
     lacking: lacking.map(({ paper, room }) => ({ event: paper.event, subject: paper.subject.subjectName, room: room.label, startsAt: paper.startsAt, have: room._count.invigilators })),
     violations30: violations.length,
     violationTypes: tally(violations.map((v) => v.type), 8),
-    list: events.slice(0, 15).map((e) => ({ title: e.title, category: e.category, grade: e.gradeLevel.gradeName, term: e.academicTerm.termName, status: STATUS[e.status] ?? e.status, papers: e.papers.length })),
+    list: events.slice(0, 15).map((e) => ({ id: e.id, title: e.title, category: e.category, grade: e.gradeLevel.gradeName, term: e.academicTerm.termName, status: STATUS[e.status] ?? e.status, papers: e.papers.length })),
   };
+}
+
+export async function examDetail(id: string) {
+  const e = await prisma.examEvent.findUnique({
+    where: { id },
+    select: {
+      id: true, title: true, category: true, status: true, notes: true, gradeLevel: { select: { gradeName: true } }, academicTerm: { select: { termName: true, academicYear: { select: { yearName: true } } } },
+      papers: { orderBy: { startsAt: "asc" }, select: { id: true, startsAt: true, endsAt: true, reportMinutes: true, subject: { select: { subjectName: true } }, rooms: { orderBy: { label: "asc" }, select: { label: true, room: { select: { roomName: true } }, _count: { select: { seats: true } }, invigilators: { orderBy: { position: "asc" }, select: { teacher: { select: { fullName: true } } } } } } } },
+    },
+  });
+  if (!e) return null;
+  const STATUS: Record<string, string> = { DRAFT: "Nháp", PUBLISHED: "Đã công bố", CANCELLED: "Đã hủy" };
+  return { id: e.id, title: e.title, category: e.category, status: STATUS[e.status] ?? e.status, notes: e.notes, grade: e.gradeLevel.gradeName, term: `${e.academicTerm.termName} · ${e.academicTerm.academicYear.yearName}`,
+    papers: e.papers.map((p) => ({ id: p.id, subject: p.subject.subjectName, startsAt: p.startsAt, endsAt: p.endsAt, reportMinutes: p.reportMinutes, rooms: p.rooms.map((r) => ({ label: r.label, place: r.room?.roomName ?? null, seats: r._count.seats, invigilators: r.invigilators.map((i) => i.teacher.fullName) })) })) };
 }
