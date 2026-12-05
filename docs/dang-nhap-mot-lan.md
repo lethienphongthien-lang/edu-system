@@ -31,7 +31,7 @@ app không nhận được cookie thì chỉ bỏ qua, người dùng đăng nh�
 | `EDU_SSO_SECRET` | Chuỗi ngẫu nhiên ≥ 32 ký tự (`openssl rand -base64 48`), **giống nhau ở hai project Vercel** | tùy chọn |
 | `SSO_COOKIE_DOMAIN` | `.sonhahub.cloud` | bỏ trống (cookie theo host, hai cổng localhost dùng chung) |
 
-Hai app phải cùng domain gốc, ví dụ `doan.sonhahub.cloud` và `educonnect.sonhahub.cloud`. Domain `*.vercel.app` không chia sẻ cookie được.
+Hai app phải cùng domain gốc, ví dụ `doantruongthptsonha.sonhahub.cloud` (Cổng Đoàn) và `daotao.sonhahub.cloud` (EduConnect). Domain `*.vercel.app` không chia sẻ cookie được.
 Đổi `EDU_SSO_SECRET` sẽ vô hiệu mọi cookie cầu nối hiện có (phiên riêng của từng app vẫn giữ nguyên).
 
 ## Giới hạn đã biết

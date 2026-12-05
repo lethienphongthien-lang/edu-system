@@ -32,7 +32,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public, edu GRANT SELECT ON TABLES TO dashboa
 
 ## Triển khai
 
-Project Vercel riêng, Root Directory `apps/dashboard`, bật "Include source files outside of the Root Directory", domain `lanhdao.sonhahub.cloud`. Biến môi trường: xem `apps/dashboard/.env.example` (`DATABASE_URL`, `DIRECT_URL`, `EDU_SSO_SECRET`, `SSO_COOKIE_DOMAIN=.sonhahub.cloud`, `EDUCONNECT_URL`).
+Project Vercel riêng, Root Directory `apps/dashboard`, bật "Include source files outside of the Root Directory", domain `lanhdao.sonhahub.cloud`. Biến môi trường: xem `apps/dashboard/.env.example` (`DATABASE_URL`, `DIRECT_URL`, `EDU_SSO_SECRET`, `SSO_COOKIE_DOMAIN=.sonhahub.cloud`, `EDUCONNECT_URL`, `DOAN_URL`).
 
 ## Chạy local (database riêng, không đụng Supabase)
 
