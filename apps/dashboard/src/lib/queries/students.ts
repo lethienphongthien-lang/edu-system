@@ -6,25 +6,41 @@ import { vnDay } from "@/lib/dates";
 
 export const PAGE_SIZE = 20;
 
+const collator = new Intl.Collator("vi", { sensitivity: "base", numeric: true });
+/** Tên gọi (từ cuối) rồi cả họ tên: cách xếp danh sách lớp thông thường ở Việt Nam. */
+const givenName = (full: string) => full.trim().split(/\s+/).pop() ?? "";
+
+/** Danh sách học sinh sắp theo khối → lớp (số tự nhiên: 10A2 trước 10A10) → tên → họ tên. */
 export async function searchStudents(f: Filters, o: { q?: string; classId?: string; page: number }) {
   const where = {
     enrollments: { some: { academicYearId: f.yearId, schoolClass: { ...classWhere(f), ...(o.classId ? { id: o.classId } : {}) } } },
     ...(o.q ? { OR: [{ fullName: { contains: o.q, mode: "insensitive" as const } }, { code: { contains: o.q, mode: "insensitive" as const } }] } : {}),
   };
-  const [total, rows] = await Promise.all([
-    prisma.student.count({ where }),
-    prisma.student.findMany({
-      where, orderBy: [{ fullName: "asc" }], skip: (o.page - 1) * PAGE_SIZE, take: PAGE_SIZE,
-      select: {
-        id: true, fullName: true, code: true, gender: true, dob: true,
-        enrollments: { where: { academicYearId: f.yearId }, select: { schoolClass: { select: { id: true, className: true } } }, take: 1 },
-        subjectAverages: { where: f.termId ? { academicTermId: f.termId } : { id: "none" }, select: { averageValue: true } },
-      },
-    }),
-  ]);
+  // Bước 1: lấy gọn (id, tên, lớp) của mọi học sinh khớp để sắp đúng thứ tự (nghìn dòng, nhẹ).
+  const all = await prisma.student.findMany({
+    where,
+    select: { id: true, fullName: true, enrollments: { where: { academicYearId: f.yearId }, select: { schoolClass: { select: { className: true, gradeLevel: { select: { sortOrder: true } } } } }, take: 1 } },
+  });
+  const key = (s: (typeof all)[number]) => ({ grade: s.enrollments[0]?.schoolClass.gradeLevel.sortOrder ?? 99, cls: s.enrollments[0]?.schoolClass.className ?? "", name: s.fullName });
+  all.sort((a, b) => {
+    const x = key(a), y = key(b);
+    return x.grade - y.grade || collator.compare(x.cls, y.cls) || collator.compare(givenName(x.name), givenName(y.name)) || collator.compare(x.name, y.name);
+  });
+  const total = all.length;
+  const ids = all.slice((o.page - 1) * PAGE_SIZE, o.page * PAGE_SIZE).map((s) => s.id);
+  // Bước 2: nạp chi tiết cho đúng trang đang xem, giữ nguyên thứ tự đã sắp.
+  const rows = await prisma.student.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true, fullName: true, code: true, gender: true, dob: true,
+      enrollments: { where: { academicYearId: f.yearId }, select: { schoolClass: { select: { id: true, className: true } } }, take: 1 },
+      subjectAverages: { where: f.termId ? { academicTermId: f.termId } : { id: "none" }, select: { averageValue: true } },
+    },
+  });
+  const byId = new Map(rows.map((r) => [r.id, r]));
   return {
     total, pages: Math.ceil(total / PAGE_SIZE),
-    rows: rows.map((s) => ({ id: s.id, name: s.fullName, code: s.code, gender: s.gender, dob: s.dob, classId: s.enrollments[0]?.schoolClass.id ?? null, className: s.enrollments[0]?.schoolClass.className ?? "—", avg: avg(s.subjectAverages.map((a) => a.averageValue)) })),
+    rows: ids.map((id) => byId.get(id)!).filter(Boolean).map((s) => ({ id: s.id, name: s.fullName, code: s.code, gender: s.gender, dob: s.dob, classId: s.enrollments[0]?.schoolClass.id ?? null, className: s.enrollments[0]?.schoolClass.className ?? "—", avg: avg(s.subjectAverages.map((a) => a.averageValue)) })),
   };
 }
 
