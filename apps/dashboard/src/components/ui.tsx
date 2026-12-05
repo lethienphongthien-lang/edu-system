@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { TablePager } from "./table-pager";
 
 export type Bar = { label: string; value: number; hint?: string };
 
@@ -126,7 +127,7 @@ export function LineChart({ title, points, decimals = 0, unit = "" }: { title: s
 
 export type Col<T> = { head: string; cell: (r: T) => ReactNode; align?: "right"; className?: string };
 
-export function DataTable<T>({ title, rows, cols, empty = "Không có dữ liệu.", csv, limitNote }: { title?: string; rows: T[]; cols: Col<T>[]; empty?: string; csv?: string; limitNote?: string }) {
+export function DataTable<T>({ title, rows, cols, empty = "Không có dữ liệu.", csv, limitNote, pageSize = 10 }: { title?: string; rows: T[]; cols: Col<T>[]; empty?: string; csv?: string; limitNote?: string; pageSize?: number }) {
   return (
     <Card title={title}>
       {csv ? <div className={`tbl-tools${title ? "" : " flat"}`}><a className="btn" href={csv}>Xuất CSV</a></div> : null}
@@ -134,10 +135,11 @@ export function DataTable<T>({ title, rows, cols, empty = "Không có dữ liệ
         <div className="tbl-wrap">
           <table className="tbl">
             <thead><tr>{cols.map((c) => <th key={c.head} className={c.align === "right" ? "r" : undefined}>{c.head}</th>)}</tr></thead>
-            <tbody>{rows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c.head} className={c.align === "right" ? "r" : undefined}>{c.cell(r)}</td>)}</tr>)}</tbody>
+            <tbody>{rows.map((r, i) => <tr key={i} hidden={i >= pageSize}>{cols.map((c) => <td key={c.head} className={c.align === "right" ? "r" : undefined}>{c.cell(r)}</td>)}</tr>)}</tbody>
           </table>
         </div>
       )}
+      <TablePager size={pageSize} total={rows.length} />
       {limitNote ? <p className="sub" style={{ marginTop: 8 }}>{limitNote}</p> : null}
     </Card>
   );

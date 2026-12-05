@@ -73,7 +73,7 @@ export async function academics(f: Filters) {
     bySubject: toBar(subj), subjectDetail: subj,
     byClass: toBar(cls), lowestClasses: toBar(cls.slice(0, 8)), highestClasses: toBar([...cls].reverse().slice(0, 8)),
     byGrade: toBar(grade),
-    lowestStudents: [...withInfo].sort((a, b) => a.avg - b.avg).slice(0, 25),
+    lowestStudents: [...withInfo].sort((a, b) => a.avg - b.avg).slice(0, 100),
     highestStudents: [...withInfo].sort((a, b) => b.avg - a.avg).slice(0, 10),
     atRisk: withInfo.filter((s) => s.avg < 5).sort((a, b) => a.avg - b.avg),
     progress: { done: assignments.length - missing.length, total: assignments.length },

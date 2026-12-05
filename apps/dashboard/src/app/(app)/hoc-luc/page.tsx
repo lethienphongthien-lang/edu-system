@@ -46,7 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       </Section>
       {a.missing.length > 0 && (
         <Section title="Môn-lớp chưa có điểm">
-          <DataTable rows={a.missing.slice(0, 40)} cols={[{ head: "Giáo viên", cell: (m) => m.teacher }, { head: "Môn", cell: (m) => m.subject }, { head: "Lớp", cell: (m) => m.className }]} limitNote={a.missing.length > 40 ? `Hiển thị 40/${a.missing.length}.` : undefined} />
+          <DataTable rows={a.missing.slice(0, 300)} cols={[{ head: "Giáo viên", cell: (m) => m.teacher }, { head: "Môn", cell: (m) => m.subject }, { head: "Lớp", cell: (m) => m.className }]} />
         </Section>
       )}
     </>

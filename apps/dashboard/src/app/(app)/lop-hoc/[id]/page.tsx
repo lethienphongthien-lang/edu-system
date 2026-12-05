@@ -6,6 +6,7 @@ import { timetable } from "@/lib/queries/timetable";
 import { BarList, Card, DataTable, Kpi, LineChart, Row, S, Section, Stat } from "@/components/ui";
 import { Donut } from "@/components/charts";
 import { FilterBar, qs } from "@/components/filter-bar";
+import { TablePager } from "@/components/table-pager";
 import { TimetableGrid } from "@/components/timetable-grid";
 
 const tone = (v: number | null) => (v === null ? "" : v >= 8 ? "score-hi" : v < 5 ? "score-low" : v < 6.5 ? "score-mid" : "");
@@ -47,7 +48,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <div className="tbl-wrap"><table className="tbl">
               <thead><tr><th>#</th><th>Học sinh</th>{c.subjects.map((s) => <th key={s.aid} className="r">{s.name}</th>)}<th className="r">TB chung</th></tr></thead>
               <tbody>{c.matrix.map((m, i) => (
-                <tr key={m.id}>
+                <tr key={m.id} hidden={i >= 15}>
                   <td className="num">{i + 1}</td>
                   <td><Link href={`/hoc-sinh/${m.id}?${q}`}>{m.name}</Link><br /><span className="sub">{m.code}</span></td>
                   {m.cells.map((v, j) => <td key={j} className={`score ${tone(v)}`}>{v === null ? "—" : v.toFixed(1)}</td>)}
@@ -55,6 +56,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 </tr>))}</tbody>
             </table></div>
           )}
+          <TablePager size={15} total={c.matrix.length} />
         </Card>
       </Section>
       <Row>

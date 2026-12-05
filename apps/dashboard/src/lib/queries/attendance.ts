@@ -72,7 +72,7 @@ export async function attendance(f: Filters) {
     classRate,
     byWeekday: WEEKDAY.slice(1).concat(WEEKDAY[0]).map((label) => ({ label, value: weekdayCount.filter((w) => w === label).length })).filter((b) => b.label !== "Chủ nhật" || b.value > 0),
     byPeriod: tally(periodCount, 12).sort((a, b) => a.label.localeCompare(b.label, "vi", { numeric: true })),
-    topStudents: top.slice(0, 25),
+    topStudents: top.slice(0, 200),
     allStudents: top,
   };
 }
