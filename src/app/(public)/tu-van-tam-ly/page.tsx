@@ -3,6 +3,7 @@ import { PageTitle } from "@/components/public/blocks";
 import { CounselingForm } from "@/components/public/counseling-form";
 import { getSiteSettings } from "@/lib/services/site-settings";
 import { getT } from "@/lib/i18n/server";
+import Link from "next/link";
 import { Heart, Lightbulb, Phone, Shield, Sparkles, UserCheck } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -61,6 +62,13 @@ export default async function TuVanTamLyPage() {
       </div>
 
       {/* Form gửi tâm sự bảo mật */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary-light/60 p-4 text-sm">
+        <p className="min-w-0 flex-1 text-slate-700"><b>Muốn nhận phản hồi riêng tư?</b> Dùng <b>Hộp thư tư vấn</b> bằng tài khoản khách: bạn gửi thư, Ban chấp hành trả lời ngay trong hộp thư, chỉ hai bên xem được. Biểu mẫu bên dưới là gửi ẩn danh, không có phản hồi.</p>
+        <div className="flex gap-2">
+          <Link href="/khach/tu-van" className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-white hover:bg-primary-dark">Mở hộp thư</Link>
+          <Link href="/dang-ky?next=/khach/tu-van" className="inline-flex h-9 items-center rounded-md border border-primary px-4 text-sm font-medium text-primary hover:bg-white">Đăng ký khách</Link>
+        </div>
+      </div>
       <CounselingForm />
 
       {/* Kênh liên hệ trực tiếp & Cẩm nang */}

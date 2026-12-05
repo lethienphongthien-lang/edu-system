@@ -60,14 +60,37 @@ function load(): Progress {
 }
 function useProgress() {
   const [p, setP] = useState<Progress>({ flags: [], done: {} });
-  useEffect(() => { setP(load()); }, []);
+  const sync = useRef(false); // true khi đang đăng nhập bằng tài khoản khách: đồng bộ tiến độ lên máy chủ
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const push = useCallback((next: Progress) => {
+    if (!sync.current) return;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => { fetch("/api/gplx-progress", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) }).catch(() => {}); }, 1500);
+  }, []);
+  useEffect(() => {
+    const local = load();
+    setP(local);
+    // Khách đã đăng nhập: gộp tiến độ trên máy với tiến độ đã lưu ở tài khoản (câu nào trên máy này mới làm thì ưu tiên)
+    fetch("/api/gplx-progress", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+      if (!d?.guest) return;
+      sync.current = true;
+      const srv = d.data as Progress | null;
+      if (!srv || !Array.isArray(srv.flags) || !srv.done) { push(local); return; }
+      const merged: Progress = { flags: [...new Set([...srv.flags, ...local.flags])], done: { ...srv.done, ...local.done } };
+      setP(merged);
+      try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch { /* bỏ qua */ }
+      push(merged);
+    }).catch(() => {});
+    return () => { if (timer.current) clearTimeout(timer.current); };
+  }, [push]);
   const update = useCallback((fn: (p: Progress) => Progress) => {
     setP((cur) => {
       const next = fn(cur);
       try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* bỏ qua */ }
+      push(next);
       return next;
     });
-  }, []);
+  }, [push]);
   return [p, update] as const;
 }
 

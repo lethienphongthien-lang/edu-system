@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, PasswordInput } from "@/components/ui/form";
 import { Alert } from "@/components/ui/misc";
 import { useT } from "@/lib/i18n/client";
+import { guestNext } from "@/lib/guest";
 import { PasskeyLogin } from "@/components/auth/passkey-login";
 
 type Values = z.infer<typeof loginSchema>;
@@ -27,7 +28,7 @@ export function LoginForm({ next }: { next: string }) {
     const res = await loginAction(values);
     if (!res.ok) return setError(res.error);
     setRedirecting(true);
-    router.replace(res.data?.mustChangePassword ? "/change-password" : next);
+    router.replace(res.data?.mustChangePassword ? "/change-password" : res.data?.guest ? guestNext(next) : next);
     router.refresh();
   });
 
@@ -45,6 +46,7 @@ export function LoginForm({ next }: { next: string }) {
         <Link href="/forgot-password" className="text-[13px] text-primary hover:underline">{t("app.auth.forgot")}</Link>
       </div>
       <PasskeyLogin next={next} />
+      <p className="border-t border-border pt-3 text-center text-[13px] text-muted">Chưa có tài khoản? <Link href={`/dang-ky?next=${encodeURIComponent(next)}`} className="font-medium text-primary hover:underline">Đăng ký tài khoản khách</Link></p>
     </form>
   );
 }

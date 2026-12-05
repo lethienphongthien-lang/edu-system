@@ -16,6 +16,7 @@ enum Role {
   MEMBER
   DEPARTMENT_ACCOUNT // Tài khoản chung của một Chi đoàn (Admin cấp đầu năm học, không gắn hồ sơ đoàn viên)
   EXTERNAL // Tài khoản dùng chung với hệ thống khác (EduConnect) nhưng KHÔNG có quyền vào Cổng thông tin Đoàn: không đăng nhập được, không nhận thông báo
+  GUEST // Khách tự đăng ký: chỉ chơi trò chơi, ôn thi lái xe và hộp thư tư vấn tâm lý; mọi chỗ khác coi như chưa đăng nhập
 }
 
 enum AccountStatus {
@@ -128,6 +129,9 @@ model User {
   challengeEntries  ChallengeSubmission[] @relation("ChallengeAuthor")
   challengeFeedback ChallengeSubmission[] @relation("ChallengeReviewer")
   managesDepartment  Department?        @relation("DepartmentAccount")
+  counselingThreads  Feedback[]
+  guestAttempts      GuestQuizAttempt[]
+  gplxProgress       GplxProgress?
 
   @@index([role, status])
 }
@@ -658,10 +662,40 @@ model Feedback {
   contact   String? // cách liên hệ (không bắt buộc)
   status    FeedbackStatus @default(NEW)
   note      String? // ghi chú xử lý của Admin
+  userId    String? // tài khoản khách gửi (tư vấn tâm lý có hộp thư riêng); null = gửi ẩn danh
+  guestSeenAt DateTime? // lần cuối khách xem hộp thư: có tin của Admin mới hơn mốc này là "chưa đọc"
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
+  user     User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages FeedbackMessage[]
+
   @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+/// Tin nhắn qua lại trong một thư tư vấn: lời nhắn thêm của khách và phản hồi của Admin.
+model FeedbackMessage {
+  id         String   @id @default(cuid())
+  feedbackId String
+  fromStaff  Boolean
+  authorId   String?
+  content    String
+  createdAt  DateTime @default(now())
+
+  feedback Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId, createdAt])
+}
+
+/// Tiến độ ôn thi lái xe của tài khoản khách, đồng bộ giữa các thiết bị (khách chưa đăng nhập vẫn lưu trong trình duyệt).
+model GplxProgress {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  data      Json
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Poll {
@@ -788,6 +822,7 @@ model Quiz {
   author    User?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
   questions QuizQuestion[]
   attempts  QuizAttempt[]
+  guestAttempts GuestQuizAttempt[]
 
   @@index([published, createdAt])
 }
@@ -807,6 +842,7 @@ model QuizQuestion {
 
   quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
   answers QuizAnswer[]
+  guestAnswers GuestQuizAnswer[]
 
   @@index([quizId, position])
 }
@@ -1068,6 +1104,43 @@ model ChallengeSubmission {
 
   @@unique([challengeId, authorId, day])
   @@index([challengeId, submittedAt])
+}
+
+/// Lượt chơi của tài khoản KHÁCH: tách riêng khỏi QuizAttempt để khách không có điểm, không lọt vào thống kê hay bảng xếp hạng của trường.
+model GuestQuizAttempt {
+  id              String    @id @default(cuid())
+  quizId          String
+  userId          String
+  startedAt       DateTime  @default(now())
+  questionShownAt DateTime  @default(now())
+  questionStarted Boolean   @default(false)
+  currentIndex    Int       @default(0)
+  finishedAt      DateTime?
+  total           Int
+  correctCount    Int       @default(0)
+  bestStreak      Int       @default(0)
+
+  quiz    Quiz              @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers GuestQuizAnswer[]
+
+  @@unique([quizId, userId])
+  @@index([userId])
+}
+
+model GuestQuizAnswer {
+  id         String   @id @default(cuid())
+  attemptId  String
+  questionId String
+  response   Json?
+  correct    Boolean
+  timeMs     Int
+  answeredAt DateTime @default(now())
+
+  attempt  GuestQuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question QuizQuestion     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
 }
 
 enum ScheduledPostStatus {

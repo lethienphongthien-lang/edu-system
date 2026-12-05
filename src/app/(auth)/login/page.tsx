@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentAccount } from "@/lib/auth/session";
+import { guestNext } from "@/lib/guest";
 import { AuthHeader } from "@/components/layout/auth-header";
 import { getT } from "@/lib/i18n/server";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
@@ -10,9 +11,9 @@ export async function generateMetadata() { return { title: (await getT())("commo
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const t = await getT();
-  const user = await getCurrentUser();
-  if (user) redirect("/dashboard");
+  const user = await getCurrentAccount();
   const { next } = await searchParams;
+  if (user) redirect(user.role === "GUEST" ? guestNext(next) : "/dashboard"); // khách đã đăng nhập không có Cổng quản lý để vào
   const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   return (
     <div className="w-full max-w-sm">

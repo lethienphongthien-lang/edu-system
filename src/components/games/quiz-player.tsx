@@ -56,7 +56,7 @@ export function TimerRing({ left, total }: { left: number; total: number }) {
   );
 }
 
-function ResultCard({ t, r, info, cap, celebrate, listHref }: { t: TFn; r: { correctCount: number; total: number; earned: number; awarded: number; bestStreak: number; capped?: boolean; badges?: string[] }; info: QuizInfo; cap: number; celebrate: boolean; listHref: string }) {
+function ResultCard({ t, r, info, cap, celebrate, listHref, guest }: { t: TFn; r: { correctCount: number; total: number; earned: number; awarded: number; bestStreak: number; capped?: boolean; badges?: string[] }; info: QuizInfo; cap: number; celebrate: boolean; listHref: string; guest?: boolean }) {
   const pct = r.total ? r.correctCount / r.total : 0;
   const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0;
   const msg = pct === 1 ? t("community.qp.m1") : pct >= 0.8 ? t("community.qp.m2") : pct >= 0.6 ? t("community.qp.m3") : pct >= 0.3 ? t("community.qp.m4") : t("community.qp.m5");
@@ -69,28 +69,32 @@ function ResultCard({ t, r, info, cap, celebrate, listHref }: { t: TFn; r: { cor
         <div className="mt-2 text-xl font-bold">{msg}</div>
         <div className="mt-2 text-3xl tracking-widest">{[0, 1, 2].map((i) => <span key={i} className={i < stars ? "" : "opacity-30"}>⭐</span>)}</div>
       </div>
-      <div className="grid grid-cols-3 divide-x divide-border border-b border-border text-center">
+      <div className={cn("grid divide-x divide-border border-b border-border text-center", guest ? "grid-cols-2" : "grid-cols-3")}>
         <div className="p-3"><div className="text-2xl font-bold text-primary-dark">{r.correctCount}/{r.total}</div><div className="text-xs text-muted">{t("community.qp.correct")}</div></div>
         <div className="p-3"><div className="text-2xl font-bold text-orange-500">🔥 {r.bestStreak}</div><div className="text-xs text-muted">{t("community.qp.bestStreak")}</div></div>
-        <div className="p-3"><div className="text-2xl font-bold text-emerald-600">+{r.awarded}</div><div className="text-xs text-muted">{t("community.qp.earned")}</div></div>
+        {!guest && <div className="p-3"><div className="text-2xl font-bold text-emerald-600">+{r.awarded}</div><div className="text-xs text-muted">{t("community.qp.earned")}</div></div>}
       </div>
       <div className="space-y-2 p-4 text-sm">
-        {r.awarded > 0 && <p className="rounded-md bg-emerald-50 px-3 py-2 text-emerald-800">{t("community.qp.awardedA")} <b>{t("community.qp.awardedB", { n: r.awarded })}</b> {t("community.qp.awardedC")}</p>}
-        {r.earned > r.awarded && <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-800">{t("community.qp.cappedA", { earned: r.earned, awarded: r.awarded })} <b>{t("community.qp.cappedB", { cap })}</b>. {t("community.qp.cappedC")}</p>}
-        {r.earned === 0 && info.points === 0 && <p className="rounded-md bg-slate-50 px-3 py-2 text-slate-600">{t("community.qp.noPoints")}</p>}
+        {!guest && r.awarded > 0 && <p className="rounded-md bg-emerald-50 px-3 py-2 text-emerald-800">{t("community.qp.awardedA")} <b>{t("community.qp.awardedB", { n: r.awarded })}</b> {t("community.qp.awardedC")}</p>}
+        {!guest && r.earned > r.awarded && <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-800">{t("community.qp.cappedA", { earned: r.earned, awarded: r.awarded })} <b>{t("community.qp.cappedB", { cap })}</b>. {t("community.qp.cappedC")}</p>}
+        {!guest && r.earned === 0 && info.points === 0 && <p className="rounded-md bg-slate-50 px-3 py-2 text-slate-600">{t("community.qp.noPoints")}</p>}
         {!!r.badges?.length && <p className="rounded-md bg-violet-50 px-3 py-2 text-violet-800">🎖️ {t("community.qp.badge")} <b>{r.badges.join(", ")}</b></p>}
       </div>
       <div className="flex flex-wrap gap-2 border-t border-border p-4">
         <Link href={listHref} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-white hover:bg-primary-dark"><Gamepad2 className="size-4" />{t("community.qp.playOther")}</Link>
-        <Link href="/profile" className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-4 text-sm hover:bg-slate-50"><Trophy className="size-4" />{t("community.qp.myScore")}</Link>
+        {!guest && <Link href="/profile" className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-4 text-sm hover:bg-slate-50"><Trophy className="size-4" />{t("community.qp.myScore")}</Link>}
       </div>
     </div>
   );
 }
 
 type Phase = "intro" | "question" | "feedback" | "done";
-export function QuizPlayer({ info, initial, cap, used, blocked, listHref = "/games" }: { info: QuizInfo; initial: PlayState | null; cap: number; used: number; blocked?: string; /** Trang danh sách trò chơi để quay về (trang quản lý hoặc cổng thông tin). */ listHref?: string }) {
+/** Hàm gọi máy chủ khi chơi. Đoàn viên dùng mặc định; tài khoản khách truyền bộ hàm riêng (không có điểm). */
+export type PlayApi = { start: typeof startQuizAction; state: typeof getPlayStateAction; answer: typeof answerQuizAction };
+export function QuizPlayer({ info, initial, cap, used, blocked, listHref = "/games", guestApi }: { info: QuizInfo; initial: PlayState | null; cap: number; used: number; blocked?: string; /** Trang danh sách trò chơi để quay về (trang quản lý hoặc cổng thông tin). */ listHref?: string ; /** Tài khoản khách: dùng bộ hàm riêng, ẩn mọi phần liên quan đến điểm */ guestApi?: PlayApi }) {
   const t = useT();
+  const api: PlayApi = guestApi ?? { start: startQuizAction, state: getPlayStateAction, answer: answerQuizAction };
+  const isGuest = !!guestApi;
   const th = themeOf(info.theme, t);
   const sound = useSound();
   const [state, setState] = useState<PlayState | null>(initial);
@@ -116,9 +120,9 @@ export function QuizPlayer({ info, initial, cap, used, blocked, listHref = "/gam
 
   async function start() {
     setBusy(true);
-    const s = await startQuizAction(info.id);
+    const s = await api.start(info.id);
     if (!s.ok || !s.data) { setBusy(false); return void toast.error(s.ok ? t("community.qp.errStart") : s.error); }
-    const r = await getPlayStateAction(s.data.attemptId);
+    const r = await api.state(s.data.attemptId);
     setBusy(false);
     if (!r.ok || !r.data) return void toast.error(r.ok ? t("community.qp.errLoadQ") : r.error);
     if (r.data.finished) { setState(r.data); setPhase("done"); return; }
@@ -128,7 +132,7 @@ export function QuizPlayer({ info, initial, cap, used, blocked, listHref = "/gam
   const submit = useCallback(async (response: number | string | number[] | null) => {
     if (!state || !q || answered.current) return;
     answered.current = true; setBusy(true);
-    const res = await answerQuizAction(state.attemptId, q.id, response);
+    const res = await api.answer(state.attemptId, q.id, response);
     setBusy(false);
     if (!res.ok || !res.data) { answered.current = false; return void toast.error(res.ok ? t("community.qp.errGeneric") : res.error); }
     const f = res.data;
@@ -153,7 +157,7 @@ export function QuizPlayer({ info, initial, cap, used, blocked, listHref = "/gam
     if (!state) return;
     if (fb?.finished) { setPhase("done"); setCelebrate(true); if ((result?.correctCount ?? 0) / Math.max(1, state.total) >= 0.6) sound.win(); return; }
     setBusy(true);
-    const r = await getPlayStateAction(state.attemptId);
+    const r = await api.state(state.attemptId);
     setBusy(false);
     if (!r.ok || !r.data) return void toast.error(r.ok ? t("community.qp.errLoadNext") : r.error);
     if (r.data.finished) { setState(r.data); setPhase("done"); return; }
@@ -177,7 +181,7 @@ export function QuizPlayer({ info, initial, cap, used, blocked, listHref = "/gam
 
   if (phase === "done") {
     const s = result ?? (state?.summary ? { ...state.summary, capped: state.summary.earned > state.summary.awarded, badges: [] as string[] } : null);
-    return s ? <ResultCard t={t} r={s} info={info} cap={cap} celebrate={celebrate} listHref={listHref} /> : null;
+    return s ? <ResultCard t={t} r={s} info={info} cap={cap} celebrate={celebrate} listHref={listHref} guest={isGuest} /> : null;
   }
 
   if (phase === "intro") {
@@ -191,15 +195,16 @@ export function QuizPlayer({ info, initial, cap, used, blocked, listHref = "/gam
         </div>
         <div className="space-y-3 p-5 text-sm">
           {info.description && <p className="text-slate-700">{info.description}</p>}
-          <ul className="grid grid-cols-3 gap-2 text-center">
+          <ul className={cn("grid gap-2 text-center", isGuest ? "grid-cols-2" : "grid-cols-3")}>
             <li className="rounded-lg bg-slate-50 p-2"><div className="text-lg font-bold">{info.total}</div><div className="text-xs text-muted">{t("community.qp.questions")}</div></li>
             <li className="rounded-lg bg-slate-50 p-2"><div className="text-lg font-bold">{info.seconds}s</div><div className="text-xs text-muted">{t("community.qp.perQ")}</div></li>
-            <li className="rounded-lg bg-slate-50 p-2"><div className="text-lg font-bold text-emerald-600">{info.points ? `+${info.points}` : t("community.qp.fun")}</div><div className="text-xs text-muted">{info.points ? t("community.qp.maxPts") : t("community.qp.noScore")}</div></li>
+            {!isGuest && <li className="rounded-lg bg-slate-50 p-2"><div className="text-lg font-bold text-emerald-600">{info.points ? `+${info.points}` : t("community.qp.fun")}</div><div className="text-xs text-muted">{info.points ? t("community.qp.maxPts") : t("community.qp.noScore")}</div></li>}
           </ul>
           <ul className="list-disc space-y-1 pl-5 text-slate-600">
             <li>{t("community.qp.r1a")} <b>{t("community.qp.r1b")}</b>. {t("community.qp.r1c")}</li>
             <li>{t("community.qp.r2a")} <b>{t("community.qp.r2b")}</b>. {t("community.qp.r2c")}</li>
-            <li>{t("community.qp.r3a")} <b>{t("community.qp.r3b")}</b>, {t("community.qp.r3c")} <b>{t("community.qp.r3d", { cap })}</b> {t("community.qp.r3e", { used })}</li>
+            {!isGuest && <li>{t("community.qp.r3a")} <b>{t("community.qp.r3b")}</b>, {t("community.qp.r3c")} <b>{t("community.qp.r3d", { cap })}</b> {t("community.qp.r3e", { used })}</li>}
+            {isGuest && <li>Tài khoản khách chơi để vui và biết kết quả: <b>không có điểm</b>, không vào bảng xếp hạng của trường.</li>}
             {resuming && <li className="font-medium text-amber-700">{t("community.qp.resume", { n: initial!.index + 1 })}</li>}
           </ul>
           <button disabled={busy} onClick={start} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary text-base font-bold text-white shadow hover:bg-primary-dark disabled:opacity-60">

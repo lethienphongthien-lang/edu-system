@@ -94,7 +94,7 @@ export type AnswerFeedback = {
 };
 export type GameResult = { correctCount: number; total: number; earned: number; awarded: number; capped: boolean; bestStreak: number; cap: number; usedAfter: number; badges: string[] };
 
-function streaks(flags: boolean[]) {
+export function streaks(flags: boolean[]) {
   let cur = 0, best = 0;
   for (const f of flags) { cur = f ? cur + 1 : 0; best = Math.max(best, cur); }
   return { cur, best };
