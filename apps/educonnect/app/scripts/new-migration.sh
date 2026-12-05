@@ -8,5 +8,5 @@ node scripts/build-schema.mjs
 DIR="prisma/migrations/$(date -u +%Y%m%d%H%M%S)_${NAME}"; mkdir -p "$DIR"
 npx prisma migrate diff --from-url "$URL" --to-schema-datamodel prisma/schema.prisma --script > "$DIR/migration.sql"
 if grep -q "empty migration" "$DIR/migration.sql"; then rm -rf "$DIR"; echo "Không có thay đổi."; exit 0; fi
-node scripts/check-migrations-edu-only.mjs || { rm -rf "$DIR"; echo "✖ Migration chạm schema ngoài edu: đã huỷ. Sửa prisma/vendor/khkt.schema.prisma KHÔNG đúng cách; đổi bảng khkt phải làm ở dự án khkt." >&2; exit 1; }
+node scripts/check-migrations-edu-only.mjs || { rm -rf "$DIR"; echo "✖ Migration chạm schema ngoài edu: đã huỷ. Đổi bảng của Doan phải làm ở apps/doan/prisma/schema.prisma (chỉ thêm cột), không phải trong migration EduConnect." >&2; exit 1; }
 echo "✓ Đã tạo $DIR/migration.sql — kiểm tra nội dung rồi commit."

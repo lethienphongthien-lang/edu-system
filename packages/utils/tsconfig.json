@@ -1,0 +1,5 @@
+{
+  "extends": "@edu/tsconfig/base.json",
+  "compilerOptions": { "target": "ES2022", "types": ["node"] },
+  "include": ["src"]
+}

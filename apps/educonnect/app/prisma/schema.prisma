@@ -1,7 +1,7 @@
 // =====================================================================================
 // TỆP ĐƯỢC SINH TỰ ĐỘNG bởi scripts/build-schema.mjs — KHÔNG SỬA TAY.
 //   Sửa phần EduConnect ở prisma/edu.prisma, rồi chạy: npm run db:schema
-//   Phần "Doan*" là bản sao schema Cổng thông tin Đoàn (khkt) lấy từ prisma/vendor/khkt.schema.prisma.
+//   Phần "Doan*" là bản sao schema Cổng thông tin Đoàn (khkt) lấy trực tiếp từ apps/doan/prisma/schema.prisma.
 // Hai schema Postgres: "edu" (bảng của EduConnect) và "public" (bảng của khkt, EduConnect chỉ tham chiếu).
 // QUY TẮC: không chạy migrate/db push của EduConnect lên "public" (xem docs/db-dung-chung.md).
 // =====================================================================================
@@ -1490,6 +1490,7 @@ enum DoanRole {
   MEMBER
   DEPARTMENT_ACCOUNT // Tài khoản chung của một Chi đoàn (Admin cấp đầu năm học, không gắn hồ sơ đoàn viên)
   EXTERNAL // Tài khoản dùng chung với hệ thống khác (EduConnect) nhưng KHÔNG có quyền vào Cổng thông tin Đoàn: không đăng nhập được, không nhận thông báo
+  GUEST // Khách tự đăng ký: chỉ chơi trò chơi, ôn thi lái xe và hộp thư tư vấn tâm lý; mọi chỗ khác coi như chưa đăng nhập
   @@map("Role")
   @@schema("public")
 }
@@ -1608,7 +1609,13 @@ model DoanUser {
   reportPeriods      DoanReportPeriod[]
   monitorOf          DoanDepartmentMonitor?
   recordedViolations DoanViolation[]        @relation("ViolationRecorder")
+  challengesCreated DoanSevenDayChallenge[]
+  challengeEntries  DoanChallengeSubmission[] @relation("ChallengeAuthor")
+  challengeFeedback DoanChallengeSubmission[] @relation("ChallengeReviewer")
   managesDepartment  DoanDepartment?        @relation("DepartmentAccount")
+  counselingThreads  DoanFeedback[]
+  guestAttempts      DoanGuestQuizAttempt[]
+  gplxProgress       DoanGplxProgress?
 
   @@index([role, status])
   eduUser User? // EduConnect: hồ sơ riêng của tài khoản này
@@ -2154,11 +2161,41 @@ model DoanFeedback {
   contact   String? // cách liên hệ (không bắt buộc)
   status    DoanFeedbackStatus @default(NEW)
   note      String? // ghi chú xử lý của Admin
+  userId    String? // tài khoản khách gửi (tư vấn tâm lý có hộp thư riêng); null = gửi ẩn danh
+  guestSeenAt DateTime? // lần cuối khách xem hộp thư: có tin của Admin mới hơn mốc này là "chưa đọc"
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
+  user     DoanUser?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages DoanFeedbackMessage[]
+
   @@index([status, createdAt])
+  @@index([userId, createdAt])
   @@map("Feedback")
+  @@schema("public")
+}
+model DoanFeedbackMessage {
+  id         String   @id @default(cuid())
+  feedbackId String
+  fromStaff  Boolean
+  authorId   String?
+  content    String
+  createdAt  DateTime @default(now())
+
+  feedback DoanFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId, createdAt])
+  @@map("FeedbackMessage")
+  @@schema("public")
+}
+model DoanGplxProgress {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  data      Json
+  updatedAt DateTime @updatedAt
+
+  user DoanUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("GplxProgress")
   @@schema("public")
 }
 model DoanPoll {
@@ -2289,6 +2326,7 @@ model DoanQuiz {
   author    DoanUser?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
   questions DoanQuizQuestion[]
   attempts  DoanQuizAttempt[]
+  guestAttempts DoanGuestQuizAttempt[]
 
   @@index([published, createdAt])
   @@map("Quiz")
@@ -2309,6 +2347,7 @@ model DoanQuizQuestion {
 
   quiz    DoanQuiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
   answers DoanQuizAnswer[]
+  guestAnswers DoanGuestQuizAnswer[]
 
   @@index([quizId, position])
   @@map("QuizQuestion")
@@ -2542,5 +2581,111 @@ model DoanTeamChatRead {
 
   user DoanUser @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@map("TeamChatRead")
+  @@schema("public")
+}
+model DoanSevenDayChallenge {
+  id          String                @id @default(cuid())
+  title       String
+  startsOn    DateTime              @db.Date
+  questions   String[]
+  createdAt   DateTime              @default(now())
+  creatorId   String?
+  creator     DoanUser?                 @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  submissions DoanChallengeSubmission[]
+
+  @@index([startsOn])
+  @@map("SevenDayChallenge")
+  @@schema("public")
+}
+model DoanChallengeSubmission {
+  id          String            @id @default(cuid())
+  challengeId String
+  challenge   DoanSevenDayChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      DoanUser              @relation("ChallengeAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  day         Int
+  answer      String
+  submittedAt DateTime          @default(now())
+  feedback    String?
+  reviewerId  String?
+  reviewer    DoanUser?             @relation("ChallengeReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@unique([challengeId, authorId, day])
+  @@index([challengeId, submittedAt])
+  @@map("ChallengeSubmission")
+  @@schema("public")
+}
+model DoanGuestQuizAttempt {
+  id              String    @id @default(cuid())
+  quizId          String
+  userId          String
+  startedAt       DateTime  @default(now())
+  questionShownAt DateTime  @default(now())
+  questionStarted Boolean   @default(false)
+  currentIndex    Int       @default(0)
+  finishedAt      DateTime?
+  total           Int
+  correctCount    Int       @default(0)
+  bestStreak      Int       @default(0)
+
+  quiz    DoanQuiz              @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user    DoanUser              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers DoanGuestQuizAnswer[]
+
+  @@unique([quizId, userId])
+  @@index([userId])
+  @@map("GuestQuizAttempt")
+  @@schema("public")
+}
+model DoanGuestQuizAnswer {
+  id         String   @id @default(cuid())
+  attemptId  String
+  questionId String
+  response   Json?
+  correct    Boolean
+  timeMs     Int
+  answeredAt DateTime @default(now())
+
+  attempt  DoanGuestQuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question DoanQuizQuestion     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@map("GuestQuizAnswer")
+  @@schema("public")
+}
+enum DoanScheduledPostStatus {
+  PENDING // chờ đến ngày đăng
+  PUBLISHED // đã tạo bài viết
+  FAILED // lỗi khi đăng (xem trường error)
+  CANCELLED // người dùng hủy
+  REVIEW // lấy từ Facebook, chờ Admin duyệt (thêm cuối enum để db push không phải tạo lại enum)
+  @@map("ScheduledPostStatus")
+  @@schema("public")
+}
+model DoanScheduledPost {
+  id           String              @id @default(cuid())
+  status       DoanScheduledPostStatus @default(PENDING)
+  kind         DoanArticleKind
+  title        String
+  summary      String?
+  content      String
+  scheduledFor DateTime // 00:00 giờ Việt Nam của ngày đăng
+  sourceName   String // tên tệp gốc, hoặc "Facebook"
+  sourceUrl    String? // liên kết bài gốc trên Facebook
+  fbPostId     String?             @unique // chống nhập trùng bài Facebook
+  coverUrl     String?
+  coverPublicId String?
+  imageIds     String[] // ảnh trong thân bài (Cloudinary), dọn khi hủy/xóa bài chưa đăng
+  aiDrafted    Boolean             @default(false) // do AI soạn/viết lại: luôn qua bước duyệt, hiện nhãn "AI soạn"
+  aiNote       String? // cảnh báo cho người duyệt (vd số liệu do AI thêm)
+  autoKey      String?             @unique // khóa chống tạo trùng bài tự sinh (vd bản tin tuần)
+  error        String?
+  articleId    String?
+  createdById  String?
+  createdAt    DateTime            @default(now())
+  publishedAt  DateTime?
+
+  @@index([status, scheduledFor])
+  @@map("ScheduledPost")
   @@schema("public")
 }

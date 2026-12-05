@@ -1,0 +1,56 @@
+name: Doan CI
+
+on:
+  pull_request:
+    paths:
+      - "apps/doan/**"
+      - "packages/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/doan-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/doan/**"
+      - "packages/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/doan-ci.yml"
+
+concurrency:
+  group: doan-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Typecheck · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Giá trị giả chỉ để build; không bao giờ trỏ tới DB thật.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+      JWT_SECRET: ci-only-secret-at-least-32-characters-long
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - run: npm ci
+      - run: npm exec -w @edu/doan -- prisma generate
+      - run: npm run typecheck -w @edu/doan
+      - run: npm run build -w @edu/doan
+
+  packages:
+    name: Shared packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - run: npm ci
+      - run: npm run typecheck -w @edu/utils
+      - run: npm test -w @edu/utils

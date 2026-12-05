@@ -1,4 +1,4 @@
-name: Sao lưu cơ sở dữ liệu
+name: Doan - Sao lưu cơ sở dữ liệu
 
 # Chạy mỗi ngày lúc 04:00 sáng giờ Việt Nam (21:00 UTC hôm trước) và cho phép bấm chạy tay (Actions → Sao lưu cơ sở dữ liệu → Run workflow).
 # GitHub có thể trễ vài phút so với giờ hẹn.

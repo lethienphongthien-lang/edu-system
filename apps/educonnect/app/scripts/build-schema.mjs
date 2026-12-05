@@ -7,10 +7,9 @@
  * Bản sao được đổi tên (tiền tố "Doan", giữ nguyên tên bảng bằng @@map) để không trùng tên với model EduConnect
  * (User, Notification, QuizAttempt, Role...), và KHÔNG BAO GIỜ được sửa tay.
  *
- * Nguồn bản sao: prisma/vendor/khkt.schema.prisma (chép nguyên từ prisma/schema.prisma của khkt).
+ * Nguồn bản sao: apps/doan/prisma/schema.prisma (cùng monorepo, luôn là bản mới nhất).
  *   node scripts/build-schema.mjs            sinh lại schema.prisma
  *   node scripts/build-schema.mjs --check    thoát mã 1 nếu schema.prisma đang commit không khớp (dùng trong CI)
- *   node scripts/build-schema.mjs --khkt ../../khkt-congthongtindoan/prisma/schema.prisma   kiểm tra bản vendor còn khớp khkt
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -19,6 +18,8 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const P = (f) => join(root, "prisma", f);
+// Nguồn duy nhất của schema Cổng thông tin Đoàn: apps/doan trong cùng monorepo (không còn bản sao vendor).
+const DOAN_SCHEMA = join(root, "..", "..", "doan", "prisma", "schema.prisma");
 const PREFIX = "Doan";
 
 // Trường quan hệ ngược mà Prisma bắt buộc phải có trên model khkt (không tạo cột nào trong DB khkt).
@@ -58,12 +59,12 @@ export function buildDoanCopy(src) {
 }
 
 export function buildSchema() {
-  const khkt = readFileSync(P("vendor/khkt.schema.prisma"), "utf8");
+  const khkt = readFileSync(DOAN_SCHEMA, "utf8");
   const edu = readFileSync(P("edu.prisma"), "utf8");
   const header = `// =====================================================================================
 // TỆP ĐƯỢC SINH TỰ ĐỘNG bởi scripts/build-schema.mjs — KHÔNG SỬA TAY.
 //   Sửa phần EduConnect ở prisma/edu.prisma, rồi chạy: npm run db:schema
-//   Phần "Doan*" là bản sao schema Cổng thông tin Đoàn (khkt) lấy từ prisma/vendor/khkt.schema.prisma.
+//   Phần "Doan*" là bản sao schema Cổng thông tin Đoàn (khkt) lấy trực tiếp từ apps/doan/prisma/schema.prisma.
 // Hai schema Postgres: "edu" (bảng của EduConnect) và "public" (bảng của khkt, EduConnect chỉ tham chiếu).
 // QUY TẮC: không chạy migrate/db push của EduConnect lên "public" (xem docs/db-dung-chung.md).
 // =====================================================================================
@@ -84,21 +85,11 @@ datasource db {
 const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 const args = process.argv.slice(2);
 const next = buildSchema();
-const khktIdx = args.indexOf("--khkt");
-if (khktIdx >= 0) {
-  const live = readFileSync(args[khktIdx + 1], "utf8");
-  const vendored = readFileSync(P("vendor/khkt.schema.prisma"), "utf8");
-  if (live !== vendored) {
-    console.error(`✖ prisma/vendor/khkt.schema.prisma (${sha(vendored)}) KHÁC schema hiện tại của khkt (${sha(live)}). Chép lại rồi chạy npm run db:schema.`);
-    process.exit(1);
-  }
-  console.log(`✔ bản vendor khớp schema khkt (${sha(live)})`);
-}
 if (args.includes("--check")) {
   const cur = readFileSync(P("schema.prisma"), "utf8");
-  if (cur !== next) { console.error("✖ prisma/schema.prisma không khớp edu.prisma + vendor. Chạy: npm run db:schema"); process.exit(1); }
+  if (cur !== next) { console.error("✖ prisma/schema.prisma không khớp edu.prisma + apps/doan/prisma/schema.prisma. Chạy: npm run db:schema"); process.exit(1); }
   console.log("✔ schema.prisma khớp");
-} else if (khktIdx < 0) {
+} else {
   writeFileSync(P("schema.prisma"), next);
   console.log(`✔ đã sinh prisma/schema.prisma (${sha(next)})`);
 }

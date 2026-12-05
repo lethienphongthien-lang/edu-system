@@ -3,7 +3,7 @@
 help:
 	@echo "EduConnect — các lệnh có sẵn:"
 	@echo "  make setup    Cài dependency + migrate DB + seed dữ liệu test (chạy lần đầu)"
-	@echo "  make install  Chỉ cài dependency (npm workspaces)"
+	@echo "  make install  Chỉ cài dependency (npm workspaces của monorepo, chạy ở gốc)"
 	@echo "  make migrate  Chạy Prisma migrate (tạo/cập nhật schema DB)"
 	@echo "  make seed     Seed dữ liệu test (tài khoản, lớp, môn...)"
 	@echo "  make dev      Chạy EduConnect (http://localhost:3000)"
@@ -16,13 +16,13 @@ help:
 	@echo "  make openapi  Sinh lại docs/openapi.json"
 
 install:
-	npm install
+	npm --prefix ../.. install
 
 migrate:
-	npm run prisma:migrate --workspace=app
+	npm --prefix ../.. run prisma:migrate -w @edu/educonnect
 
 seed:
-	npm run seed --workspace=app
+	npm --prefix ../.. run seed -w @edu/educonnect
 
 setup: install migrate seed
 	@echo ""
@@ -30,10 +30,10 @@ setup: install migrate seed
 
 dev:
 	@echo "EduConnect: http://localhost:3000"
-	npm run dev --workspace=app
+	npm --prefix ../.. run dev -w @edu/educonnect
 
 build:
-	npm run build --workspace=app
+	npm --prefix ../.. run build -w @edu/educonnect
 
 db-reset:
 	cd app && npx prisma migrate reset --force
@@ -46,18 +46,18 @@ services-down:
 	docker compose down
 
 check:
-	npm run lint
-	npm run typecheck
-	npm test
+	npm --prefix ../.. run lint -w @edu/educonnect
+	npm --prefix ../.. run typecheck -w @edu/educonnect
+	npm --prefix ../.. run test -w @edu/educonnect
 
 test:
-	npm test
+	npm --prefix ../.. run test -w @edu/educonnect
 
 test-db:
-	npm run test:db --workspace=app
+	npm --prefix ../.. run test:db -w @edu/educonnect
 
 openapi:
-	npm run openapi
+	npm --prefix ../.. run openapi -w @edu/educonnect
 
 backup:
 	scripts/ops/backup.sh --out backups --keep 14

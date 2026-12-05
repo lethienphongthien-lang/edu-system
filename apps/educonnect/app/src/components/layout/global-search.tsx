@@ -3,11 +3,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
 import type { NavGroup, NavItem } from "@/lib/nav";
+import { normalizeSearch } from "@edu/utils";
 
 type Group = { key: string; label: string; listHref: string; items: { id: string; label: string; sub: string; href: string }[]; more: boolean };
 type Row = { key: string; href: string; label: string; sub: string; section: string };
 
-const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+const fold = normalizeSearch;
 const flatten = (items: NavItem[]): NavItem[] => items.flatMap((i) => [i, ...(i.children ? flatten(i.children) : [])]);
 const DEBOUNCE_MS = 220;
 

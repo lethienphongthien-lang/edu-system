@@ -60,6 +60,6 @@ Chi đoàn gắn liền với lớp nên vòng đời của hai bên đi cùng n
 | Khôi phục học sinh | Đoàn viên được khôi phục về đúng trạng thái trước khi xóa (đã ra trường giữ nguyên "đã ra trường") |
 | Xóa đoàn viên đang là học sinh (Cổng Đoàn) | **Chặn**: "Đoàn viên X là học sinh của EduConnect. Hãy xóa học sinh ở EduConnect trước". Đoàn viên chưa liên kết xóa như cũ |
 
-Các cột xóa mềm thuộc Cổng Đoàn (schema khkt, bản sao ở `app/prisma/vendor/khkt.schema.prisma`): `public."Department"."deletedAt"`, `public."Member"."deletedAt"` và `"deletedFromStatus"`. Migration `20261121000000` kiểm tra các cột này có trước khi chạy. Triển khai theo thứ tự: thêm cột (ALTER TABLE, thêm cột rỗng, an toàn) → sinh lại Prisma client và deploy Cổng Đoàn → chạy migration EduConnect. Không sinh lại client Cổng Đoàn khi database chưa có cột, vì mọi truy vấn chi đoàn/đoàn viên sẽ lỗi.
+Các cột xóa mềm thuộc Cổng Đoàn (schema khkt, nguồn ở `apps/doan/prisma/schema.prisma`): `public."Department"."deletedAt"`, `public."Member"."deletedAt"` và `"deletedFromStatus"`. Migration `20261121000000` kiểm tra các cột này có trước khi chạy. Triển khai theo thứ tự: thêm cột (ALTER TABLE, thêm cột rỗng, an toàn) → sinh lại Prisma client và deploy Cổng Đoàn → chạy migration EduConnect. Không sinh lại client Cổng Đoàn khi database chưa có cột, vì mọi truy vấn chi đoàn/đoàn viên sẽ lỗi.
 
 Giới hạn đã biết: đoàn viên đã lưu trữ nếu được sửa ở Cổng Đoàn thì `apply_member` có thể tạo lại hồ sơ học sinh; chi đoàn đã xóa mềm vẫn chiếm khóa duy nhất (tên, khóa) cho tới khi lớp trùng tên được tạo lại.

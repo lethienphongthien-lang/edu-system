@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { inputCls } from "@/components/ui";
+import { foldVietnamese } from "@edu/utils";
 
 export type SelectOption = {
   value: string;
@@ -12,7 +13,7 @@ export type SelectOption = {
 };
 
 /** Chuẩn hóa để tìm không dấu, không phân biệt hoa thường ("le van cuong" khớp "Lê Văn Cường"). */
-export const normalizeText = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+export const normalizeText = (v: string) => foldVietnamese(v).toLowerCase();
 
 /**
  * Ô chọn có tìm kiếm, dùng như <select> trong form:

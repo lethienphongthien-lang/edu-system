@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { foldVietnamese } from "@edu/utils";
 import { Atom, BookOpen, BookText, ChevronRight, Dna, FlaskConical, Globe2, Landmark, Languages, Laptop, Sigma, type LucideIcon } from "lucide-react";
 
 /** Biểu tượng + màu theo môn học (tra theo tên, không phân biệt dấu/hoa thường). */
-const norm = (v: string) => v.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+const norm = (v: string) => foldVietnamese(v).toLowerCase();
 const SUBJECTS: [RegExp, LucideIcon, string][] = [
   [/toan/, Sigma, "bg-blue-100 text-blue-700"],
   [/vat ly|vat li/, Atom, "bg-purple-100 text-purple-700"],

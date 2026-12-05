@@ -1,4 +1,4 @@
-name: Backup database
+name: EduConnect - Backup database
 
 # Sao lưu hằng ngày lúc 03:00 giờ Việt Nam, MÃ HOÁ rồi tải lên kho lưu trữ, và KHÔI PHỤC THỬ vào DB tạm để chắc chắn bản sao dùng được.
 # Cần secrets: PROD_DIRECT_URL (kết nối trực tiếp, KHÔNG phải pooler), BACKUP_PASSPHRASE (>= 24 ký tự; cất thêm ở nơi an toàn khác!).
@@ -10,6 +10,10 @@ on:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: apps/educonnect
 
 jobs:
   backup:
@@ -58,6 +62,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: db-backup-${{ github.run_id }}
-          path: backups/*
+          path: apps/educonnect/backups/*
           retention-days: 30
           if-no-files-found: error

@@ -19,12 +19,12 @@ EduConnect và Cổng thông tin Đoàn (khkt-congthongtindoan) dùng **một da
 
 ## Quy tắc bắt buộc
 1. **Không bao giờ đặt bảng EduConnect vào `public`.** `prisma db push` của khkt coi chúng là bảng thừa: build khkt thất bại, hoặc xoá bảng nếu bị ép.
-2. **Migration EduConnect chỉ chạm schema `edu`** (CI: `npm run db:schema:check`). Đổi bảng khkt phải làm ở dự án khkt, chỉ thêm cột, rồi chép lại `prisma/vendor/khkt.schema.prisma`.
+2. **Migration EduConnect chỉ chạm schema `edu`** (CI: `npm run db:schema:check`). Đổi bảng của Doan phải làm ở `apps/doan/prisma/schema.prisma` (chỉ thêm cột), rồi chạy `npm run db:schema -w @edu/educonnect` để sinh lại.
 3. **SQL thô phải ghi rõ schema:** `FROM "edu"."Job"`, không phải `FROM "Job"`.
 4. Khoá ngoại `edu → public` là `RESTRICT`: khkt không xoá được tài khoản/đoàn viên còn dữ liệu EduConnect (khkt báo lỗi thân thiện).
 
 ## Schema Prisma
-`prisma/schema.prisma` là **tệp sinh tự động**: `prisma/edu.prisma` (sửa ở đây) + bản sao khkt (`prisma/vendor/khkt.schema.prisma`, model đổi tên tiền tố `Doan`, giữ tên bảng bằng `@@map`).
+`prisma/schema.prisma` là **tệp sinh tự động**: `prisma/edu.prisma` (sửa ở đây) + bản sao của Doan sinh trực tiếp từ `apps/doan/prisma/schema.prisma` (không còn thư mục vendor; model đổi tên tiền tố `Doan`, giữ tên bảng bằng `@@map`).
 ```
 npm run db:schema          # sinh lại schema.prisma
 npm run db:schema:check    # CI: schema.prisma khớp, migration chỉ chạm edu

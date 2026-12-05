@@ -26,7 +26,7 @@ Cổng Đoàn có thể dùng database chỉ có schema `public`, không có Edu
 
 Trường `public.Department.presidentId` do Cổng Đoàn sở hữu. `npm run db:push` tạo cấu trúc rồi cài đặt trigger cục bộ từ `prisma/independent-officers.sql`. Có thể chạy lại `node scripts/install-officers.mjs` sau khi tạo cấu trúc; không cần schema EduConnect.
 
-Khi cài EduConnect vào database riêng, tạo các bảng tài khoản `public` theo bản vendor `app/prisma/vendor/khkt.schema.prisma` trên **database trống**, rồi áp dụng migration `edu`. Không cần chạy Cổng Đoàn. Không chạy Prisma db push/reset của EduConnect trên database chung production. Khi dùng chung DB, migration `20261117000000_independent_class_officers` đồng bộ lớp trưởng hai chiều giữa `public.Department.presidentId` và `edu.SchoolClass.monitorStudentId`; EduConnect → Đoàn lỗi thì rollback, Đoàn → EduConnect lỗi thì ghi SyncIssue để Đoàn tiếp tục hoạt động.
+Khi cài EduConnect vào database riêng, tạo các bảng tài khoản `public` theo schema của Doan `apps/doan/prisma/schema.prisma` trên **database trống**, rồi áp dụng migration `edu`. Không cần chạy Cổng Đoàn. Không chạy Prisma db push/reset của EduConnect trên database chung production. Khi dùng chung DB, migration `20261117000000_independent_class_officers` đồng bộ lớp trưởng hai chiều giữa `public.Department.presidentId` và `edu.SchoolClass.monitorStudentId`; EduConnect → Đoàn lỗi thì rollback, Đoàn → EduConnect lỗi thì ghi SyncIssue để Đoàn tiếp tục hoạt động.
 
 ## Áp dụng production ngày 13/11/2026
 
