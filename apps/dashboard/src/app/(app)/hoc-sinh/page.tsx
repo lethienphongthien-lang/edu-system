@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { resolveFilters, type SP } from "@/lib/filters";
-import { searchStudents } from "@/lib/queries/students";
+import { PAGE_SIZE, searchStudents } from "@/lib/queries/students";
 import { timetableChoices } from "@/lib/queries/timetable";
 import { fmtDate } from "@/lib/dates";
 import { Badge, DataTable, Pager } from "@/components/ui";
@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <label>Tìm kiếm<input type="search" name="q" defaultValue={q} placeholder="Họ tên hoặc mã học sinh" /></label>
         </FilterBar>
       </header>
-      <DataTable rows={res.rows} empty="Không tìm thấy học sinh nào."
+      <DataTable rows={res.rows} pageSize={PAGE_SIZE} empty="Không tìm thấy học sinh nào."
         cols={[
           { head: "Học sinh", cell: (s) => <Link href={`/hoc-sinh/${s.id}?${qs(r)}`}>{s.name}</Link> },
           { head: "Mã", cell: (s) => s.code ?? "—" },
@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           { head: "Ngày sinh", cell: (s) => (s.dob ? fmtDate(s.dob) : "—") },
           { head: "Điểm TB", cell: (s) => (s.avg === null ? "—" : <Badge tone={s.avg < 5 ? "bad" : s.avg >= 8 ? "good" : "neutral"}>{s.avg.toFixed(2)}</Badge>), align: "right" },
         ]} />
-      <Pager page={page} pages={res.pages} total={res.total} href={href} />
+      <Pager page={page} pages={res.pages} total={res.total} href={href} size={PAGE_SIZE} />
     </>
   );
 }

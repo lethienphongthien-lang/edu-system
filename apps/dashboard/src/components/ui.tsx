@@ -27,13 +27,18 @@ export function S({ span, children }: { span: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12; ch
   return <div className={`s${span}`}>{children}</div>;
 }
 
-export function Pager({ page, pages, total, href }: { page: number; pages: number; total: number; href: (p: number) => string }) {
+export function Pager({ page, pages, total, href, size }: { page: number; pages: number; total: number; href: (p: number) => string; size: number }) {
+  const last = Math.max(pages, 1);
+  const nums: (number | "…")[] = [];
+  for (let p = 1; p <= last; p++) if (p === 1 || p === last || Math.abs(p - page) <= 2) nums.push(p); else if (nums[nums.length - 1] !== "…") nums.push("…");
+  const from = total === 0 ? 0 : (page - 1) * size + 1, to = Math.min(page * size, total);
   return (
     <div className="pager">
-      <span>{total} kết quả · trang {page}/{Math.max(pages, 1)}</span>
-      <span style={{ display: "flex", gap: 8 }}>
-        {page > 1 ? <Link href={href(page - 1)}>← Trước</Link> : <span className="btn">← Trước</span>}
-        {page < pages ? <Link href={href(page + 1)}>Sau →</Link> : <span className="btn">Sau →</span>}
+      <span>Hiển thị {from}–{to} / {total}</span>
+      <span style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+        {page > 1 ? <Link className="pg" href={href(page - 1)}>← Trước</Link> : <span className="pg off">← Trước</span>}
+        {nums.map((n, i) => n === "…" ? <span key={`e${i}`}>…</span> : n === page ? <span key={n} className="pg on" aria-current="page">{n}</span> : <Link key={n} className="pg" href={href(n)}>{n}</Link>)}
+        {page < last ? <Link className="pg" href={href(page + 1)}>Sau →</Link> : <span className="pg off">Sau →</span>}
       </span>
     </div>
   );
@@ -127,7 +132,7 @@ export function LineChart({ title, points, decimals = 0, unit = "" }: { title: s
 
 export type Col<T> = { head: string; cell: (r: T) => ReactNode; align?: "right"; className?: string };
 
-export function DataTable<T>({ title, rows, cols, empty = "Không có dữ liệu.", csv, limitNote, pageSize = 10 }: { title?: string; rows: T[]; cols: Col<T>[]; empty?: string; csv?: string; limitNote?: string; pageSize?: number }) {
+export function DataTable<T>({ title, rows, cols, empty = "Không có dữ liệu.", csv, limitNote, pageSize = 20 }: { title?: string; rows: T[]; cols: Col<T>[]; empty?: string; csv?: string; limitNote?: string; pageSize?: number }) {
   return (
     <Card title={title}>
       {csv ? <div className={`tbl-tools${title ? "" : " flat"}`}><a className="btn" href={csv}>Xuất CSV</a></div> : null}

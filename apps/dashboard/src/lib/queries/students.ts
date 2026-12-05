@@ -4,7 +4,7 @@ import { classWhere, type Filters } from "@/lib/filters";
 import { avg, round, type Bar } from "./common";
 import { vnDay } from "@/lib/dates";
 
-export const PAGE_SIZE = 25;
+export const PAGE_SIZE = 20;
 
 export async function searchStudents(f: Filters, o: { q?: string; classId?: string; page: number }) {
   const where = {
