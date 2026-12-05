@@ -22,3 +22,7 @@ export function fmtDay(day: string): string {
 export function fmtDateTime(d: Date): string {
   return new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d);
 }
+
+export function fmtDate(d: Date): string {
+  return new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" }).format(d);
+}
