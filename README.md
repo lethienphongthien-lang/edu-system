@@ -1,56 +1,87 @@
 # edu-system
 
-Monorepo for the school's digital education systems. One repository, one lockfile, shared tooling and shared code.
+**Monorepo of the school's digital education systems.** One repository, one lockfile, shared tooling and shared code.
+**Monorepo các hệ thống giáo dục số của nhà trường (THPT Sơn Hà).**
 
-| | Path | Package | Description |
+| | Path | Package | Mô tả |
 |---|---|---|---|
-| App | [apps/doan](apps/doan) | `@edu/doan` | Youth Union portal: members, activities, QR attendance, scoring, points game. Next.js, Prisma, PostgreSQL (schema `public`). |
-| App | [apps/educonnect](apps/educonnect) | `@edu/educonnect` | School management and digital learning platform. Next.js, Prisma, PostgreSQL (schema `edu`). |
-| Package | [packages/utils](packages/utils) | `@edu/utils` | Shared pure helpers (Vietnamese text folding, slugs). |
-| Package | [packages/tsconfig](packages/tsconfig) | `@edu/tsconfig` | Shared TypeScript base configs (`base.json`, `nextjs.json`). |
+| App | [apps/doan](apps/doan) | `@edu/doan` | Cổng thông tin và quản lý Đoàn: đoàn viên, hoạt động, điểm danh QR, thi đua, trò chơi tích điểm, báo cáo, trợ lý AI. Dữ liệu ở Postgres schema `public`. |
+| App | [apps/educonnect](apps/educonnect) | `@edu/educonnect` | Nền tảng quản lý nhà trường và học tập số: thời khóa biểu, lịch thi, bài học, bài kiểm tra, điểm, điểm danh, thư viện. Dữ liệu ở schema `edu`. |
+| Package | [packages/utils](packages/utils) | `@edu/utils` | Hàm dùng chung (bỏ dấu tiếng Việt, tạo slug). |
+| Package | [packages/tsconfig](packages/tsconfig) | `@edu/tsconfig` | Cấu hình TypeScript dùng chung (`base.json`, `nextjs.json`). |
 
-## Layout
+Công nghệ chung: Next.js 16 · React 19 · TypeScript · PostgreSQL + Prisma 6 · Tailwind CSS 4 · Vercel.
+
+## Repository
+
+Cùng một nội dung được giữ ở hai tài khoản GitHub:
+
+- https://github.com/tranvanhuy-hichan/edu-system
+- https://github.com/lethienphongthien-lang/edu-system — bản mà Vercel của Cổng Đoàn đang build
+
+Khi đẩy code, đẩy lên cả hai để hai bản luôn giống nhau.
+
+## Cấu trúc
 
 ```
 edu-system/
 ├── apps/
-│   ├── doan/              Next.js app (code only)
-│   └── educonnect/        Next.js app (code only)
-├── packages/              shared code, imported as @edu/<name>
+│   ├── doan/              ứng dụng Next.js (chỉ có code)
+│   └── educonnect/        ứng dụng Next.js (chỉ có code)
+├── packages/              code dùng chung, import dạng @edu/<tên>
 ├── docs/
-│   ├── doan/              documentation of each app
+│   ├── doan/              tài liệu của từng app
 │   └── educonnect/
-├── .github/workflows/     all CI/CD, one file per app (path-filtered)
-├── docker-compose.yml     local PostgreSQL + MinIO
-├── Makefile               shortcuts (make help)
-├── turbo.json             task pipeline (build, typecheck, lint, test)
-└── package.json           npm workspaces + root scripts
+├── .github/workflows/     toàn bộ CI/CD, mỗi app một file, chỉ chạy khi file liên quan đổi
+├── docker-compose.yml     PostgreSQL + MinIO cho máy local
+├── Makefile               lệnh tắt (make help)
+├── turbo.json             pipeline build, typecheck, lint, test
+└── package.json           npm workspaces + lệnh ở gốc
 ```
 
-## Getting started
+## Bắt đầu
 
-Requires Node 22+ and npm 11.
+Cần Node 22 trở lên và npm 11.
 
 ```bash
-npm install                 # once, at the repo root, installs every workspace
-npm run dev:doan            # http://localhost:3000
-npm run dev:educonnect
-npm run typecheck           # all workspaces, cached by Turborepo
+npm install                      # một lần ở gốc, cài cho mọi workspace
+cp apps/doan/.env.example apps/doan/.env                  # rồi điền giá trị thật
+cp apps/educonnect/.env.example apps/educonnect/.env
+
+npm run dev:doan                 # http://localhost:3000
+npm run dev:educonnect -- -p 3001   # đổi cổng nếu chạy cùng lúc với Doan
+
+npm run typecheck                # mọi workspace, có cache của Turborepo
 npm test
 npm run build
 ```
 
-Run a script in one workspace: `npm run <script> -w @edu/doan`.
-Each app keeps its own `.env` (see its `.env.example`) and its own deployment config
-(Vercel Root Directory: `apps/doan` and `apps/educonnect`).
+Chạy một script trong một workspace: `npm run <script> -w @edu/doan`. Xem thêm `make help`.
+Mỗi app có `.env` riêng (xem `.env.example` của app đó). File `.env` không được commit.
 
-## Conventions
+Hướng dẫn chi tiết từng app: [apps/doan/README.md](apps/doan/README.md) · [apps/educonnect/README.md](apps/educonnect/README.md).
+Tài liệu vận hành, kiến trúc, bảo mật: thư mục [docs/](docs).
 
-- **Shared code goes in `packages/`**, never copied between apps. A package exports TypeScript source
-  directly; an app that uses it lists it in `transpilePackages` in `next.config.ts`.
-- **One database, two Postgres schemas.** Doan owns `public`, EduConnect owns `edu`. EduConnect generates its
-  Prisma schema from `apps/doan/prisma/schema.prisma` (`npm run db:schema -w @edu/educonnect`), so there is a
-  single source of truth for the shared tables. See `apps/educonnect/docs/db-dung-chung.md`.
-- **Each app has its own Prisma client** (`install-strategy=nested` in `.npmrc`), so the two generated clients
-  never overwrite each other.
-- Workflows are prefixed with the app name (`doan-*`, `educonnect-*`) and only run when relevant paths change.
+## Triển khai (Vercel)
+
+Mỗi app là một project Vercel riêng, đặt **Root Directory** như sau và bật
+"Include source files outside of the Root Directory":
+
+| App | Root Directory |
+|---|---|
+| Doan | `apps/doan` |
+| EduConnect | `apps/educonnect` |
+
+## Quy ước
+
+- **Code dùng chung đặt trong `packages/`**, không sao chép giữa hai app. Package export thẳng mã TypeScript;
+  app dùng package phải khai báo trong `transpilePackages` ở `next.config.ts`.
+- **Một database, hai Postgres schema.** Doan sở hữu `public`, EduConnect sở hữu `edu`. EduConnect sinh schema Prisma
+  từ `apps/doan/prisma/schema.prisma` (`npm run db:schema -w @edu/educonnect`), nên bảng dùng chung chỉ có một nguồn.
+  Xem [docs/educonnect/db-dung-chung.md](docs/educonnect/db-dung-chung.md).
+- **Mỗi app có Prisma client riêng** (`install-strategy=nested` trong `.npmrc`), để hai client không ghi đè nhau.
+- Workflow đặt tên theo app (`doan-*`, `educonnect-*`). Dependabot chỉ gộp bản nhỏ/vá; bản major nâng thủ công.
+
+## Giấy phép
+
+[MIT](LICENSE)
