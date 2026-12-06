@@ -14,6 +14,18 @@ try {
 const get = (k) => process.env[k] || fromFile[k];
 const env = { ...process.env, DIRECT_URL: get("DIRECT_URL") || get("DATABASE_URL") };
 
+// Khi DB đã chuyển sang Danh bạ dùng chung (schema `directory`), Member/Department/Class là view do migration
+// của EduConnect quản lý. `prisma db push` sẽ cố tạo lại chúng và đòi --accept-data-loss, nên bỏ qua bước này.
+const probe = spawnSync(process.execPath, ["-e",
+  `const {PrismaClient}=require("@prisma/client");const d=new PrismaClient({datasourceUrl:process.env.DIRECT_URL});` +
+  `d.$queryRawUnsafe("select to_regclass('directory.student') is not null as shared").then(r=>{console.log(r[0].shared?"SHARED":"OWN")}).catch(()=>console.log("OWN")).finally(()=>d.$disconnect())`],
+  { encoding: "utf8", env });
+if ((probe.stdout ?? "").includes("SHARED")) {
+  console.log("[db-push] DB dùng Danh bạ dùng chung: bỏ qua prisma db push (schema do migration quản lý).");
+  const install = spawnSync(process.execPath, ["scripts/install-officers.mjs"], { stdio: "inherit", env });
+  process.exit(install.status ?? 1);
+}
+
 const MAX = 6;
 for (let i = 1; i <= MAX; i++) {
   const r = spawnSync("npx", ["prisma", "db", "push", "--skip-generate"], { encoding: "utf8", env, shell: process.platform === "win32" });
