@@ -11,7 +11,7 @@ export async function GET(req) {
   try {
     const raw = readCookie(req, HINT_COOKIE);
     const h = raw ? JSON.parse(decodeURIComponent(raw)) : null;
-    if (h && typeof h.email === "string") user = { email: h.email, roles: Array.isArray(h.roles) ? h.roles.filter((r) => typeof r === "string") : [] };
+    if (h && typeof h.email === "string") user = { name: typeof h.name === "string" ? h.name : "", email: h.email, roles: Array.isArray(h.roles) ? h.roles.filter((r) => typeof r === "string") : [] };
   } catch { /* cookie cũ hoặc hỏng: bỏ qua */ }
   return json({ signedIn: true, user });
 }

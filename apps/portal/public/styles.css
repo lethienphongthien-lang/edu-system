@@ -130,3 +130,8 @@ a:focus-visible { outline: 3px solid #a1efe5; outline-offset: 4px; }
 .me-copy { display: grid; min-width: 0; gap: .15rem; }
 .me-copy strong { overflow-wrap: anywhere; font-size: .98rem; }
 .me-copy span { color: #9fd9d0; font-size: .82rem; }
+.me-copy small { color: #9fb4c3; font-size: .8rem; overflow-wrap: anywhere; }
+.layout { align-items: stretch; }
+nav[aria-label] { display: flex; }
+.apps { flex: 1; grid-auto-rows: 1fr; align-content: stretch; }
+.panel { display: flex; flex-direction: column; justify-content: center; }

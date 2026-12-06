@@ -22,7 +22,14 @@ export async function POST(req) {
   const sso = setCookies(up).find((c) => c.startsWith(`${SSO_COOKIE}=`));
   if (!sso) return json({ error: "no_sso" }, 409);
   const info = await up.json().catch(() => null);
-  const hint = JSON.stringify({ email: String(info?.data?.email || email).slice(0, 254), roles: Array.isArray(info?.data?.roles) ? info.data.roles.filter((r) => typeof r === "string").slice(0, 8) : [] });
+  // Họ tên lấy từ chính phiên EduConnect vừa cấp (không tạo thêm phiên nào); phiên này không được giữ lại.
+  const session = setCookies(up).find((c) => c.startsWith("educonnect_session="))?.split(";")[0];
+  let name = "";
+  if (session) {
+    const me = await fetch(`${EDUCONNECT}/api/auth/me`, { headers: { cookie: session }, signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    name = typeof me?.data?.name === "string" ? me.data.name.trim().slice(0, 120) : "";
+  }
+  const hint = JSON.stringify({ name, email: String(info?.data?.email || email).slice(0, 254), roles: Array.isArray(info?.data?.roles) ? info.data.roles.filter((r) => typeof r === "string").slice(0, 8) : [] });
   const res = json({ ok: true });
   res.headers.append("set-cookie", sso);
   res.headers.append("set-cookie", `${HINT_COOKIE}=${encodeURIComponent(hint)}; Path=/; Max-Age=${7 * 86400}; HttpOnly; SameSite=Lax; Secure`);

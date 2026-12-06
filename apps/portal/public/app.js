@@ -14,19 +14,22 @@ function show(signedIn, user) {
   $("signed").hidden = !signedIn;
   if (!signedIn) return;
   const email = user?.email || "";
-  $("who-email").textContent = email || "Tài khoản của bạn";
-  $("avatar").textContent = email ? email.slice(0, 1).toUpperCase() : "?";
+  const name = user?.name || "";
+  $("who-email").textContent = name || email || "Tài khoản của bạn";
+  $("who-sub").textContent = name ? email : "";
+  $("avatar").textContent = (name || email || "?").trim().split(/\s+/).pop().slice(0, 1).toUpperCase();
   $("who-roles").textContent = (user?.roles || []).map((r) => roles[r] || r).join(" · ");
 }
 
 async function boot() {
+  document.querySelectorAll(".app-logo[data-own]").forEach((i) => i.closest(".app-icon").classList.add("photo"));
   fetch("/api/brand").then((r) => r.json()).then((b) => {
     if (b.name) { $("school-name").textContent = b.name; document.title = `${b.name} | Cổng truy cập`; }
     if (b.logo) {
       const img = $("logo").querySelector("img");
       img.src = b.logo;
       $("logo").classList.add("photo");
-      document.querySelectorAll(".app-logo").forEach((i) => { i.src = b.logo; i.closest(".app-icon").classList.add("photo"); });
+      document.querySelectorAll(".app-logo:not([data-own])").forEach((i) => { i.src = b.logo; i.closest(".app-icon").classList.add("photo"); });
       $("favicon").href = b.logo;
       $("favicon").type = "image/png";
     }
