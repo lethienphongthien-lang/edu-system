@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { SSO_COOKIE, ssoClearCookie, ssoMatchesPassword, ssoSetCookie, verifySso } from "@edu/auth";
 import { rows } from "./db";
 
@@ -23,7 +24,7 @@ export async function allowsLocalAccounts() {
   return schema.standalone;
 }
 
-export async function getViewer(): Promise<Viewer | null> {
+export const getViewer = cache(async (): Promise<Viewer | null> => {
   const jar = await cookies();
   const local = jar.get(SESSION)?.value;
   if (local && await allowsLocalAccounts()) {
@@ -36,18 +37,19 @@ export async function getViewer(): Promise<Viewer | null> {
   const [a] = await rows<SharedAccount>('SELECT * FROM library."SharedAccount" WHERE id=$1', [payload.accountId]);
   if (!a || !ssoMatchesPassword(payload, a.passwordHash) || (a.tokensValidAfter && payload.iat * 1000 < a.tokensValidAfter.getTime())) return null;
   return sharedViewer(a);
-}
+});
 
 export const canManage = (viewer: Viewer) => viewer.role === "ADMIN" || viewer.role === "LIBRARIAN";
 export function readerFilter(viewer: Viewer) {
   return { studentId: viewer.studentId, borrowerId: viewer.borrowerId };
 }
 export function libraryReturnTo(next: string | null | undefined) {
-  if (!next?.startsWith("/")) return "/";
+  if (!next?.startsWith("/") || next.startsWith("//")) return "/";
   try {
     const origin = "https://library.invalid";
     const url = new URL(next, origin);
-    return url.origin === origin && url.pathname === "/" ? "/" + url.search : "/";
+    if (url.origin !== origin || url.pathname.startsWith("//") || /^\/login\/?$/.test(url.pathname)) return "/";
+    return url.pathname + url.search;
   } catch {
     return "/";
   }
@@ -56,6 +58,24 @@ export function libraryReturnTo(next: string | null | undefined) {
 export async function requireViewer(next = "/") {
   const viewer = await getViewer();
   if (!viewer) redirect(next === "/" ? "/login" : `/login?next=${encodeURIComponent(libraryReturnTo(next))}`);
+  return viewer;
+}
+
+export async function requireManager(next = "/") {
+  const viewer = await requireViewer(next);
+  if (!canManage(viewer)) redirect("/");
+  return viewer;
+}
+
+export async function requireAdmin(next = "/") {
+  const viewer = await requireViewer(next);
+  if (viewer.role !== "ADMIN") redirect("/");
+  return viewer;
+}
+
+export async function requireLocalAdmin(next: string) {
+  const viewer = await requireAdmin(next);
+  if (!(await allowsLocalAccounts())) redirect("/quy-che");
   return viewer;
 }
 

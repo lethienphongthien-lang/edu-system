@@ -4,12 +4,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ChevronDown, ChevronRight, KeyRound, LogOut, Menu, MonitorSmartphone, X } from "lucide-react";
 import clsx from "clsx";
+import type { AppLink } from "@edu/utils";
 import { buildNav, buildMobileNav, ROLE_LABEL, titleOf, type NavGroup, type NavItem } from "@/lib/nav";
 import type { Role } from "@/lib/guard";
 import { ModeToggle } from "@/components/layout/mode-toggle";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { HelpButton } from "@/components/layout/help-button";
+import { AppLinks } from "@/components/layout/app-links";
 
 const HOMEROOM_MAIN_TABS = [null, "overview", "students"];
 const LIBRARY_MAIN_TABS = [null, "", "titles"];
@@ -126,7 +128,7 @@ function Links({ groups, path, badges, onNavigate, compact }: { groups: NavGroup
   );
 }
 
-export function Shell({ roles, userName, name, logo, mustChange, showOnboarding = false, libraryUrl, children }: { roles: Role[]; userName: string; name: string; logo: string; mustChange: boolean; showOnboarding?: boolean; libraryUrl?: string | null; children: React.ReactNode }) {
+export function Shell({ roles, userName, name, logo, mustChange, showOnboarding = false, libraryUrl, appLinks, children }: { roles: Role[]; userName: string; name: string; logo: string; mustChange: boolean; showOnboarding?: boolean; libraryUrl?: string | null; appLinks: AppLink[]; children: React.ReactNode }) {
   const path = usePathname();
   const tab = useSearchParams().get("tab");
   const router = useRouter();
@@ -198,6 +200,7 @@ export function Shell({ roles, userName, name, logo, mustChange, showOnboarding 
           <GlobalSearch groups={groups} />
           <HelpButton roles={roles} showOnboarding={showOnboarding && !mustChange} />
           <NotificationBell />
+          <AppLinks links={appLinks} />
           <ModeToggle />
           <div className="relative" ref={ref}>
             <button onClick={() => setMenu((o) => !o)} className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-slate-100">

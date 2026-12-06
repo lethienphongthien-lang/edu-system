@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { ArrowLeft, Bell, Globe, MessagesSquare, ChevronDown, ChevronRight, KeyRound, LogOut } from "lucide-react";
+import { ArrowLeft, Bell, Globe, MessagesSquare, ChevronDown, ChevronRight, ExternalLink, KeyRound, Link2, LogOut } from "lucide-react";
+import type { AppLink } from "@edu/utils";
 import { cn, relativeTime } from "@/utils";
 import { useT } from "@/lib/i18n/client";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
@@ -124,8 +125,65 @@ function Notifications({ items, unread }: { items: NotificationItem[]; unread: n
   );
 }
 
-export function Topbar({ user, roleLabel, notifications, unread, canChat }: {
-  user: { fullName: string; avatarUrl: string | null }; roleLabel: string; notifications: NotificationItem[]; unread: number; canChat?: boolean;
+function AppLinks({ links }: { links: AppLink[] }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const title = t("app.shell.links");
+  useOutside(ref, () => setOpen(false));
+  if (!links.length) return null;
+
+  return (
+    <div
+      ref={ref}
+      className="relative shrink-0"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.stopPropagation();
+          setOpen(false);
+          triggerRef.current?.focus();
+        }
+      }}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={title}
+        aria-expanded={open}
+        aria-controls="system-app-links"
+        onClick={() => setOpen((value) => !value)}
+        className="flex h-9 items-center gap-1.5 rounded-md border border-border bg-white px-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+      >
+        <Link2 className="size-4 text-primary" aria-hidden="true" />
+        <span className="hidden sm:inline">{title}</span>
+      </button>
+      <nav
+        id="system-app-links"
+        aria-label={title}
+        hidden={!open}
+        className="absolute top-full right-0 z-30 mt-1 w-60 rounded-lg border border-border bg-white p-1.5 shadow-lg max-sm:fixed max-sm:inset-x-2 max-sm:top-14 max-sm:w-auto"
+      >
+        {links.map(({ href, label, description }) => (
+          <a key={label} href={href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}
+            className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-sm hover:bg-slate-50">
+            <span className="min-w-0">
+              <span className="block font-semibold text-slate-900">{label}</span>
+              <span className="block text-xs text-muted">{description}</span>
+            </span>
+            <ExternalLink className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
+          </a>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+export function Topbar({ user, roleLabel, notifications, unread, canChat, appLinks }: {
+  user: { fullName: string; avatarUrl: string | null }; roleLabel: string; notifications: NotificationItem[]; unread: number; canChat?: boolean; appLinks: AppLink[];
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -141,6 +199,7 @@ export function Topbar({ user, roleLabel, notifications, unread, canChat }: {
         <Link href="/" className="flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-primary hover:bg-primary-light" aria-label={t("app.shell.openPortal")} title={t("app.shell.openPortal")}><Globe className="size-4" /><span className="max-sm:hidden">{t("app.nav.Cổng thông tin")}</span></Link>
         {canChat && <Link href="/team-chat" className="rounded-md p-2 text-primary hover:bg-primary-light md:hidden" aria-label={t("app.shell.chatLong")} title={t("app.shell.chat")}><MessagesSquare className="size-[18px]" /></Link>}
         <span className="max-sm:hidden"><LanguageSwitcher variant="light" /></span>
+        <AppLinks links={appLinks} />
         <span className="max-md:hidden"><ThemeToggle /></span>
         <Notifications items={notifications} unread={unread} />
         <div ref={ref} className="relative">

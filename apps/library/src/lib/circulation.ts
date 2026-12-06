@@ -167,11 +167,12 @@ export async function cancelHold(id: string, actor: string, reader?: { studentId
 }
 
 export async function startInventory(label: string, actor: string) {
-  await transaction(async (tx) => {
+  return transaction(async (tx) => {
     const { rows: [session] } = await tx.query<{ id: string }>(`INSERT INTO library."Inventory" (label,"createdBy") VALUES ($1,$2) RETURNING id`, [label, actor]);
     await tx.query(`INSERT INTO library."InventoryItem" ("inventoryId","copyId","expectedStatus")
       SELECT $1,id,status FROM library."LibraryBookCopy" WHERE status IN ('AVAILABLE','REFERENCE','DAMAGED')`, [session.id]);
     await activity(tx, actor, "INVENTORY_OPEN", session.id, label);
+    return session.id;
   });
 }
 export async function scanInventory(id: string, barcode: string, actor: string) {
@@ -191,12 +192,23 @@ export async function closeInventory(id: string, actor: string) {
   });
 }
 
-export async function catalog(q: string, page: number) {
+export async function catalog(
+  q: string,
+  page: number,
+  opts: { category?: string; onlyAvailable?: boolean } = {},
+) {
+  const category = opts.category?.trim() ?? "";
+  const onlyAvailable = !!opts.onlyAvailable;
   return rows<{ id: string; title: string; author: string | null; isbn: string | null; category: string | null; classification: string | null; language: string | null;
     publisher: string | null; publishYear: number | null; shelfLocation: string | null; code: string | null; description: string | null; available: number; total: number }>(`
-    SELECT t.*, count(c.id)::int AS total, count(c.id) FILTER(WHERE c.status='AVAILABLE')::int AS available
+    SELECT t.*,
+      count(c.id) FILTER(WHERE c.status <> 'WITHDRAWN')::int AS total,
+      count(c.id) FILTER(WHERE c.status='AVAILABLE')::int AS available
     FROM library."LibraryBookTitle" t LEFT JOIN library."LibraryBookCopy" c ON c."bookTitleId"=t.id
-    WHERE $1='' OR concat_ws(' ',t.title,t.author,t.isbn,t.code,t.category,t.classification) ILIKE '%'||$1||'%'
-      OR EXISTS (SELECT 1 FROM library."LibraryBookCopy" a WHERE a."bookTitleId"=t.id AND a."copyCode"=$1)
-    GROUP BY t.id ORDER BY t.title,t.id LIMIT 31 OFFSET $2`, [q, (page - 1) * 30]);
+    WHERE ($3='' OR t.category=$3)
+      AND ($1='' OR concat_ws(' ',t.title,t.author,t.isbn,t.code,t.category,t.classification,t."shelfLocation") ILIKE '%'||$1||'%'
+      OR EXISTS (SELECT 1 FROM library."LibraryBookCopy" a WHERE a."bookTitleId"=t.id AND a."copyCode"=$1))
+    GROUP BY t.id
+    HAVING (NOT $4::bool OR count(c.id) FILTER(WHERE c.status='AVAILABLE') > 0)
+    ORDER BY t.title,t.id LIMIT 31 OFFSET $2`, [q, (page - 1) * 30, category, onlyAvailable]);
 }

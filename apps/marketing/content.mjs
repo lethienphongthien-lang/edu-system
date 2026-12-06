@@ -1,0 +1,241 @@
+export const products = [
+  {
+    id: "educonnect",
+    name: "EduConnect",
+    audience: "Giáo vụ và giáo viên",
+    icon: "school",
+    summary: "Quản lý học sinh, lớp học, thời khóa biểu, điểm và học liệu.",
+    title: "EduConnect | Quản lý học sinh và lớp học",
+    description: "Theo dõi hồ sơ học sinh, xếp lớp, thời khóa biểu, điểm và sổ đầu bài trên EduConnect thuộc EduFactory.",
+    alt: "Danh sách học sinh và lớp hiện tại trong EduConnect với dữ liệu trường THPT Minh An giả lập",
+    screenshot: "educonnect.webp",
+    detail: "Giáo vụ quản lý hồ sơ, xếp lớp theo năm học và tra cứu danh sách theo khối. Giáo viên dùng thời khóa biểu, sổ đầu bài và bảng điểm trong công việc hằng ngày.",
+    highlights: [
+      ["Danh bạ học sinh", "Tra cứu bằng tên hoặc mã học sinh, lọc theo lớp và khối."],
+      ["Lớp học theo năm", "Giữ lịch sử xếp lớp qua từng năm học và cập nhật lớp hiện tại trong Danh bạ chung."],
+      ["Công việc giảng dạy", "Theo dõi phân công, thời khóa biểu, điểm và học liệu ở cùng một ứng dụng."],
+    ],
+  },
+  {
+    id: "cong-doan",
+    name: "Cổng Đoàn",
+    audience: "Đoàn trường và bí thư chi đoàn",
+    icon: "people",
+    summary: "Quản lý chi đoàn, hoạt động và điểm rèn luyện. Công bố tin tức và lịch Đoàn trường.",
+    title: "Cổng Đoàn | Quản lý chi đoàn và hoạt động học sinh",
+    description: "Cổng Đoàn của EduFactory quản lý chi đoàn và điểm rèn luyện, đồng thời công bố tin tức, lịch công tác và lịch tình nguyện.",
+    alt: "Trang tổng quan Cổng Đoàn với số liệu chi đoàn và hoạt động từ dữ liệu minh họa",
+    screenshot: "cong-doan.webp",
+    detail: "Đoàn trường theo dõi chi đoàn, đăng ký và điểm danh hoạt động. Danh sách chi đoàn học sinh dựa trên xếp lớp, còn tình trạng đoàn viên và lịch sử hoạt động gắn với hồ sơ học sinh.",
+    highlights: [
+      ["Danh sách chi đoàn", "Đọc thông tin lớp hiện tại từ Danh bạ chung."],
+      ["Hoạt động Đoàn", "Lập lịch, nhận đăng ký và ghi nhận điểm danh."],
+      ["Rèn luyện và tình nguyện", "Theo dõi điểm tích lũy và số giờ tham gia hoạt động."],
+      ["Thông tin công khai", "Học sinh và phụ huynh xem tin tức, thông báo, lịch công tác và lịch tình nguyện đã công bố."],
+    ],
+  },
+  {
+    id: "thu-vien",
+    name: "Thư viện",
+    audience: "Thủ thư và bạn đọc",
+    icon: "book",
+    summary: "Biên mục, quản lý bản sao, mượn trả, đặt trước và kiểm kê.",
+    title: "Thư viện EduFactory | Phần mềm thư viện trường học",
+    description: "Quản lý thư viện trường học với biên mục ISBN và DDC, mã vạch, mượn trả, đặt trước, kiểm kê và xuất báo cáo CSV.",
+    alt: "Danh mục đầu sách trong Thư viện EduFactory với tình trạng bản sao, kệ sách và bộ lọc tra cứu",
+    screenshot: "thu-vien.webp",
+    detail: "Thủ thư biên mục đầu sách, nhập kho và quét mã bản sao khi mượn trả. Nhà trường có thể liên thông bạn đọc bằng mã học sinh, hoặc triển khai Thư viện độc lập với tài khoản riêng.",
+    highlights: [
+      ["Biên mục và kho", "Lưu ISBN, ký hiệu phân loại DDC, vị trí kệ và mã vạch cho từng bản sao."],
+      ["Lưu thông", "Trả từng cuốn, gia hạn theo quy chế, đặt trước và theo dõi sách quá hạn."],
+      ["Kiểm kê", "Đối chiếu sách trên kệ và xuất CSV danh sách cần kiểm tra."],
+    ],
+  },
+  {
+    id: "dashboard",
+    name: "Dashboard lãnh đạo",
+    audience: "Ban giám hiệu",
+    icon: "chart",
+    summary: "Đọc số liệu học tập, chuyên cần, Đoàn và Thư viện từ nguồn dữ liệu chung.",
+    title: "Dashboard lãnh đạo | Báo cáo quản trị trường học",
+    description: "Dashboard cho ban giám hiệu xem số liệu lớp học, học tập, chuyên cần, hoạt động Đoàn và tình hình thư viện trong EduFactory.",
+    alt: "Dashboard lãnh đạo với các chỉ số học sinh, lớp học và biểu đồ tổng hợp từ DB demo",
+    screenshot: "dashboard.webp",
+    detail: "Ban giám hiệu có thể xem tổng quan theo năm học và mở các báo cáo chi tiết. Dashboard đọc nguồn số liệu đang dùng trong EduConnect, Cổng Đoàn và Thư viện.",
+    highlights: [
+      ["Tổng quan theo năm học", "Theo dõi lớp, học sinh và các chỉ số cần chú ý."],
+      ["Đọc chung dữ liệu", "Tổng hợp hoạt động Đoàn và tình trạng mượn trả từ các ứng dụng nghiệp vụ."],
+      ["Báo cáo chi tiết", "Đào sâu theo chủ đề và xuất CSV ở các báo cáo hỗ trợ."],
+    ],
+  },
+];
+
+export const deploymentModes = [
+  {
+    icon: "school",
+    title: "Liên thông toàn trường",
+    description: "Dành cho trường cần phối hợp giữa giáo vụ, Đoàn, Thư viện và ban giám hiệu.",
+    bullets: [
+      "Một Danh bạ học sinh và xếp lớp theo năm học.",
+      "Cấp quyền theo vai trò trên từng ứng dụng.",
+      "Dashboard đọc dữ liệu từ các nghiệp vụ đang vận hành.",
+    ],
+    href: "#trai-nghiem",
+    link: "Xem cách các ứng dụng liên thông",
+  },
+  {
+    icon: "book",
+    title: "Chạy riêng Thư viện",
+    description: "Dành cho trường bắt đầu từ biên mục, mượn trả và quản lý kho sách.",
+    bullets: [
+      "Cơ sở dữ liệu và tài khoản Thư viện riêng.",
+      "Quản lý bạn đọc, mã vạch, đặt trước và kiểm kê.",
+      "Xuất báo cáo và danh sách đối chiếu CSV.",
+    ],
+    href: "./thu-vien/",
+    link: "Xem nghiệp vụ Thư viện",
+  },
+];
+
+export const faq = [
+  ["EduFactory dành cho ai?", "Hệ thống dành cho nhà trường, với giao diện theo công việc của giáo vụ, giáo viên, Đoàn trường, thủ thư và ban giám hiệu."],
+  ["Trường chỉ cần Thư viện thì có dùng được không?", "Có. Thư viện hỗ trợ triển khai độc lập trên PostgreSQL và dùng tài khoản do quản trị viên Thư viện cấp."],
+  ["Cần đăng nhập riêng cho từng ứng dụng không?", "Khi triển khai liên thông, người dùng đăng nhập một lần bằng tài khoản EduFactory. Mỗi ứng dụng kiểm tra quyền của tài khoản trước khi mở dữ liệu."],
+  ["Hình ảnh trên trang lấy từ đâu?", "Ảnh chụp giao diện ứng dụng thật chạy với cơ sở dữ liệu demo. Tên trường, học sinh, sách và số liệu được tạo để minh họa."],
+];
+
+export const gallery = {
+  educonnect: [
+    { file: "educonnect.webp", title: "Danh sách học sinh", caption: "Giáo vụ tra cứu theo mã học sinh, lọc theo lớp và kiểm tra trạng thái hồ sơ." },
+    { file: "educonnect-thoi-khoa-bieu.webp", title: "Thời khóa biểu theo lớp", caption: "Xem các tiết học, môn học, phòng và giáo viên phụ trách trong tuần của lớp 10A1." },
+    { file: "educonnect-so-dau-bai.webp", title: "Sổ đầu bài", caption: "Theo dõi sĩ số lớp và tiến độ ghi sổ đầu bài theo tuần." },
+  ],
+  "cong-doan": [
+    { file: "cong-doan.webp", title: "Tổng quan Đoàn trường", caption: "Xem cơ cấu học sinh, đoàn viên và mức tham gia theo khối từ dữ liệu của trường demo." },
+    { file: "cong-doan-danh-sach.webp", title: "Danh sách đoàn viên và thanh niên", caption: "Phân biệt tình trạng vào Đoàn với chi đoàn hiện tại của học sinh." },
+    { file: "cong-doan-thi-dua.webp", title: "Thi đua chi đoàn", caption: "Theo dõi điểm và thứ hạng chi đoàn theo kỳ đánh giá." },
+  ],
+  "thu-vien": [
+    { file: "thu-vien.webp", title: "Danh mục đầu sách", caption: "Tra cứu nhan đề, xem vị trí kệ và tình trạng bản sao trước khi cho mượn." },
+    { file: "thu-vien-phieu-muon.webp", title: "Phiếu mượn quá hạn", caption: "Lọc phiếu quá hạn, tra mã bạn đọc và xem hạn trả của từng phiếu." },
+    { file: "thu-vien-kiem-ke.webp", title: "Kiểm kê theo mã vạch", caption: "Đối chiếu bản sao theo đợt kiểm kê, theo dõi số đã quét và tải danh sách cần kiểm tra." },
+  ],
+  dashboard: [
+    { file: "dashboard.webp", title: "Tổng quan ban giám hiệu", caption: "Đọc chung chỉ số lớp học, học tập, hoạt động Đoàn và tình hình thư viện." },
+    { file: "dashboard-chuyen-can.webp", title: "Báo cáo chuyên cần", caption: "Xem biến động số học sinh vắng, theo dõi lý do vắng và lọc theo khối." },
+    { file: "dashboard-thu-vien.webp", title: "Báo cáo mượn trả", caption: "Theo dõi bản sao, phiếu quá hạn và nhu cầu mượn sách theo tháng." },
+  ],
+};
+
+export const publicPortal = [
+  {
+    file: "cong-doan-public-trang-chu.webp",
+    title: "Trang chủ Đoàn trường",
+    caption: "Tin nổi bật, thông báo và kế hoạch hiển thị ngay trên trang chủ của trường.",
+  },
+  {
+    file: "cong-doan-public-thong-bao.webp",
+    title: "Thông báo",
+    caption: "Học sinh và phụ huynh tra cứu thông báo đã đăng, từ lịch sinh hoạt đến các đợt đăng ký.",
+  },
+  {
+    file: "cong-doan-public-lich-cong-tac.webp",
+    title: "Lịch công tác",
+    caption: "Xem công việc đã công bố theo tuần, cùng thời gian, đơn vị phụ trách và địa điểm.",
+  },
+  {
+    file: "cong-doan-public-tinh-nguyen.webp",
+    title: "Lịch tình nguyện",
+    caption: "Xem hoạt động đã duyệt của từng chi đoàn, kèm thời gian, địa điểm và số giờ tình nguyện.",
+  },
+];
+
+export const productWorkflows = {
+  educonnect: {
+    title: "Từ xếp lớp đến sổ đầu bài",
+    steps: [
+      ["Xếp lớp", "Giáo vụ ghi nhận lớp của học sinh theo từng năm học."],
+      ["Lập thời khóa biểu", "Gắn môn, tiết, phòng và giáo viên với lớp."],
+      ["Ghi nhận tiết học", "Giáo viên nhập nội dung, chuyên cần và nhận xét vào sổ đầu bài để nhà trường theo dõi."],
+    ],
+  },
+  "cong-doan": {
+    title: "Từ danh sách lớp đến hoạt động Đoàn",
+    steps: [
+      ["Lấy danh sách chi đoàn", "Đọc lớp hiện tại của học sinh từ Danh bạ khi các ứng dụng chạy liên thông."],
+      ["Ghi tình trạng đoàn viên", "Theo dõi học sinh đã vào Đoàn, lịch sử hoạt động và điểm rèn luyện theo hồ sơ."],
+      ["Theo dõi thi đua", "Xem thứ hạng chi đoàn theo kỳ đánh giá và số liệu trên Dashboard lãnh đạo."],
+    ],
+  },
+  "thu-vien": {
+    title: "Từ bản sao trên kệ đến báo cáo",
+    steps: [
+      ["Nhập kho", "Gắn ISBN, ký hiệu phân loại, vị trí kệ và mã vạch bản sao trong danh mục."],
+      ["Mượn, trả và gia hạn", "Tra thẻ, ghi hạn trả và xử lý từng bản sao trong phiếu."],
+      ["Kiểm kê và đối chiếu", "Quét bản sao theo đợt, lọc phiếu quá hạn và xuất danh sách CSV."],
+    ],
+  },
+  dashboard: {
+    title: "Từ số tổng hợp đến báo cáo chi tiết",
+    steps: [
+      ["Chọn kỳ xem", "Lọc tổng quan theo năm học, học kỳ, khối hoặc khoảng thời gian khi báo cáo hỗ trợ."],
+      ["Đọc từ nghiệp vụ", "Tổng hợp dữ liệu học tập, chuyên cần, hoạt động Đoàn và mượn trả đã phát sinh."],
+      ["Mở báo cáo", "Xem theo chủ đề để phát hiện lớp, học sinh hoặc phiếu cần theo dõi."],
+    ],
+  },
+};
+
+export const differences = [
+  {
+    icon: "school",
+    title: "Xếp lớp là dữ liệu chung",
+    description: "EduConnect ghi xếp lớp theo năm học. Cổng Đoàn dùng lớp hiện tại để xác định chi đoàn, Thư viện dùng mã học sinh để tra bạn đọc. Khi học sinh chuyển lớp, lịch sử hoạt động Đoàn và phiếu mượn giữ liên kết với hồ sơ đó.",
+    proof: "Xem tình huống chuyển 10A1 sang 10A2",
+    href: "#trai-nghiem",
+  },
+  {
+    icon: "chart",
+    title: "Báo cáo đi theo nghiệp vụ",
+    description: "Tiết vắng được ghi ở sổ đầu bài sẽ được tổng hợp trong báo cáo chuyên cần. Dashboard đọc số phiếu đang mở từ kho Thư viện, cùng nơi thủ thư thực hiện mượn và trả.",
+    proof: "Xem ảnh báo cáo từ DB demo",
+    href: "./anh-demo/#anh-dashboard",
+  },
+  {
+    icon: "shield",
+    title: "Một phiên đăng nhập, quyền theo công việc",
+    description: "Khi liên thông, tài khoản EduFactory dùng cho các app mà người dùng được cấp quyền. Vai trò thủ thư, giáo viên và ban giám hiệu được kiểm tra ở từng app.",
+    proof: "Xem các cách triển khai",
+    href: "#trien-khai",
+  },
+  {
+    icon: "book",
+    title: "Có thể bắt đầu từ riêng Thư viện",
+    description: "Trường có thể triển khai kho sách, bạn đọc và mượn trả trên một cơ sở dữ liệu riêng. Khi triển khai liên thông, thẻ học sinh đọc từ Danh bạ và Dashboard dùng dữ liệu mượn trả để lập báo cáo.",
+    proof: "Xem nghiệp vụ Thư viện",
+    href: "./thu-vien/",
+  },
+];
+
+export const comparisons = [
+  {
+    name: "vnEdu của VNPT",
+    focus: "Hệ sinh thái quản trị nhà trường, sổ liên lạc điện tử, học và thi trực tuyến.",
+    fit: "EduFactory cho thấy luồng xếp lớp dùng chung giữa giáo vụ, chi đoàn và thẻ bạn đọc. Ban giám hiệu có báo cáo theo dữ liệu của các nghiệp vụ đó.",
+    sourceName: "Giới thiệu hệ sinh thái vnEdu",
+    source: "https://khanhhoa.vnpt.com.vn/tin-tuc-su-kien/202606/vnpt-trien-khai-thi-diem-giai-phap-truong-hoc-khong-giay-to-muc-co-ban-tai-khanh-hoa-ab91cea/",
+  },
+  {
+    name: "Moodle LMS",
+    focus: "Tổ chức khóa học, bài tập, bài kiểm tra, sổ điểm và tiến độ hoàn thành hoạt động.",
+    fit: "EduConnect đặt điểm và chuyên cần trong cùng ngữ cảnh lớp học. Khi cần theo dõi học sinh ở các bộ phận khác, Danh bạ lớp được Cổng Đoàn và Thư viện dùng chung.",
+    sourceName: "Theo dõi tiến độ học tập trong Moodle",
+    source: "https://docs.moodle.org/405/en/Tracking_progress",
+  },
+  {
+    name: "Koha",
+    focus: "Nghiệp vụ thư viện như catalog, bản sao và lưu thông theo mã vạch.",
+    fit: "Thư viện EduFactory hỗ trợ biên mục và mượn trả, với thêm lựa chọn liên thông bạn đọc từ Danh bạ lớp và báo cáo số phiếu đang mở cho ban giám hiệu.",
+    sourceName: "Tài liệu nghiệp vụ của Koha",
+    source: "https://koha-community.org/manual/latest/en/html/cataloging.html",
+  },
+];
