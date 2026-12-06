@@ -1,4 +1,4 @@
-# Trang giới thiệu Edu System
+# Trang giới thiệu EduFactory
 
 Trang tĩnh tiếng Việt giới thiệu EduConnect, Cổng Đoàn, Thư viện và Dashboard lãnh đạo. Nội dung từng ứng dụng nằm trong `content.mjs`. Ảnh trong `public/assets` được chụp từ PostgreSQL demo với dữ liệu giả lập.
 
@@ -14,6 +14,8 @@ python3 -m http.server 4310 --bind 127.0.0.1 --directory apps/marketing/dist
 Mở `http://localhost:4310`. Đặt `SITE_URL` và `REPOSITORY_URL` nếu đổi địa chỉ xuất bản hoặc repo tiếp nhận yêu cầu demo. Build tạo HTML, sitemap và metadata chia sẻ với URL đầy đủ cho từng trang. Thư mục `dist` là đầu ra của nhánh `gh-pages`.
 
 Trang chính có bản xem thử theo từng ứng dụng và bàn mô phỏng chuyển lớp, mượn trả. Bàn mô phỏng chạy trong trình duyệt và đặt lại dữ liệu khi tải lại trang.
+
+Trang `/anh-demo/` tập hợp ảnh nghiệp vụ chụp từ bốn ứng dụng. Trang `/so-sanh/` mô tả Danh bạ dùng chung và dẫn nguồn đối chiếu. Trang `/cong-doan/cong-khai/` giới thiệu giao diện dành cho khách của Cổng Đoàn. Dữ liệu bài viết, lịch công tác và lịch tình nguyện để chụp các trang công khai nằm trong `demo/showcase.sql`.
 
 ## Tạo cơ sở dữ liệu demo
 
