@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lethienphongthien-lang.github.io/edu-system/sitemap.xml
