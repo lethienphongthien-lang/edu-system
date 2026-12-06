@@ -1,6 +1,8 @@
 import { requireClassSubject } from "@/modules/curriculum/service";
 import { isAdmin, isSystemAdmin, type SessionUser } from "@/lib/auth/session";
 import * as academicRepository from "@/modules/academic/academic.repository";
+import * as recordsRepository from "@/modules/academic/records.repository";
+import { withTransaction } from "@/infrastructure/database/unit-of-work";
 import type {
   CreateAcademicYearInput,
   CreateClassSubjectAssignmentInput,
@@ -84,7 +86,19 @@ export async function createStudentClassEnrollment(
     throw new ConflictError("Học sinh này đã được xếp lớp trong năm học này");
   }
 
-  return academicRepository.createStudentClassEnrollment(input);
+  return withTransaction(async (tx) => {
+    const target = await recordsRepository.findClass(input.schoolClassId, tx);
+    if (target.academicYearId !== input.academicYearId) throw new ConflictError("Lớp không thuộc năm học đã chọn");
+    const shared = await recordsRepository.placeInSharedDirectory({
+      studentId: input.studentId, targetClassId: input.schoolClassId, effectiveDate: null,
+      reason: "Xếp học sinh vào lớp", decisionReference: "EduConnect",
+    }, user.email, tx);
+    if (shared) return shared;
+
+    const enrollment = await recordsRepository.createEnrollment(input, tx);
+    await recordsRepository.appendAudit({ actorEmail: user.email, action: "enroll_student", targetType: "StudentClassEnrollment", targetId: input.studentId }, tx);
+    return enrollment;
+  });
 }
 
 export async function listStudentsInClass(

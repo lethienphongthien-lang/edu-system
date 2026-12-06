@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, StudentClassEnrollment } from "@prisma/client";
 import { databaseFor, type DatabaseContext } from "@/infrastructure/database/unit-of-work";
 export const listGrades = (context?: DatabaseContext) => databaseFor(context).gradeLevel.findMany({ orderBy: { sortOrder: "asc" } });
 export const findYear = (id: string, context?: DatabaseContext) => databaseFor(context).academicYear.findUniqueOrThrow({ where: { id } });
@@ -15,3 +15,27 @@ export const appendTransfer = (data: Prisma.ClassTransferUncheckedCreateInput, c
 export const clearClassMonitor = (schoolClassId: string, studentId: string, context: DatabaseContext) => databaseFor(context).schoolClass.updateMany({ where: { id: schoolClassId, monitorStudentId: studentId }, data: { monitorStudentId: null } });
 export const saveEnrollment = (studentId: string, academicYearId: string, schoolClassId: string, currentClassSince: Date, context: DatabaseContext) => databaseFor(context).studentClassEnrollment.upsert({ where: { studentId_academicYearId: { studentId, academicYearId } }, create: { studentId, academicYearId, schoolClassId, currentClassSince }, update: { schoolClassId, currentClassSince } });
 export const createEnrollment = (data: Prisma.StudentClassEnrollmentUncheckedCreateInput, context: DatabaseContext) => databaseFor(context).studentClassEnrollment.create({ data });
+
+export async function placeInSharedDirectory(
+  input: { studentId: string; targetClassId: string; effectiveDate: string | null; reason: string; decisionReference: string },
+  actor: string,
+  context: DatabaseContext,
+) {
+  const tx = databaseFor(context);
+  const [directory] = await tx.$queryRaw<{ ready: boolean }[]>`
+    SELECT to_regprocedure('directory.place_student(text,text,date,text,text,text)') IS NOT NULL AS ready`;
+  if (!directory.ready) return null;
+
+  try {
+    const [enrollment] = await tx.$queryRaw<StudentClassEnrollment[]>`
+      SELECT * FROM directory.place_student(${input.studentId}, ${input.targetClassId}, ${input.effectiveDate}::date,
+        ${input.reason}, ${input.decisionReference}, ${actor})`;
+    return enrollment;
+  } catch (error) {
+    const e = error as { code?: string; meta?: { code?: string; message?: string } };
+    if (e.code === "P2010" && e.meta?.code === "P0001" && typeof e.meta.message === "string") {
+      throw new Error(e.meta.message.replace(/^ERROR:\s*/, "").split("\n")[0]);
+    }
+    throw error;
+  }
+}

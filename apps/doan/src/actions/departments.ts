@@ -15,7 +15,7 @@ import { generateTempPassword, hashPassword } from "@/lib/auth/password";
 import { departmentSchema, secretarySchema, monitorSchema } from "@/lib/validation";
 import { parseClassName, schoolYearStart, startYearFor } from "@/lib/school-year";
 import { syncSchoolYear } from "@/lib/services/rollover";
-import { createMemberWithAccount, findOrCreateClass, nextMemberCodes } from "@/lib/services/member-account";
+import { createMemberWithAccount, findOrCreateClass, nextMemberCodes, setDirectoryRosterActor } from "@/lib/services/member-account";
 import type { Credential } from "@/actions/members";
 import { NAME_MSG, NAME_RE } from "@/lib/validation/rules";
 import { getT } from "@/lib/i18n/server";
@@ -67,6 +67,7 @@ export async function saveDepartmentAction(id: string | null, input: unknown) {
     const hashed = await Promise.all(names.map(async () => { const password = generateTempPassword(); return { password, passwordHash: await hashPassword(password) }; }));
     const created: Credential[] = [];
     const dept = await db.$transaction(async (tx) => {
+      await setDirectoryRosterActor(tx, admin.id);
       const d = await tx.department.create({ data: { ...data, startYear, isTeacher } });
       if (names.length) {
         const cls = await findOrCreateClass(tx, d.id, d.name);
@@ -226,6 +227,7 @@ export async function addMembersToDepartmentAction(departmentId: string, namesTe
     const hashed = await Promise.all(names.map(async () => { const password = generateTempPassword(); return { password, passwordHash: await hashPassword(password) }; }));
     const created: Credential[] = [];
     await db.$transaction(async (tx) => {
+      await setDirectoryRosterActor(tx, admin.id);
       const cls = await findOrCreateClass(tx, dept.id, dept.name);
       const codes = await nextMemberCodes(tx, new Date().getFullYear(), names.length);
       for (let i = 0; i < names.length; i++) {

@@ -13,7 +13,7 @@ import { requireRole, requireUser } from "@/lib/auth/session";
 import { generateTempPassword, hashPassword } from "@/lib/auth/password";
 import { memberSchema, memberDetailSchema, ownProfileSchema, pointAdjustSchema } from "@/lib/validation";
 import { NAME_MSG, NAME_RE, cleanName, todayVN } from "@/lib/validation/rules";
-import { createMemberWithAccount, findOrCreateClass, nextMemberCodes } from "@/lib/services/member-account";
+import { createMemberWithAccount, findOrCreateClass, nextMemberCodes, setDirectoryRosterActor } from "@/lib/services/member-account";
 import { notifyUser, notifyUsers } from "@/lib/notify";
 import { deleteImage, isOwnPublicId } from "@/lib/cloudinary";
 import { getT } from "@/lib/i18n/server";
@@ -54,6 +54,7 @@ export async function createMemberAction(input: unknown) {
     const cls = await resolveClass(data.departmentId);
     const year = data.joinedAt?.getFullYear() ?? new Date().getFullYear();
     const result = await db.$transaction(async (tx) => {
+      await setDirectoryRosterActor(tx, admin.id);
       const [code] = await nextMemberCodes(tx, year, 1);
       return { code, ...(await createMemberWithAccount(tx, { ...data, classId: cls.id }, code)) };
     });
@@ -82,10 +83,11 @@ export async function updateMemberAction(id: string, input: unknown) {
       throw new UserError(await tr("act.m.badImage"));
     }
     const cls = await resolveClass(data.departmentId);
-    await db.$transaction([
-      db.member.update({ where: { id }, data: { ...data, joinedAt: data.isDoanVien ? data.joinedAt ?? null : null, avatarUrl: data.avatarUrl ?? null, avatarPublicId: data.avatarPublicId ?? null, classId: cls.id } }),
-      db.user.update({ where: { id: current.userId }, data: { fullName: data.fullName } }),
-    ]);
+    await db.$transaction(async (tx) => {
+      await setDirectoryRosterActor(tx, admin.id);
+      await tx.member.update({ where: { id }, data: { ...data, joinedAt: data.isDoanVien ? data.joinedAt ?? null : null, avatarUrl: data.avatarUrl ?? null, avatarPublicId: data.avatarPublicId ?? null, classId: cls.id } });
+      await tx.user.update({ where: { id: current.userId }, data: { fullName: data.fullName } });
+    });
     if (current.avatarPublicId && current.avatarPublicId !== data.avatarPublicId) await deleteImage(current.avatarPublicId);
     if (detail) await saveDetail(id, detail);
     await audit(admin.id, "member.update", "Member", id, { code: current.code });
@@ -279,7 +281,11 @@ export async function updateOwnProfileAction(input: unknown) {
     const data = ownProfileSchema.parse(input);
     if (data.dateOfBirth && data.dateOfBirth > new Date()) throw new UserError(await tr("act.m.dobFuture"));
     if (data.joinedAt && data.joinedAt > new Date()) throw new UserError(await tr("act.m.futureJoin"));
-    const self = await db.member.findUniqueOrThrow({ where: { id: user.memberId }, select: { isDoanVien: true } });
+    const self = await db.member.findUniqueOrThrow({
+      where: { id: user.memberId }, select: { isDoanVien: true, fullName: true, gender: true, dateOfBirth: true },
+    });
+    if (data.fullName !== self.fullName || (data.gender ?? null) !== self.gender ||
+      data.dateOfBirth?.getTime() !== self.dateOfBirth?.getTime()) await assertEduWrite("profiles");
     await db.$transaction([
       db.member.update({ where: { id: user.memberId }, data: { fullName: data.fullName, gender: data.gender ?? null, dateOfBirth: data.dateOfBirth ?? null, joinedAt: self.isDoanVien ? data.joinedAt ?? null : null } }),
       db.user.update({ where: { id: user.id }, data: { fullName: data.fullName } }),
@@ -400,6 +406,7 @@ export async function importMembersAction(formData: FormData) {
     const created: Credential[] = [];
     if (prepared.length) {
       await db.$transaction(async (tx) => {
+        await setDirectoryRosterActor(tx, admin.id);
         const codeCounters = new Map<number, string[]>();
         for (const year of new Set(prepared.map((p) => p.joinYear))) {
           codeCounters.set(year, await nextMemberCodes(tx, year, prepared.filter((p) => p.joinYear === year).length));

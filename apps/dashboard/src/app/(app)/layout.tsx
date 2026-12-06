@@ -5,7 +5,7 @@ import { LoginForm } from "@/components/login-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Dropdown } from "@/components/dropdown";
 import { cookies } from "next/headers";
-import { doanUrl, eduUrl, getSchool } from "@/lib/school";
+import { doanUrl, eduUrl, getSchool, libraryUrl } from "@/lib/school";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ const ROLE = { PRINCIPAL: "Hiệu trưởng", VICE_PRINCIPAL: "Hiệu phó", SUP
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
   const sch = await getSchool();
+  const library = libraryUrl();
   const theme = (await cookies()).get("dash_theme")?.value === "dark" ? "dark" : "light";
   if (viewer.status === "anonymous") return <LoginForm eduUrl={eduUrl()} name={sch.name} logo={sch.logo} />;
   if (viewer.status === "forbidden") {
@@ -43,6 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Dropdown className="dd-links" label="Liên kết" trigger={<><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>Liên kết</>}>
               <a role="menuitem" className="dd-item" href={doanUrl()} target="_blank" rel="noopener noreferrer"><span><b>Cổng Đoàn trường</b><small>Cổng thông tin Đoàn</small></span><ExtIcon /></a>
               <a role="menuitem" className="dd-item" href={eduUrl()} target="_blank" rel="noopener noreferrer"><span><b>EduConnect</b><small>Quản lý nhà trường, học tập</small></span><ExtIcon /></a>
+              {library && <a role="menuitem" className="dd-item" href={library} target="_blank" rel="noopener noreferrer"><span><b>Thư viện</b><small>Tra cứu và mượn trả sách</small></span><ExtIcon /></a>}
             </Dropdown>
             <ThemeToggle initial={theme} />
             <Dropdown className="dd-user" label="Tài khoản" trigger={<><span className="avatar" aria-hidden>{(viewer.name.trim().split(/\s+/).pop() ?? "?").slice(0, 1).toUpperCase()}</span><span className="who-text"><b>{viewer.name}</b>{ROLE[viewer.role] !== viewer.name ? <span>{ROLE[viewer.role]}</span> : null}</span></>}>

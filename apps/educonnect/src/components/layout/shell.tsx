@@ -126,12 +126,12 @@ function Links({ groups, path, badges, onNavigate, compact }: { groups: NavGroup
   );
 }
 
-export function Shell({ roles, userName, name, logo, mustChange, showOnboarding = false, children }: { roles: Role[]; userName: string; name: string; logo: string; mustChange: boolean; showOnboarding?: boolean; children: React.ReactNode }) {
+export function Shell({ roles, userName, name, logo, mustChange, showOnboarding = false, libraryUrl, children }: { roles: Role[]; userName: string; name: string; logo: string; mustChange: boolean; showOnboarding?: boolean; libraryUrl?: string | null; children: React.ReactNode }) {
   const path = usePathname();
   const tab = useSearchParams().get("tab");
   const router = useRouter();
   // Gói đã hết hạn: chỉ còn trang gia hạn (và đổi mật khẩu).
-  const groups = buildNav(roles);
+  const groups = buildNav(roles, libraryUrl);
   const roleLabel = roles.map((r) => ROLE_LABEL[r]).join(" · ");
   const badges: Record<string, number> = {};
   const [drawerState, setDrawerState] = useState({ path, open: false });
@@ -163,7 +163,7 @@ export function Shell({ roles, userName, name, logo, mustChange, showOnboarding 
 
   const segs = path.split("/").filter(Boolean);
   const crumbs = segs.map((s, i) => ({ href: "/" + segs.slice(0, i + 1).join("/"), label: titleOf(s, roles) ?? (i > 0 ? "Chi tiết" : "") })).filter((c) => c.label);
-  const mobile = buildMobileNav(roles);
+  const mobile = buildMobileNav(roles, libraryUrl);
 
   return (
     <div className="min-h-screen">

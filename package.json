@@ -10,6 +10,7 @@
     "dev:doan": "npm run dev -w @edu/doan",
     "dev:educonnect": "npm run dev -w @edu/educonnect",
     "dev:dashboard": "npm run dev -w @edu/dashboard",
+    "dev:library": "npm run dev -w @edu/library",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",

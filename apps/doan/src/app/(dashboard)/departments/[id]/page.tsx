@@ -22,6 +22,7 @@ import { inOrder, memberIdsByName } from "@/lib/services/member-name-sort";
 import { ClickRow } from "@/components/ui/click-row";
 import { MemberTable } from "@/components/members/member-table";
 import { AddMembersButton, DeleteDepartmentButton, DepartmentAccountButton, DepartmentFormButton } from "@/components/members/department-actions";
+import { directoryRosterScope, isHistoricalRosterStatus } from "@/lib/services/directory-roster";
 import { Avatar, DataTable, EmptyState, PageHeader, Pagination, Section, Stat, Td, Th } from "@/components/ui/misc";
 
 export async function generateMetadata() { const t = await getT(); return { title: t("dept.title") }; }
@@ -35,37 +36,37 @@ export default async function DepartmentDetailPage({ params, searchParams }: { p
   const sp = await searchParams;
   const page = pageParam(sp.page);
   const tab = str(sp.tab) === "personnel" ? "personnel" : "overview";
-    const q = str(sp.q), kind = str(sp.kind), status = str(sp.status), sort = str(sp.sort);
+  const q = str(sp.q), kind = str(sp.kind), status = str(sp.status), sort = str(sp.sort);
+  if (!canManageDepartment(user, id)) notFound(); // bí thư Chi đoàn A mở URL Chi đoàn B -> 404
+  const roster: Prisma.MemberWhereInput = { departmentId: id, deletedAt: null, ...await directoryRosterScope(id) };
   const mwhere: Prisma.MemberWhereInput = {
-    departmentId: id,
-    deletedAt: null,
+    ...(isHistoricalRosterStatus(status) ? { departmentId: id, deletedAt: null } : roster),
     ...(q ? { OR: [{ fullName: { contains: q, mode: "insensitive" } }, { code: { contains: q, mode: "insensitive" } }] } : {}),
     ...(kind === "doanvien" ? { isDoanVien: true } : kind === "thanhnien" ? { isDoanVien: false } : {}),
     ...(status === "LOCKED" ? { user: { status: "LOCKED" } } : status ? { status: status as "ACTIVE" } : {}),
   };
-  if (!canManageDepartment(user, id)) notFound(); // bí thư Chi đoàn A mở URL Chi đoàn B -> 404
   const dept = await db.department.findUnique({
     where: { id },
     include: {
       secretary: { select: { id: true, fullName: true, username: true } },
       account: { select: { username: true } },
       monitors: { select: { userId: true, user: { select: { fullName: true } } } },
-      _count: { select: { members: { where: { deletedAt: null } } } },
     },
   });
   if (!dept) notFound();
   const byName = sort === "ten" || sort === "ten_z"; // xếp theo TÊN (từ cuối) theo thứ tự tiếng Việt
   const nameIds = byName ? (await memberIdsByName(mwhere, sort === "ten_z")).slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : null;
-  const [points, membersRaw, candidateRows, doanVienCount, allItems, filteredTotal] = await Promise.all([
-    db.member.aggregate({ where: { departmentId: id, deletedAt: null }, _sum: { totalPoints: true } }),
+  const [points, membersRaw, candidateRows, doanVienCount, rosterTotal, allItems, filteredTotal] = await Promise.all([
+    db.member.aggregate({ where: roster, _sum: { totalPoints: true } }),
     db.member.findMany({ where: nameIds ? { id: { in: nameIds } } : mwhere, orderBy: memberOrderBy(sort, [{ totalPoints: "desc" }, { fullName: "asc" }]), skip: nameIds ? undefined : (page - 1) * PAGE_SIZE, take: nameIds ? undefined : PAGE_SIZE, include: { user: { select: { status: true, mustChangePassword: true } } } }),
-    db.member.findMany({ where: { departmentId: id, status: "ACTIVE", isDoanVien: true }, orderBy: { fullName: "asc" }, select: { id: true, userId: true, fullName: true, code: true } }),
-    db.member.count({ where: { departmentId: id, isDoanVien: true, deletedAt: null } }),
+    db.member.findMany({ where: { ...roster, status: "ACTIVE", isDoanVien: true }, orderBy: { fullName: "asc" }, select: { id: true, userId: true, fullName: true, code: true } }),
+    db.member.count({ where: { ...roster, isDoanVien: true } }),
+    db.member.count({ where: roster }),
     db.member.findMany({ where: mwhere, select: { id: true, isDoanVien: true }, take: 1000 }),
     db.member.count({ where: mwhere }),
   ]);
   const president = dept.presidentId ? await db.user.findUnique({ where: { id: dept.presidentId }, select: { fullName: true, member: { select: { id: true } } } }) : null;
-  const presidentCandidates = await db.member.findMany({ where: { departmentId: id, status: "ACTIVE", user: { status: "ACTIVE" } }, select: { id: true, fullName: true }, orderBy: { fullName: "asc" } });
+  const presidentCandidates = await db.member.findMany({ where: { ...roster, status: "ACTIVE", user: { status: "ACTIVE" } }, select: { id: true, fullName: true }, orderBy: { fullName: "asc" } });
   const [deputies, deputiesEnabled] = tab === "personnel" ? await Promise.all([listDeputies(id), deputiesAvailable()]) : [[], false];
   const members = nameIds ? inOrder(membersRaw, nameIds) : membersRaw;
   const policy = await getEduPolicy();
@@ -88,9 +89,9 @@ export default async function DepartmentDetailPage({ params, searchParams }: { p
         candidates={candidateRows.map((m) => ({ id: m.id, userId: m.userId, label: `${m.fullName} (${m.code})` }))} presidentCandidates={presidentCandidates.map((m) => ({ id: m.id, userId: m.id, label: m.fullName }))}
         showPresident={!dept.isTeacher} canEditPresident={user.role === "ADMIN"} canEdit /> : <>
       <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-        <Stat label={t("members.students")} value={dept._count.members} />
+        <Stat label={t("members.students")} value={rosterTotal} />
         <Stat label={t("members.doanVien")} value={doanVienCount} />
-        <Stat label={t("members.youth")} value={dept._count.members - doanVienCount} />
+        <Stat label={t("members.youth")} value={rosterTotal - doanVienCount} />
         <Stat label={t("dept.totalPoints")} value={(points._sum.totalPoints ?? 0).toLocaleString(nf)} />
       </div>
       <div className="mt-6">

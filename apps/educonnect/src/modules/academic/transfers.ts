@@ -11,6 +11,8 @@ export async function moveStudent(user: SessionUser, input: { studentId: string;
   const effectiveAt = new Date(`${input.effectiveDate}T00:00:00Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.effectiveDate) || Number.isNaN(effectiveAt.getTime()) || effectiveAt.toISOString().slice(0, 10) !== input.effectiveDate || effectiveAt > todayUTC()) throw new Error("Ngày hiệu lực không hợp lệ hoặc ở tương lai");
   return withTransaction(async (tx) => {
+    const sharedEnrollment = await repository.placeInSharedDirectory(input, user.email, tx);
+    if (sharedEnrollment) return sharedEnrollment;
     // Khóa học sinh trước, sau đó khóa các lớp theo thứ tự cố định để tránh mất lịch sử/sĩ số.
     await repository.lockStudent(input.studentId, tx);
     const target = await repository.findClass(input.targetClassId, tx);

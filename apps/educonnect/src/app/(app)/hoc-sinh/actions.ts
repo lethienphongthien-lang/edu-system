@@ -1,5 +1,6 @@
 "use server";
 import { moveStudent } from "@/modules/academic/transfers";
+import { createStudentClassEnrollment } from "@/modules/academic/academic.service";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
@@ -9,7 +10,7 @@ import { wrap, str, opt } from "@/lib/action";
 import { parseDate } from "@/lib/format";
 import { audit } from "@/lib/audit";
 import { getPolicy } from "@/lib/policy";
-import { createStudentWithAccount } from "@/server/students";
+import { createStudentWithAccount, hasLibraryHolds } from "@/server/students";
 import { resetPassword } from "@/server/accounts";
 
 function readStudent(fd: FormData) {
@@ -44,8 +45,13 @@ export const createStudent = wrap(async (fd) => {
     const cls = await db.schoolClass.findUnique({ where: { id: classId } });
     const s = await db.student.findUniqueOrThrow({ where: { code: c.code } });
     if (cls && (await db.studentClassEnrollment.count({ where: { schoolClassId: classId } })) < (await getPolicy()).promotion.classCapacity) {
-      await db.studentClassEnrollment.create({ data: { studentId: s.id, schoolClassId: classId, academicYearId: cls.academicYearId } });
-      extra = ` · đã xếp lớp ${cls.className}`;
+      try {
+        await createStudentClassEnrollment(me, { studentId: s.id, schoolClassId: classId, academicYearId: cls.academicYearId });
+        extra = ` · đã xếp lớp ${cls.className}`;
+      } catch (error) {
+        if (!(error instanceof Error) || error.message !== "Lớp đích đã đủ sĩ số") throw error;
+        extra = " · lớp đã đủ sĩ số, chưa xếp lớp";
+      }
     } else extra = " · lớp đã đủ sĩ số, chưa xếp lớp";
   }
   await audit(me.email, "create_student", "Student", c.code);
@@ -103,9 +109,9 @@ export const setStudentClass = wrap(async (fd) => {
 export const deleteStudent = wrap(async (fd) => {
   const me = await assertRole("ADMIN");
   const id = str(fd, "id");
-  const [scores, loans, subs] = await Promise.all([db.scoreEntry.count({ where: { studentId: id } }), db.libraryLoan.count({ where: { studentId: id } }), db.assignmentSubmission.count({ where: { studentId: id } })]);
+  const [scores, loans, subs, holds] = await Promise.all([db.scoreEntry.count({ where: { studentId: id } }), db.libraryLoan.count({ where: { studentId: id } }), db.assignmentSubmission.count({ where: { studentId: id } }), hasLibraryHolds(id)]);
   if (await db.examSeat.count({ where: { studentId: id } })) throw new Error("Học sinh có tên trong lịch thi, hãy khóa tài khoản thay vì xóa hồ sơ");
-  if (scores || loans || subs) throw new Error("Học sinh đã có điểm/mượn sách/bài nộp, hãy dùng 'Khóa tài khoản'");
+  if (scores || loans || subs || holds) throw new Error("Học sinh đã có điểm, bài nộp hoặc lịch sử thư viện. Hãy khóa tài khoản để giữ hồ sơ.");
   await trashStudent(me.email, id); // chụp vào thùng rác rồi xoá: khôi phục được trong 30 ngày tại /thung-rac
   await audit(me.email, "delete_student", "Student", id);
   revalidatePath("/hoc-sinh");

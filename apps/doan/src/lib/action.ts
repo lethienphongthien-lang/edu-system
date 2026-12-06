@@ -21,7 +21,9 @@ function eduDbMessage(e: unknown): string | null {
   const locked = /Dữ liệu do EduConnect quản lý \((years|classes|placement|profiles)\)/.exec(msg);
   if (locked) return `${EDU_LABEL[locked[1] as EduDomain]} do EduConnect quản lý. Nhờ quản trị viên EduConnect thực hiện, hoặc cấp quyền ở Cấu hình → Cổng Đoàn.`;
   const linked = /(Chi đoàn|Đoàn viên) [^\n`"]*? (là lớp|là học sinh) của EduConnect[^\n`"]*/.exec(msg);
-  return linked ? linked[0] : null;
+  if (linked) return linked[0];
+  const roster = /Lớp đích đã đủ sĩ số|Kết quả năm học đã duyệt\. Cần mở lại trước khi đổi lớp|Chi đoàn chưa có lớp trong năm học hiện hành|Học sinh không thể xếp vào chi đoàn giáo viên|Ngày hiệu lực nằm ngoài năm học|Ngày chuyển phải sau ngày bắt đầu học lớp hiện tại|Tên lớp trùng với lớp phụ của chi đoàn/.exec(msg);
+  return roster ? roster[0] : null;
 }
 
 /** Bọc server action: chuẩn hóa lỗi, không rò rỉ chi tiết nội bộ. */

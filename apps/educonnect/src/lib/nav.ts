@@ -122,11 +122,13 @@ const ORDER: Role[] = ["ADMIN", "PRINCIPAL", "VICE_PRINCIPAL", "HOMEROOM_TEACHER
  * Gộp menu của TẤT CẢ vai trò người dùng đang giữ (vd GVCN kiêm GVBM thấy cả "Chủ nhiệm" lẫn "Giảng dạy").
  * Khử trùng theo href; nhóm cùng tiêu đề được gộp lại thành một.
  */
-export function buildNav(roles: Role[]): NavGroup[] {
+export function buildNav(roles: Role[], libraryUrl?: string | null): NavGroup[] {
   const seen = new Set<string>();
   const groups: NavGroup[] = [];
   const dedupe = (items: NavItem[]): NavItem[] =>
-    items.flatMap((it) => {
+    items.flatMap((original) => {
+      const isLibrary = original.href === "#thu-vien" || original.href === library.href || original.href.startsWith("/thu-vien?");
+      const it = libraryUrl && isLibrary ? { ...library, href: libraryUrl } : original;
       if (seen.has(it.href)) return [];
       seen.add(it.href);
       if (!it.children) return [it];
@@ -155,9 +157,9 @@ export function buildNav(roles: Role[]): NavGroup[] {
 }
 
 /** Five everyday destinations, restricted to the navigation available to the user. */
-export function buildMobileNav(roles: Role[]): NavItem[] {
-  const allowed = buildNav(roles).flatMap((group) => group.items.flatMap((item) => item.children ?? [item]));
-  const preferred = ["/lop-hoc", "/lich-hoc", "/so-dau-bai", "/lop-chu-nhiem?tab=diary", "/nhap-diem", "/lop-chu-nhiem?tab=scores", "/giang-day", "/bai-hoc", "/lich-thi", "/diem-cua-toi", "/thu-vien?tab=titles", "/thu-vien?tab=copies", "/thu-vien?tab=loans", "/thu-vien?tab=overdue", "/thu-vien"];
+export function buildMobileNav(roles: Role[], libraryUrl?: string | null): NavItem[] {
+  const allowed = buildNav(roles, libraryUrl).flatMap((group) => group.items.flatMap((item) => item.children ?? [item]));
+  const preferred = ["/lop-hoc", "/lich-hoc", "/so-dau-bai", "/lop-chu-nhiem?tab=diary", "/nhap-diem", "/lop-chu-nhiem?tab=scores", "/giang-day", "/bai-hoc", "/lich-thi", "/diem-cua-toi", "/thu-vien?tab=titles", "/thu-vien?tab=copies", "/thu-vien?tab=loans", "/thu-vien?tab=overdue", libraryUrl ?? "/thu-vien"];
   const items: NavItem[] = [home];
   for (const href of preferred) {
     const item = allowed.find((entry) => entry.href === href);

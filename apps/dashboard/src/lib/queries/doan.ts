@@ -6,27 +6,42 @@ import { pct, round, tally, type Bar } from "./common";
 const activeDept = { graduatedAt: null, deletedAt: null, isTeacher: false } as const;
 const MONTHS = 6;
 
+async function activeMemberScope() {
+  const [schema] = await prisma.$queryRaw<{ ready: boolean }[]>`
+    SELECT to_regclass('directory.current_doan_roster') IS NOT NULL AS ready`;
+  const active = { status: "ACTIVE", deletedAt: null } as const;
+  if (!schema.ready) return active;
+  const members = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT m.id FROM public."Member" m
+    WHERE m.status='ACTIVE' AND m."deletedAt" IS NULL AND (
+      EXISTS (SELECT 1 FROM directory.current_doan_roster r WHERE r.member_id=m.id)
+      OR NOT EXISTS (SELECT 1 FROM directory.student s WHERE s."memberId"=m.id)
+    )`;
+  return { ...active, id: { in: members.map((m) => m.id) } };
+}
+
 /** Số liệu Cổng Đoàn (schema public). Chỉ đọc. */
 export async function doan() {
   const now = new Date();
   const d30 = new Date(now.getTime() - 30 * 86_400_000);
   const d56 = new Date(now.getTime() - 56 * 86_400_000);
   const start6m = new Date(now.getFullYear(), now.getMonth() - (MONTHS - 1), 1);
+  const active = await activeMemberScope();
   const [members, byDept, recentActs, upcoming, topPoints, viol, vol, volPending, feedbackNew, emulation, hours, regs, attCount] = await Promise.all([
-    prisma.doanMember.groupBy({ by: ["isDoanVien"], where: { status: "ACTIVE", deletedAt: null }, _count: { _all: true } }),
-    prisma.doanMember.groupBy({ by: ["departmentId"], where: { status: "ACTIVE", deletedAt: null, department: activeDept }, _count: { _all: true } }),
+    prisma.doanMember.groupBy({ by: ["isDoanVien"], where: active, _count: { _all: true } }),
+    prisma.doanMember.groupBy({ by: ["departmentId"], where: { ...active, department: activeDept }, _count: { _all: true } }),
     prisma.doanActivity.findMany({
       where: { startAt: { gte: start6m, lte: now }, cancelledAt: null }, orderBy: { startAt: "desc" },
       select: { id: true, title: true, startAt: true, location: true, points: true, category: { select: { name: true } }, _count: { select: { attendances: true, registrations: true } } },
     }),
     prisma.doanActivity.findMany({ where: { startAt: { gt: now }, cancelledAt: null }, orderBy: { startAt: "asc" }, take: 8, select: { id: true, title: true, startAt: true, location: true, maxParticipants: true, _count: { select: { registrations: true } } } }),
-    prisma.doanMember.findMany({ where: { status: "ACTIVE", deletedAt: null, department: activeDept }, orderBy: { totalPoints: "desc" }, take: 10, select: { fullName: true, code: true, totalPoints: true, department: { select: { name: true } } } }),
+    prisma.doanMember.findMany({ where: { ...active, department: activeDept }, orderBy: { totalPoints: "desc" }, take: 10, select: { fullName: true, code: true, totalPoints: true, department: { select: { name: true } } } }),
     prisma.doanViolation.findMany({ where: { recordedAt: { gte: d56 } }, select: { type: true, recordedAt: true, department: { select: { name: true } } } }),
     prisma.doanMember.aggregate({ where: { deletedAt: null }, _sum: { volunteerMinutes: true } }),
     prisma.doanVolunteerRequest.count({ where: { status: "PENDING" } }),
     prisma.doanFeedback.count({ where: { status: "NEW" } }),
     prisma.doanEmulationRecord.groupBy({ by: ["departmentId"], where: { recordedAt: { gte: d30 }, department: activeDept }, _sum: { points: true } }),
-    prisma.doanMember.count({ where: { status: "ACTIVE", deletedAt: null, volunteerMinutes: { gt: 0 } } }),
+    prisma.doanMember.count({ where: { ...active, volunteerMinutes: { gt: 0 } } }),
     prisma.doanActivityRegistration.count({ where: { status: "REGISTERED", activity: { startAt: { gte: d30, lte: now } } } }),
     prisma.doanAttendance.count({ where: { activity: { startAt: { gte: d30, lte: now } } } }),
   ]);

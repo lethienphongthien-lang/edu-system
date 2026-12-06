@@ -4,9 +4,23 @@ import { db } from "@/lib/db";
 import { genPassword, genStudentCode } from "@/lib/password";
 import { currentTerm, currentYear } from "@/lib/catalog";
 import { getPolicy } from "@/lib/policy";
+import type { SessionUser } from "@/lib/auth/session";
+import { createStudentClassEnrollment } from "@/modules/academic/academic.service";
 
 export type NewStudent = { fullName: string; dob: Date | null; guardianName?: string | null; guardianPhone?: string | null; email?: string | null };
 export type Created = { code: string; password: string; fullName: string; email: string };
+
+export async function hasLibraryHolds(studentId: string) {
+  const [schema] = await db.$queryRaw<{ ready: boolean }[]>`
+    SELECT to_regclass('library."Hold"') IS NOT NULL AS ready`;
+  if (!schema.ready) return false;
+  const [reader] = await db.$queryRaw<{ hasHolds: boolean }[]>`
+    SELECT EXISTS(
+      SELECT 1 FROM library."Hold" h JOIN library."Borrower" b ON b.id=h."borrowerId"
+      WHERE b."studentId"=${studentId}
+    ) AS "hasHolds"`;
+  return reader.hasHolds;
+}
 
 /** Tạo học sinh + tài khoản: mã HS làm tên đăng nhập, mật khẩu ngẫu nhiên (hiện MỘT lần), bắt đổi mật khẩu lần đầu. */
 export async function createStudentWithAccount(d: NewStudent): Promise<Created> {
@@ -53,7 +67,7 @@ export function parseStudentLines(text: string) {
 }
 
 /** Tạo học sinh + tài khoản rồi xếp vào lớp. Lớp đã đủ sĩ số thì vẫn tạo tài khoản nhưng chưa xếp lớp. */
-export async function importStudentsToClass(schoolClassId: string, text: string): Promise<ImportRow[]> {
+export async function importStudentsToClass(actor: SessionUser, schoolClassId: string, text: string): Promise<ImportRow[]> {
   const cls = await db.schoolClass.findUniqueOrThrow({ where: { id: schoolClassId } });
   const lines = parseStudentLines(text);
   if (!lines.length) throw new Error("Chưa có học sinh nào trong danh sách");
@@ -73,7 +87,7 @@ export async function importStudentsToClass(schoolClassId: string, text: string)
       const student = await db.student.findUniqueOrThrow({ where: { code: c.code } });
       if (active >= (await getPolicy()).promotion.classCapacity) status = "Lớp đã đủ sĩ số — chưa xếp lớp";
       else {
-        await db.studentClassEnrollment.create({ data: { studentId: student.id, schoolClassId, academicYearId: cls.academicYearId } });
+        await createStudentClassEnrollment(actor, { studentId: student.id, schoolClassId, academicYearId: cls.academicYearId });
         active++;
       }
     } catch {

@@ -89,7 +89,6 @@ export const enrollStudent = wrap(async (fd) => {
   const cls = await db.schoolClass.findUniqueOrThrow({ where: { id: schoolClassId } });
   if ((await db.studentClassEnrollment.count({ where: { schoolClassId } })) >= (await getPolicy()).promotion.classCapacity) throw new Error(`Lớp đã đủ sĩ số (${(await getPolicy()).promotion.classCapacity})`);
   await createStudentClassEnrollment(me, { studentId, schoolClassId, academicYearId: cls.academicYearId });
-  await audit(me.email, "enroll_student", "StudentClassEnrollment", studentId);
   revalidatePath(`/lop-hoc/${schoolClassId}`);
   return "Đã xếp học sinh vào lớp";
 });
@@ -119,7 +118,7 @@ export const transferStudent = wrap(async (fd) => {
 export const importStudents = wrap(async (fd) => {
   const me = await assertRole(...MANAGER_ROLES);
   const classId = str(fd, "classId");
-  const rows = await importStudentsToClass(classId, String(fd.get("list") ?? ""));
+  const rows = await importStudentsToClass(me, classId, String(fd.get("list") ?? ""));
   await audit(me.email, "import_students", "SchoolClass", classId);
   revalidatePath(`/lop-hoc/${classId}`); revalidatePath("/hoc-sinh");
   const enrolled = rows.filter((r) => r.status === "Đã xếp lớp").length;

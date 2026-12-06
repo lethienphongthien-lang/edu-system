@@ -1,5 +1,5 @@
 // Không import "server-only" để seed script (tsx) dùng lại được.
-import type { Prisma, PrismaClient } from "@prisma/client";
+import type { Class, Prisma, PrismaClient } from "@prisma/client";
 import { generateTempPassword, hashPassword } from "@/lib/auth/password";
 
 type Client = Prisma.TransactionClient | PrismaClient;
@@ -20,11 +20,24 @@ export async function nextMemberCodes(client: Client, year: number, count: numbe
 
 export async function findOrCreateClass(client: Client, departmentId: string, name: string) {
   const grade = parseInt(name.match(/^\d+/)?.[0] ?? "", 10);
+  const gradeLevel = Number.isNaN(grade) ? null : grade;
+  const [directory] = await client.$queryRaw<{ ready: boolean }[]>`
+    SELECT to_regprocedure('directory.ensure_doan_class_alias(text,text,integer)') IS NOT NULL AS ready`;
+  if (directory.ready) {
+    const [classAlias] = await client.$queryRaw<Class[]>`
+      SELECT * FROM directory.ensure_doan_class_alias(${departmentId}, ${name}, ${gradeLevel}::integer)`;
+    return classAlias;
+  }
   return client.class.upsert({
     where: { departmentId_name: { departmentId, name } },
     update: {},
-    create: { departmentId, name, grade: Number.isNaN(grade) ? null : grade },
+    create: { departmentId, name, grade: gradeLevel },
   });
+}
+
+/** The local directory uses this actor for placement validation and auditing inside the same transaction. */
+export async function setDirectoryRosterActor(tx: Prisma.TransactionClient, actorId: string) {
+  await tx.$queryRaw`SELECT set_config('app.directory_doan_actor', ${actorId}, true)`;
 }
 
 export type NewMemberData = {

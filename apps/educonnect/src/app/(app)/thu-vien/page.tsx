@@ -1,5 +1,6 @@
 import { ActionMenu } from "@/components/action-menu";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { BookOpen, Eye, Library, Plus } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -13,6 +14,7 @@ import { Card, Field, inputCls, Table, Tabs, Title } from "@/components/ui";
 import { Pagination } from "@/components/pagination";
 import { getPaging } from "@/lib/paging";
 import { addDays, fmtDate, isoDate, todayUTC } from "@/lib/format";
+import { libraryPageUrl } from "@/lib/library-app";
 import { SearchableSelect, MultiSearchableSelect } from "@/components/searchable-select";
 import {
   addBookCopy,
@@ -78,8 +80,10 @@ const CATEGORIES = [
 ];
 
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const me = await requireRole(...LIBRARY_ROLES, "STUDENT");
   const sp = await searchParams;
+  const external = libraryPageUrl(sp.tab, typeof sp.q === "string" ? sp.q : null);
+  if (external) redirect(external.href);
+  const me = await requireRole(...LIBRARY_ROLES, "STUDENT");
   const manage = me.roles.some((r) => LIBRARY_ROLES.includes(r));
   const allowed = manage
     ? ["titles", "copies", "loans", "overdue", "stats"]

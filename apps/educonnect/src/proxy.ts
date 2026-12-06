@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SSO_COOKIE, ssoSkipValue } from "@edu/auth";
+import { libraryPageUrl } from "@/lib/library-app";
 
 /** Đăng nhập một lần: chưa có phiên EduConnect nhưng có cookie cầu nối từ Cổng Đoàn thì đổi thành phiên ở /api/auth/sso. */
 function wantsSsoResume(request: NextRequest): boolean {
@@ -12,6 +13,11 @@ function wantsSsoResume(request: NextRequest): boolean {
 
 /** Gắn mã request (x-request-id) cho mọi yêu cầu: có trong log, trong phản hồi và trong trang lỗi để truy vết một sự cố từ đầu đến cuối. */
 export function proxy(request: NextRequest) {
+  if (request.method === "GET" && request.nextUrl.pathname === "/thu-vien") {
+    const params = request.nextUrl.searchParams;
+    const library = libraryPageUrl(params.get("tab"), params.get("q"));
+    if (library) return NextResponse.redirect(library);
+  }
   if (wantsSsoResume(request)) {
     const url = request.nextUrl.clone();
     url.pathname = "/api/auth/sso";

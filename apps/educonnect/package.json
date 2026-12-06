@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:schema": "node scripts/build-schema.mjs",
     "db:schema:check": "node scripts/build-schema.mjs --check && node scripts/check-migrations-edu-only.mjs",
+    "directory:local": "bash scripts/directory-local.sh",
     "prisma:generate": "prisma generate",
     "db:new-migration": "bash scripts/new-migration.sh",
     "prisma:deploy": "bash scripts/db-deploy.sh",

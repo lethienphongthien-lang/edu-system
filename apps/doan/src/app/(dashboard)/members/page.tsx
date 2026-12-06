@@ -18,6 +18,7 @@ import { MemberTable } from "@/components/members/member-table";
 import { gradeOptions, sortOptions, gradeOf, memberOrderBy } from "@/lib/member-sort";
 import { ImportMembersButton } from "@/components/members/import-members";
 import { inOrder, memberIdsByName } from "@/lib/services/member-name-sort";
+import { directoryRosterScope, isHistoricalRosterStatus } from "@/lib/services/directory-roster";
 
 export async function generateMetadata() { const t = await getT(); return { title: t("members.title") }; }
 const PAGE_SIZE = 15;
@@ -28,11 +29,13 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const q = str(sp.q), dept = str(sp.dept), cohort = str(sp.cohort), status = str(sp.status), kind = str(sp.kind), khoi = gradeOf(str(sp.khoi)), sort = str(sp.sort), obj = str(sp.obj) === "gv" ? "gv" : str(sp.obj) === "hs" ? "hs" : "";
   const page = pageParam(sp.page);
+  const roster = isHistoricalRosterStatus(status) ? {} : await directoryRosterScope(user.role === "ADMIN" ? dept : user.departmentId);
 
   const exportQuery = (() => { const p = new URLSearchParams(); for (const [k, v] of Object.entries({ q, dept, khoi, kind, cohort, status, obj })) if (v) p.set(k, v); const t = p.toString(); return t ? `?${t}` : ""; })();
   const where: Prisma.MemberWhereInput = {
     AND: [
       memberScope(user),
+      roster,
       q ? { OR: [{ fullName: { contains: q, mode: "insensitive" } }, { code: { contains: q, mode: "insensitive" } }] } : {},
       dept && user.role === "ADMIN" ? { departmentId: dept } : {},
       obj === "gv" ? { department: { isTeacher: true } } : obj === "hs" ? { department: { isTeacher: false } } : {},

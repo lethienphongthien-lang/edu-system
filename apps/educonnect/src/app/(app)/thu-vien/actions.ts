@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { assertRole, LIBRARY_ROLES } from "@/lib/guard";
-import { wrap, str, int, opt } from "@/lib/action";
+import { wrap as wrapAction, str, int, opt } from "@/lib/action";
+import { libraryAppUrl } from "@/lib/library-app";
 import { audit } from "@/lib/audit";
 import {
   createBookCopy,
@@ -18,6 +19,10 @@ import {
 } from "@/modules/library/library.service";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+const wrap = (fn: Parameters<typeof wrapAction>[0]) => wrapAction(async (fd) => {
+  if (libraryAppUrl()) throw new Error("Mở ứng dụng Thư viện để lưu thay đổi.");
+  return fn(fd);
+});
 
 /** Thêm đầu sách kèm số bản sao ban đầu; mã bản sao sinh theo "<tiền tố>-01, -02...". */
 export const addBookTitle = wrap(async (fd) => {

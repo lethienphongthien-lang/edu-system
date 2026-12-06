@@ -62,7 +62,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           <S span={4}><DataTable title={`Thi đua lớp${emu.latest ? ` · ${emu.latest}` : ""}`} rows={emu.ranking.slice(0, 7)} empty="Chưa có điểm thi đua lớp."
             cols={[{ head: "Hạng", cell: (x) => x.rank, align: "right" }, { head: "Lớp", cell: (x) => x.className }, { head: "Điểm", cell: (x) => x.score, align: "right" }]} /></S>
           <S span={4}><Donut title="Đoàn viên và thanh niên" items={[{ label: "Đoàn viên", value: youth.doanVien }, { label: "Thanh niên", value: youth.thanhNien }]} centerLabel="thành viên" /></S>
-          <S span={4}><Donut title="Tình trạng bản sách" items={[{ label: "Trên kệ", value: lib.available }, { label: "Đang mượn", value: lib.borrowedCopies }, { label: "Mất", value: lib.lost }]} centerLabel="bản sách" /></S>
+          <S span={4}><Donut title="Tình trạng bản sách" items={lib.copyStates} centerLabel="bản sách" /></S>
         </Row>
         <Row>
           <S span={6}><Columns title="Lượt mượn sách 6 tháng" bars={lib.monthly} /></S>

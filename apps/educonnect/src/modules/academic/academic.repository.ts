@@ -6,7 +6,6 @@ import type {
   CreateClassSubjectAssignmentInput,
   CreateGradeLevelInput,
   CreateSchoolClassInput,
-  CreateStudentClassEnrollmentInput,
   CreateTeacherInput,
 } from "@/modules/academic/academic.schema";
 
@@ -55,12 +54,6 @@ export function findEnrollmentByStudentAndYear(
   return prisma.studentClassEnrollment.findUnique({
     where: { studentId_academicYearId: { studentId, academicYearId } },
   });
-}
-
-export function createStudentClassEnrollment(
-  input: CreateStudentClassEnrollmentInput,
-) {
-  return prisma.studentClassEnrollment.create({ data: input });
 }
 
 export function listEnrollmentsByClass(schoolClassId: string) {

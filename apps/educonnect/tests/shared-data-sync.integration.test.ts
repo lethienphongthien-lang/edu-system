@@ -204,7 +204,7 @@ test("công tắc TẮT: không có gì được đồng bộ; lỗi phía Cổn
   });
 });
 
-test("đối soát lúc chuyển năm học: EduConnect đã xếp lớp thì thắng; chưa xếp lớp thì theo chi đoàn", { skip: !run }, async () => {
+test("đối soát lúc chuyển năm học theo chế độ quản lý xếp lớp đã cài", { skip: !run }, async () => {
   await inTx(async (tx, cur) => {
     const ay = await khktYear(tx, cur);
     const a = await tx.doanDepartment.create({ data: { name: `10M${uniq()}`, startYear: cur } });
@@ -221,10 +221,14 @@ test("đối soát lúc chuyển năm học: EduConnect đã xếp lớp thì th
     await tx.studentClassEnrollment.delete({ where: { studentId_academicYearId: { studentId: s2.id, academicYearId: ay.id } } });
     await tx.$executeRaw`UPDATE edu."SyncSetting" SET enabled = true WHERE id = 1`;
     const [res] = await tx.$queryRaw<{ moved_to_doan: number; enrolled_in_edu: number }[]>`SELECT * FROM edu.sync_reconcile()`;
-    assert.deepEqual([res.moved_to_doan, res.enrolled_in_edu], [1, 1]);
+    const [{ directoryRoster }] = await tx.$queryRaw<{ directoryRoster: boolean }[]>`
+      SELECT to_regclass('directory.current_doan_roster') IS NOT NULL AS "directoryRoster"`;
+    assert.deepEqual([res.moved_to_doan, res.enrolled_in_edu], directoryRoster ? [0, 0] : [1, 1]);
     assert.equal((await tx.doanMember.findUniqueOrThrow({ where: { id: m1.id } })).departmentId, b.id, "EduConnect thắng");
     assert.equal((await tx.doanMember.findUniqueOrThrow({ where: { id: m2.id } })).departmentId, a.id);
-    assert.equal((await tx.studentClassEnrollment.findFirstOrThrow({ where: { studentId: s2.id } })).schoolClassId, (await tx.schoolClass.findFirstOrThrow({ where: { departmentId: a.id, academicYearId: ay.id } })).id, "Cổng Đoàn lấp chỗ trống");
+    const secondPlacement = await tx.studentClassEnrollment.findFirst({ where: { studentId: s2.id } });
+    if (directoryRoster) assert.equal(secondPlacement, null, "Danh bạ không tự xếp lại học sinh đã rút khỏi lớp");
+    else assert.equal(secondPlacement?.schoolClassId, (await tx.schoolClass.findFirstOrThrow({ where: { departmentId: a.id, academicYearId: ay.id } })).id, "Cổng Đoàn lấp chỗ trống theo cơ chế cũ");
     const [again] = await tx.$queryRaw<{ moved_to_doan: number; enrolled_in_edu: number }[]>`SELECT * FROM edu.sync_reconcile()`;
     assert.deepEqual([again.moved_to_doan, again.enrolled_in_edu], [0, 0], "chạy lại không làm gì");
     assert.equal(await issues(tx), 0);

@@ -18,7 +18,7 @@ export function LoginForm({ eduUrl, name, logo }: { eduUrl: string; name: string
         {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
         <button type="submit" disabled={pending}>{pending ? "Đang đăng nhập…" : "Đăng nhập"}</button>
       </form>
-      <p className="sub">Đăng nhập ở đây cũng đăng nhập luôn Cổng Đoàn và EduConnect. Hoặc <a href={`${eduUrl}/login`}>đăng nhập tại EduConnect</a>.</p>
+      <p className="sub">Dùng tài khoản Edu System để mở các ứng dụng bạn được cấp quyền. <a href={`${eduUrl}/login`}>Đăng nhập tại EduConnect</a>.</p>
     </div></div>
   );
 }

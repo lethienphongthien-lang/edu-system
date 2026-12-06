@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { gradeOf } from "@/lib/member-sort";
 import { formatDate } from "@/utils";
+import { directoryRosterScope, isHistoricalRosterStatus } from "@/lib/services/directory-roster";
 
 const STATUS: Record<string, string> = { ACTIVE: "Đang sinh hoạt", TRANSFERRED: "Đã chuyển sinh hoạt", GRADUATED: "Đã ra trường" };
 const nat = (a: string, b: string) => a.localeCompare(b, "vi", { numeric: true });
@@ -19,8 +20,10 @@ export async function GET(req: Request) {
   if (!user || user.mustChangePassword || user.role !== "ADMIN") return new Response("Forbidden", { status: 403 });
   const q = new URL(req.url).searchParams;
   const obj = q.get("obj"), dept = q.get("dept") || "", khoi = gradeOf(q.get("khoi") ?? undefined), kind = q.get("kind"), status = q.get("status"), cohort = q.get("cohort"), text = (q.get("q") ?? "").trim().slice(0, 100);
+  const roster = isHistoricalRosterStatus(status) ? {} : await directoryRosterScope(dept);
   const where: Prisma.MemberWhereInput = {
     AND: [
+      roster,
       obj === "gv" ? { department: { isTeacher: true } } : obj === "hs" ? { department: { isTeacher: false } } : {},
       dept ? { departmentId: dept } : {},
       khoi ? { department: { name: { contains: khoi, mode: "insensitive" } } } : {},

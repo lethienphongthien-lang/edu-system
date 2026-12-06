@@ -19,11 +19,17 @@ export async function register() {
 
 /** Mọi lỗi server (render trang, route, server action) đều đi qua đây. */
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
-  const { reportError } = await import("@/lib/observability/report-error");
   const rid = request.headers["x-request-id"];
   const digest = typeof error === "object" && error !== null && "digest" in error ? String((error as { digest: unknown }).digest) : undefined;
-  await reportError(error, {
-    source: context.routeType === "route" ? "route" : context.routeType === "action" ? "action" : "render",
-    route: context.routePath, method: request.method, digest, requestId: Array.isArray(rid) ? rid[0] : rid,
-  });
+  const requestId = Array.isArray(rid) ? rid[0] : rid;
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { reportError } = await import("@/lib/observability/report-error");
+    await reportError(error, {
+      source: context.routeType === "route" ? "route" : context.routeType === "action" ? "action" : "render",
+      route: context.routePath, method: request.method, digest, requestId,
+    });
+  } else {
+    console.error("unhandled_error", { digest, requestId, route: context.routePath, method: request.method });
+    if (process.env.SENTRY_DSN) Sentry.captureException(error);
+  }
 };
