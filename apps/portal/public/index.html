@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1724">
+  <meta name="description" content="Đăng nhập một lần và mở EduConnect, Cổng Đoàn, Thư viện, Dashboard lãnh đạo.">
+  <title>Cổng truy cập | EduFactory</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" id="favicon">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="school">
+      <div class="logo" id="logo" aria-hidden="true"><img src="./favicon.svg" alt="" width="64" height="64"></div>
+      <div>
+        <p class="eyebrow">Cổng truy cập hệ thống</p>
+        <h1 id="school-name">EduFactory</h1>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="auth-title">
+        <form id="login" class="auth" novalidate>
+          <h2 id="auth-title">Đăng nhập một lần</h2>
+          <p class="hint">Dùng tài khoản do nhà trường cấp. Đăng nhập tại đây là vào được EduConnect, Cổng Đoàn, Thư viện và Dashboard.</p>
+          <label>Email hoặc mã học sinh
+            <input name="username" autocomplete="username" required autofocus>
+          </label>
+          <label>Mật khẩu
+            <span class="pw">
+              <input name="password" type="password" autocomplete="current-password" required>
+              <button type="button" id="toggle" aria-label="Hiện mật khẩu">Hiện</button>
+            </span>
+          </label>
+          <p class="error" id="error" role="alert" hidden></p>
+          <button class="primary" id="submit">Đăng nhập</button>
+        </form>
+
+        <div id="signed" class="auth" hidden>
+          <p class="eyebrow">Đã đăng nhập</p>
+          <div class="me">
+            <span class="avatar" id="avatar" aria-hidden="true"></span>
+            <div class="me-copy"><strong id="who-email">Tài khoản của bạn</strong><span id="who-roles"></span></div>
+          </div>
+          <p class="hint">Chọn một ứng dụng bên cạnh để vào, không cần đăng nhập lại.</p>
+          <button class="ghost" id="logout">Đăng xuất khỏi toàn bộ hệ thống</button>
+        </div>
+      </section>
+
+      <nav aria-label="Ứng dụng EduFactory">
+        <ul class="apps">
+          <li>
+            <a class="app app-school" href="https://daotao.sonhahub.cloud/" target="_blank" rel="noopener">
+              <span class="app-icon" aria-hidden="true"><img class="app-logo" src="./favicon.svg" alt="" width="48" height="48"><svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6-9 6-9-6Z"/><path d="M7 13v5c3 2.5 7 2.5 10 0v-5m4-3v6"/></svg></span>
+              <span class="app-copy"><strong>EduConnect</strong><span>Học sinh, lớp học và học tập</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="app app-doan" href="https://doantruongthptsonha.sonhahub.cloud/" target="_blank" rel="noopener">
+              <span class="app-icon" aria-hidden="true"><img class="app-logo" src="./favicon.svg" alt="" width="48" height="48"><svg viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></svg></span>
+              <span class="app-copy"><strong>Cổng Đoàn</strong><span>Tin tức và hoạt động Đoàn trường</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="app app-library" href="https://thuvien.sonhahub.cloud/" target="_blank" rel="noopener">
+              <span class="app-icon" aria-hidden="true"><img class="app-logo" src="./favicon.svg" alt="" width="48" height="48"><svg viewBox="0 0 24 24"><path d="M12 6c-2.6-1.9-5.6-2.5-9-1.5v13c3.4-1 6.4-.4 9 1.5 2.6-1.9 5.6-2.5 9-1.5v-13c-3.4-1-6.4-.4-9 1.5Zm0 0v13"/></svg></span>
+              <span class="app-copy"><strong>Thư viện</strong><span>Kho sách, bạn đọc và mượn trả</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="app app-dashboard" href="https://dashboard.sonhahub.cloud/" target="_blank" rel="noopener">
+              <span class="app-icon" aria-hidden="true"><img class="app-logo" src="./favicon.svg" alt="" width="48" height="48"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m4 4V7m4 9v-6m4 6v-4"/></svg></span>
+              <span class="app-copy"><strong>Dashboard</strong><span>Báo cáo dành cho ban giám hiệu</span></span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <footer class="footer">
+      <a href="https://lethienphongthien-lang.github.io/edu-system/">Giới thiệu EduFactory</a>
+      <span>Tài khoản phụ huynh đăng nhập riêng tại <a href="https://daotao.sonhahub.cloud/phu-huynh/dang-nhap">Sổ liên lạc</a>.</span>
+    </footer>
+  </main>
+</body>
+</html>
