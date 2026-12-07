@@ -95,6 +95,7 @@ export function buildMobileNav(role: Role): NavItem[] {
 }
 
 const SEGMENT_TITLES: Record<string, string> = {
+  "phan-quyen": "Phân quyền",
   "dau-sach": "Đầu sách",
   "ban-sao": "Bản sao",
   "muon-tra": "Mượn / trả sách",

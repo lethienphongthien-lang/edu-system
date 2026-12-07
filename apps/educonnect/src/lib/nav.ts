@@ -183,7 +183,7 @@ const TITLES: Record<string, string> = {
   "nhap-diem": "Nhập điểm", "so-dau-bai": "Sổ đầu bài", "thi-dua": "Thi đua", "len-lop": "Xét lên lớp", "mon-hoc": "Môn học",
   "phong-hoc": "Phòng học", "thu-vien": "Thư viện", "bai-hoc": "Bài học", "giang-day": "Giảng dạy", "ngan-hang-bai-hoc": "Bài học", "ngan-hang-cau-hoi": "Ngân hàng câu hỏi", "lop-cua-toi": "Lớp của tôi",
   "lop-chu-nhiem": "Lớp chủ nhiệm", "diem-cua-toi": "Bảng điểm", "tai-khoan": "Tài khoản & Nhân sự", "nhan-su": "Nhân sự & BCH", "bao-mat": "Bảo mật", "cau-hinh": "Cấu hình & Cài đặt", "nhat-ky": "Nhật ký hoạt động", "van-hanh": "Vận hành hệ thống", "thung-rac": "Thùng rác", "ket-noi-api": "Kết nối ngoài (API)", "phien-dang-nhap": "Phiên đăng nhập",
-  "doi-mat-khau": "Đổi mật khẩu", ghi: "Ghi sổ đầu bài", them: "Thêm mới",
+  "doi-mat-khau": "Đổi mật khẩu", "phan-quyen": "Phân quyền", ghi: "Ghi sổ đầu bài", them: "Thêm mới",
 };
 /** Tên thống nhất cho mọi vai trò. */
 export const scheduleLabel = (_roles: Role[]) => "Thời khóa biểu";

@@ -25,15 +25,23 @@ export function Nav() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]); // chuyển trang thì đóng bảng tab (màn hình hẹp)
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [open]);
   const on = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const current = NAV.find((n) => on(n.href));
   return (
     <>
       <button type="button" className="nav-toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>{open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
-        {current?.label ?? "Menu"}
+        <span className="lbl">{current?.label ?? "Menu"}</span>
       </button>
+      {open ? <div className="nav-backdrop" onClick={() => setOpen(false)} aria-hidden /> : null}
       <nav id="main-nav" className={`nav${open ? " open" : ""}`} aria-label="Chức năng">
+        <div className="nav-head"><b>Chức năng</b><button type="button" aria-label="Đóng menu" onClick={() => setOpen(false)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
         {NAV.map((n) => {
           const active = on(n.href);
           return <Link key={n.href} href={n.href} title={"title" in n ? n.title : undefined} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>{n.label}</Link>;

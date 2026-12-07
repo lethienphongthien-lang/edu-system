@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { ArrowLeft, Bell, Globe, MessagesSquare, ChevronDown, ChevronRight, ExternalLink, KeyRound, Link2, LogOut } from "lucide-react";
+import { ArrowLeft, Bell, Globe, MessagesSquare, ChevronDown, ChevronRight, ExternalLink, KeyRound, Link2, LogOut, ShieldCheck } from "lucide-react";
 import type { AppLink } from "@edu/utils";
 import { cn, relativeTime } from "@/utils";
 import { useT } from "@/lib/i18n/client";
@@ -182,8 +182,8 @@ function AppLinks({ links }: { links: AppLink[] }) {
   );
 }
 
-export function Topbar({ user, roleLabel, notifications, unread, canChat, appLinks }: {
-  user: { fullName: string; avatarUrl: string | null }; roleLabel: string; notifications: NotificationItem[]; unread: number; canChat?: boolean; appLinks: AppLink[];
+export function Topbar({ user, roleLabel, notifications, unread, canChat, appLinks, isAdmin }: {
+  isAdmin?: boolean; user: { fullName: string; avatarUrl: string | null }; roleLabel: string; notifications: NotificationItem[]; unread: number; canChat?: boolean; appLinks: AppLink[];
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -213,6 +213,7 @@ export function Topbar({ user, roleLabel, notifications, unread, canChat, appLin
           </button>
           {open && (
             <div className="absolute right-0 mt-2 w-52 rounded-lg border border-border bg-white py-1 shadow-lg">
+              {isAdmin && <Link href="/phan-quyen" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50"><ShieldCheck className="size-4 text-muted" />Phân quyền</Link>}
               <Link href="/settings/profile" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50"><KeyRound className="size-4 text-muted" />{t("app.shell.accountPw")}</Link>
               <div className="px-4 py-2 sm:hidden"><LanguageSwitcher variant="light" /></div>
               <div className="md:hidden"><ThemeMenuItem onDone={() => setOpen(false)} /></div>

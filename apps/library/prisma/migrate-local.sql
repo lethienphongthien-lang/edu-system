@@ -47,14 +47,23 @@ FROM directory.student s JOIN edu."User" u ON u.id = s."userId" JOIN public."Use
 LEFT JOIN directory.academic_year y ON y."schoolYear" = edu.cur_school_year()
 LEFT JOIN directory.enrollment e ON e."studentId" = s.id AND e."academicYearId" = y.id
 LEFT JOIN directory.school_class c ON c.id = e."schoolClassId";
+CREATE TABLE IF NOT EXISTS library."AccountRole" (
+  "accountId" text PRIMARY KEY, role text NOT NULL CHECK (role IN ('ADMIN','LIBRARIAN')),
+  "updatedBy" text, "updatedAt" timestamptz NOT NULL DEFAULT now()
+);
+-- Vai trò Thư viện: quản trị tối cao luôn là ADMIN; còn lại ưu tiên vai trò gán riêng ở library."AccountRole",
+-- chưa gán thì mặc định theo hồ sơ (như trước đây) để không ai mất quyền khi nâng cấp.
 CREATE OR REPLACE VIEW library."SharedAccount" AS
 SELECT a.id, a.username, a."passwordHash", coalesce(s."fullName", a."fullName") AS "fullName",
-  CASE WHEN (a.role = 'ADMIN' AND a."superAdmin") OR 'ADMIN' = ANY(u.roles) THEN 'ADMIN'
+  CASE WHEN a.role = 'ADMIN' AND a."superAdmin" THEN 'ADMIN'
+    WHEN ar.role IS NOT NULL THEN ar.role
+    WHEN 'ADMIN' = ANY(u.roles) THEN 'ADMIN'
     WHEN u.roles && ARRAY['LIBRARIAN','PRINCIPAL','VICE_PRINCIPAL']::edu."Role"[] THEN 'LIBRARIAN'
     WHEN s.id IS NOT NULL THEN 'READER' END AS role,
   (a.status = 'ACTIVE' AND coalesce(u."isActive", a."superAdmin") AND (u."lockedUntil" IS NULL OR u."lockedUntil" <= now())) AS enabled,
   a."mustChangePassword", u."tokensValidAfter" AT TIME ZONE 'UTC' AS "tokensValidAfter", s.id AS "studentId"
 FROM public."User" a LEFT JOIN edu."User" u ON u."accountId" = a.id LEFT JOIN directory.student s ON s."userId" = u.id
+LEFT JOIN library."AccountRole" ar ON ar."accountId" = a.id
 WHERE a.role NOT IN ('GUEST','DEPARTMENT_ACCOUNT');
 
 -- Read contracts for pages and reminder jobs in EduConnect, and older dashboard clients.

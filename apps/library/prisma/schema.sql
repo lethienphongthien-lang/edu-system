@@ -102,6 +102,10 @@ CREATE TABLE IF NOT EXISTS library."LocalSession" (
   "expiresAt" timestamptz NOT NULL
 );
 CREATE INDEX IF NOT EXISTS library_session_expiry ON library."LocalSession"("expiresAt");
+CREATE TABLE IF NOT EXISTS library."AccountRole" (
+  "accountId" text PRIMARY KEY, role text NOT NULL CHECK (role IN ('ADMIN','LIBRARIAN')),
+  "updatedBy" text, "updatedAt" timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS library."LoginThrottle" (
   key text PRIMARY KEY, attempts integer NOT NULL DEFAULT 0, "expiresAt" timestamptz NOT NULL
 );

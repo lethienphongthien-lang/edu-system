@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ChevronDown, ChevronRight, KeyRound, LogOut, Menu, MonitorSmartphone, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, KeyRound, LogOut, Menu, MonitorSmartphone, ShieldCheck, X } from "lucide-react";
 import clsx from "clsx";
 import type { AppLink } from "@edu/utils";
 import { buildNav, buildMobileNav, ROLE_LABEL, titleOf, type NavGroup, type NavItem } from "@/lib/nav";
@@ -209,6 +209,7 @@ export function Shell({ roles, userName, name, logo, mustChange, showOnboarding 
             </button>
             {menu && (
               <div className="absolute right-0 mt-1 w-52 rounded-md border bg-white p-1 shadow-lg">
+                {roles.includes("ADMIN") && <Link href="/phan-quyen" onClick={() => setMenu(false)} className="flex items-center gap-2 rounded px-3 py-2 text-sm hover:bg-slate-100"><ShieldCheck className="size-4" />Phân quyền</Link>}
                 <Link href="/doi-mat-khau" className="flex items-center gap-2 rounded px-3 py-2 text-sm hover:bg-slate-100"><KeyRound className="size-4" />Đổi mật khẩu</Link>
                 <Link href="/phien-dang-nhap" className="flex items-center gap-2 rounded px-3 py-2 text-sm hover:bg-slate-100"><MonitorSmartphone className="size-4" />Phiên đăng nhập</Link>
                 <button onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); router.push("/login"); router.refresh(); }} className="flex w-full items-center gap-2 rounded px-3 py-2 text-sm text-red-600 hover:bg-slate-100"><LogOut className="size-4" />Đăng xuất</button>

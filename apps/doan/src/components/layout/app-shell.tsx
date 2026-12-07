@@ -19,7 +19,7 @@ export function AppShell({ role, user, roleLabel, notifications, unread, pushKey
     <div className="min-h-screen">
       <Sidebar role={role} badges={badges} />
       <div className="md:pl-16 lg:pl-60">
-        <Topbar user={user} roleLabel={roleLabel} notifications={notifications} unread={unread} appLinks={appLinks} canChat={role === "ADMIN" || role === "SECRETARY"} />
+        <Topbar user={user} roleLabel={roleLabel} notifications={notifications} unread={unread} appLinks={appLinks} isAdmin={role === "ADMIN"} canChat={role === "ADMIN" || role === "SECRETARY"} />
         {/* Mobile chừa chỗ cho thanh điều hướng dưới + vùng an toàn của iOS */}
         <main className="admin-main min-h-[calc(100vh-3.5rem)] w-full px-1.5 py-2.5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-2.5 lg:px-3"><NavigationSkeleton className="min-h-[inherit]">{children}</NavigationSkeleton></main>
       </div>

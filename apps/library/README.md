@@ -18,3 +18,7 @@ Cả bốn app dùng chung PostgreSQL. Thư viện đọc học sinh và lớp h
 Sau khi sao lưu DB local đã có Danh bạ, chạy `psql -X -d <database-local> -f apps/library/prisma/migrate-local.sql` từ thư mục gốc. Migration chuyển kho và lịch sử mượn trả sang schema mới trong một giao dịch. Hồ sơ học sinh, thông báo và nhắc trả của EduConnect đọc qua các view tương thích.
 
 Cấu hình `LIBRARY_URL` cho EduConnect và Dashboard. Cấu hình cùng `EDU_SSO_SECRET` cho bốn app và dùng cùng hostname khi chạy trên localhost. Khi triển khai trên các tên miền con, cấu hình `SSO_COOKIE_DOMAIN` theo tên miền cha. Tài khoản liên thông đăng nhập ở trang `/login` của Thư viện bằng tài khoản Edu System và được kiểm tra quyền tại từng app.
+
+## Phân quyền
+
+Admin Thư viện mở **Phân quyền** trong menu avatar để chọn vai trò cho từng tài khoản (lưu ngay). Khi dùng chung tài khoản, vai trò Thư viện lưu riêng ở `library."AccountRole"` (ghi đè vai trò mặc định theo hồ sơ; quản trị tối cao luôn là Admin). DB đã migrate trước đây chạy `psql -X -d <database> -f apps/library/prisma/account-role.sql` một lần.

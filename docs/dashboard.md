@@ -63,3 +63,7 @@ Tài khoản thử: `superadmin` / `superadmin@2026` (Cổng Đoàn, EduConnect,
 ## Chưa làm
 
 Khối thư viện, lịch thi, sức khỏe hệ thống; lọc theo khối/lớp; xuất báo cáo; cache; quay lại dashboard sau khi đăng nhập ở EduConnect.
+
+## Phân quyền (chỉ Quản trị tối cao)
+
+Mục **Phân quyền** trong menu avatar (PC và điện thoại) mở `/phan-quyen`: bảng tài khoản dùng chung kèm vai trò ở từng app (EduConnect: `edu."User".roles`, Cổng Đoàn: `public."User".role`, Thư viện: `library."SharedAccount".role`), có lọc theo app, vai trò và tìm kiếm. Trang **chỉ xem**: bấm một tài khoản mở hộp thoại xem vai trò ở từng app, kèm nút sang trang `/phan-quyen` của app đó để đổi (mỗi app có trang Phân quyền riêng, chỉ Admin app đó vào được). Cột Thư viện cần `GRANT USAGE ON SCHEMA library` và `SELECT` trên `library."SharedAccount"` cho `dashboard_ro`; thiếu thì cột để trống và trang báo rõ.
