@@ -54,6 +54,8 @@ const indexUrl = new URL("index.html", dist);
 let html = await readFile(indexUrl, "utf8");
 const head = `<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="${web.themeColor}"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${web.shortName}">`;
 const reg = `<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js")})</script>`;
+// Chặn tự phóng to khi focus ô nhập (iOS Safari) và khi bật bàn phím
+html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />');
 if (!html.includes("manifest.webmanifest")) html = html.replace("</head>", head + "</head>");
 if (!html.includes("serviceWorker")) html = html.replace("</body>", reg + "</body>");
 await writeFile(indexUrl, html);
