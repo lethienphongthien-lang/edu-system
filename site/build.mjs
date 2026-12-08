@@ -18,9 +18,9 @@ const inquiry = new URL(repository.href.replace(/\/$/, "") + "/issues/new");
 inquiry.searchParams.set("title", "Yêu cầu demo EduFactory");
 inquiry.searchParams.set("body", "Ứng dụng quan tâm:\n\nQuy trình nhà trường muốn xem trong buổi demo:\n");
 const requestDemo = inquiry.href;
-const siteTitle = "EduFactory – Phần mềm quản lý trường học: học sinh, Đoàn, Thư viện, Dashboard";
+const siteTitle = "EduFactory – Không gian kiến tạo và cung cấp các nền tảng giáo dục số";
 const galleryCount = Object.values(gallery).flat().length + publicPortal.length;
-const siteDescription = `EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem ${galleryCount} ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.`;
+const siteDescription = `EduFactory là không gian kiến tạo và cung cấp các nền tảng giáo dục số. Bốn ứng dụng quản lý trường học kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem ${galleryCount} ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.`;
 const text = (value) => String(value).replace(/[&<>"']/g, (character) => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]
 ));
@@ -60,7 +60,7 @@ function header(prefix, isHome) {
 
 function footer(prefix) {
   return `<footer><div class="wrap">
-    <div><b style="color:var(--text)">EduFactory</b><br>Phần mềm quản lý trường học: EduConnect, Cổng Đoàn, Thư viện và Dashboard lãnh đạo.<br>Mọi ảnh và số liệu trên trang là dữ liệu giả lập.</div>
+    <div><b style="color:var(--text)">EduFactory</b><br>Không gian kiến tạo và cung cấp các nền tảng giáo dục số: EduConnect, Cổng Đoàn, Thư viện và Dashboard lãnh đạo.<br>Mọi ảnh và số liệu trên trang là dữ liệu giả lập.</div>
     <nav aria-label="Liên kết cuối trang"><a href="${prefix}anh-demo/">Ảnh demo</a><a href="${prefix}cong-doan/cong-khai/">Cổng Đoàn công khai</a><a href="${prefix}so-sanh/">Điểm khác biệt</a><a href="${text(repository.href)}">GitHub</a><a href="mailto:${contactEmail}">Liên hệ</a></nav>
   </div></footer>`;
 }
@@ -86,7 +86,7 @@ function layout({ route, title, description, image = "assets/chia-se.png", body,
   const graph = [];
   if (isHome) {
     graph.push({ "@type": "SoftwareApplication", name: "EduFactory", applicationCategory: "EducationalApplication",
-      applicationSubCategory: "Phần mềm quản lý trường học", operatingSystem: "Web", inLanguage: "vi", url: canonical, description,
+      applicationSubCategory: "Nền tảng giáo dục số cho trường học", operatingSystem: "Web", inLanguage: "vi", url: canonical, description,
       screenshot: absolute("assets/dashboard.webp"), publisher: { "@id": org["@id"] },
       featureList: products.map((p) => p.name + ": " + p.summary),
       audience: audiences.map((a) => ({ "@type": "Audience", audienceType: a.tag })) });
@@ -107,7 +107,7 @@ function layout({ route, title, description, image = "assets/chia-se.png", body,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${text(title)}</title>
 <meta name="description" content="${text(description)}">
-${isHome ? `<meta name="keywords" content="phần mềm quản lý trường học, quản lý học sinh, thời khóa biểu, sổ đầu bài, quản lý chi đoàn, phần mềm thư viện trường học, dashboard ban giám hiệu, danh bạ học sinh, EduFactory">\n` : ""}<meta name="author" content="Nhóm EduFactory">
+${isHome ? `<meta name="keywords" content="nền tảng giáo dục số, phần mềm quản lý trường học, quản lý học sinh, thời khóa biểu, sổ đầu bài, quản lý chi đoàn, phần mềm thư viện trường học, dashboard ban giám hiệu, danh bạ học sinh, EduFactory">\n` : ""}<meta name="author" content="Nhóm EduFactory">
 <meta name="robots" content="${notFound ? "noindex" : "index, follow, max-image-preview:large"}">
 <meta name="theme-color" content="#0b1b2b">
 <link rel="icon" href="${prefix}assets/favicon.svg" type="image/svg+xml">
