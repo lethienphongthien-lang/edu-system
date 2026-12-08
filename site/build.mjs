@@ -212,7 +212,7 @@ const home = `
 <section class="alt" id="hoc-sinh"><div class="wrap">
   <span class="tag">Ứng dụng di động</span>
   <h2>${text(planner.name)}: trợ lý học tập ngay trên điện thoại của học sinh</h2>
-  <p class="sub">${text(planner.summary)} Dữ liệu lưu trên máy của học sinh, cài được như một ứng dụng từ trình duyệt.</p>
+  <p class="sub">${text(planner.summary)} Lưu lại điểm, bài tập, lịch thi và ghi chú qua từng học kỳ để học sinh có một hồ sơ học tập suốt quá trình học. Dữ liệu lưu trên máy của học sinh, cài được như một ứng dụng từ trình duyệt.</p>
   ${phoneGrid(planner.shots.slice(0, 4), "./")}
   <p style="margin-top:26px"><a class="btn" href="./student-planner/">Xem toàn bộ ${planner.shots.length} màn hình</a></p>
 </div></section>
@@ -303,13 +303,13 @@ const publicIntro = "Học sinh và phụ huynh có thể đọc bài viết, th
 const plannerBody = `${pageHero(planner.name, planner.summary, "../", [[planner.name, ""]])}
   <section><div class="wrap"><div class="cta" style="margin-top:-8px"><a class="btn" href="../#lien-he">Đăng ký demo</a><a class="btn ghost" href="../#hoc-sinh">Về trang chủ</a></div>
     <h2 style="margin-top:34px">Tính năng cho học sinh</h2><p class="sub">Thiết kế theo cách học ở trường THPT: điểm hệ số 1, 2, 3, học kỳ, thi giữa kỳ và cuối kỳ.</p>
-    <div class="grid three">${planner.features.map(([name, description]) => `<div class="card"><h3>${text(name)}</h3><p>${text(description)}</p></div>`).join("\n")}</div>
+    <div class="grid three">${planner.features.map(([name, description], i) => `<div class="card${i === 0 ? " wide" : ""}"><h3>${text(name)}</h3><p>${text(description)}</p></div>`).join("\n")}</div>
   </div></section>
   <section class="alt"><div class="wrap"><h2>Màn hình thực tế</h2><p class="sub">Ảnh chụp ở khung điện thoại với dữ liệu giả lập của một học sinh lớp 10A1.</p>${phoneGrid(planner.shots, "../")}</div></section>
   <section><div class="wrap"><h2>Dùng như app trên điện thoại</h2><p class="sub"></p>${steps([
     ["Mở bằng trình duyệt", "Truy cập địa chỉ ứng dụng bằng Chrome hoặc Safari trên điện thoại."],
     ["Thêm vào màn hình chính", "Chọn Cài đặt ứng dụng hoặc Thêm vào Màn hình chính để có biểu tượng như app."],
-    ["Dùng cả khi mất mạng", "Sau lần mở đầu tiên, ứng dụng mở được khi không có internet. Dữ liệu ở lại trên thiết bị."],
+    ["Dùng cả khi mất mạng", "Sau lần mở đầu tiên, ứng dụng mở được khi không có internet. Dữ liệu ở lại trên thiết bị và có thể sao lưu ra tệp để chuyển sang máy khác."],
   ])}</div></section>
   ${contact()}`;
 

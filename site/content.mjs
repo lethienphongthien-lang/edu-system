@@ -264,7 +264,7 @@ export const audiences = [
   { tag: "Ban giám hiệu", title: "Theo dõi lớp học, chuyên cần, Đoàn và thư viện", need: "Có bức tranh toàn trường theo năm học mà không phải chờ từng bộ phận tổng hợp.",
     help: "Dashboard lãnh đạo đọc dữ liệu từ các nghiệp vụ đang vận hành và cho xuất CSV ở các báo cáo hỗ trợ.", href: "dashboard/", link: "Xem Dashboard" },
   { tag: "Học sinh", title: "Quản lý việc học hằng ngày ngay trên điện thoại", need: "Biết hôm nay học tiết nào, bài tập nào sắp đến hạn, khi nào thi và điểm số đang ở mức nào mà không phải ghi nhớ rải rác.",
-    help: "Student Planner gom thời khóa biểu, bài tập, lịch thi, điểm theo hệ số 1, 2, 3 và Pomodoro vào một ứng dụng. Cài được như app, dữ liệu lưu ngay trên máy của học sinh.", href: "student-planner/", link: "Xem Student Planner" },
+    help: "Student Planner gom thời khóa biểu, bài tập, lịch thi, điểm theo hệ số 1, 2, 3 và Pomodoro vào một ứng dụng, đồng thời lưu lại toàn bộ quá trình học của học sinh qua từng học kỳ. Cài được như app, dữ liệu lưu ngay trên máy của học sinh.", href: "student-planner/", link: "Xem Student Planner" },
 ];
 
 export const team = [
@@ -282,9 +282,10 @@ export const moreFaq = [
 export const planner = {
   name: "Student Planner",
   title: "Student Planner | Ứng dụng trợ lý học tập cho học sinh THPT",
-  description: "Student Planner giúp học sinh THPT xem thời khóa biểu, nhắc bài tập, theo dõi lịch thi, tính điểm trung bình theo hệ số và học tập tập trung với Pomodoro. Dùng như app trên điện thoại, dữ liệu lưu ngay trên máy.",
-  summary: "Ứng dụng trên điện thoại cho học sinh: thời khóa biểu, bài tập, lịch thi, điểm số và Pomodoro.",
+  description: "Student Planner giúp học sinh THPT xem thời khóa biểu, nhắc bài tập, theo dõi lịch thi, tính điểm trung bình theo hệ số và học tập tập trung với Pomodoro. Lưu lại điểm, bài tập và ghi chú qua từng học kỳ suốt quá trình học, dữ liệu lưu ngay trên máy.",
+  summary: "Ứng dụng trên điện thoại cho học sinh: thời khóa biểu, bài tập, lịch thi, điểm số và Pomodoro, lưu lại thông tin học tập suốt quá trình học.",
   features: [
+    ["Hồ sơ học tập suốt quá trình học", "Điểm, bài tập, lịch thi, điểm danh và ghi chú được lưu theo từng học kỳ. Học kỳ cũ có thể lưu trữ nhưng vẫn giữ nguyên điểm, nên học sinh xem lại được cả quá trình học từ đầu cấp đến nay."],
     ["Thời khóa biểu và điểm danh", "Xem tiết đang học và tiết sắp tới, báo trùng giờ, đánh dấu có mặt hoặc vắng theo từng tiết."],
     ["Bài tập và nhắc hạn", "Theo dõi bài tập theo môn và mức ưu tiên, thấy ngay bài quá hạn hoặc sắp đến hạn."],
     ["Lịch thi và đếm ngược", "Lưu ngày giờ, phòng thi, số báo danh và danh sách đồ cần mang theo cho từng kỳ thi."],
