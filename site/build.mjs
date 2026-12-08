@@ -142,9 +142,7 @@ function galleryGrid(shots, prefix) {
 }
 
 function pageHero(title, description, prefix, crumbs) {
-  const trail = [`<a href="${prefix}">Trang chủ</a>`, ...crumbs.map(([name, href], i) => i === crumbs.length - 1 ? `<span aria-current="page">${text(name)}</span>` : `<a href="${prefix}${href}">${text(name)}</a>`)];
   return `<div class="hero sub-hero"><div class="wrap">
-    <nav class="crumbs" aria-label="Đường dẫn">${trail.join(" / ")}</nav>
     <h1>${text(title)}</h1><p class="lead">${text(description)}</p>
   </div></div>`;
 }
@@ -265,7 +263,6 @@ for (const product of products) {
     ${galleryGrid(publicPortal.slice(0, 2), "../")}
   </div></section>` : "";
   const body = `<div class="hero sub-hero"><div class="wrap">
-    <nav class="crumbs" aria-label="Đường dẫn"><a href="../">Trang chủ</a> / <a href="../#ung-dung">Ứng dụng</a> / <span aria-current="page">${text(product.name)}</span></nav>
     <span class="tag">${text(product.audience)}</span>
     <h1>${text(product.name)}</h1><p class="lead">${text(product.detail)}</p>
     <div class="cta"><a class="btn" href="../#lien-he">Đăng ký demo</a><a class="btn ghost" href="../anh-demo/">Xem ảnh demo</a></div>
