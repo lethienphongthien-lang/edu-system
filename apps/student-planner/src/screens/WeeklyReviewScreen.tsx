@@ -107,9 +107,9 @@ export default function WeeklyReviewScreen() {
       ]} />
 
       {/* Deadline */}
-      <Section text="Deadline trong tuần" />
+      <Section text="Bài tập trong tuần" />
       {due.length === 0 ? (
-        <Empty icon="checkmark-done-outline" text="Không có deadline nào đến hạn trong tuần này" />
+        <Empty icon="checkmark-done-outline" text="Không có bài tập nào đến hạn trong tuần này" />
       ) : (
         <>
           <View style={[s.row, { marginBottom: 6 }]}>

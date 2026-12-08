@@ -93,7 +93,7 @@ export default function SettingsScreen() {
       <Group title="Hồ sơ & học kỳ">
         <Row
           icon="person-circle-outline"
-          label={profile.name.trim() || 'Hồ sơ sinh viên'}
+          label={profile.name.trim() || 'Hồ sơ học sinh'}
           hint={profileComplete(profile) ? `${profile.school} · ${profile.className}${profile.studentId ? ` · ${profile.studentId}` : ''}` : 'Chưa lưu trường và lớp — bấm để thêm'}
           onPress={() => nav.navigate('Profile')}
           right={!profileComplete(profile) ? <Icon name="alert-circle" size={20} color={c.warning} /> : undefined}
@@ -150,7 +150,7 @@ export default function SettingsScreen() {
         <Row
           icon="sunny-outline"
           label="Tóm tắt buổi sáng"
-          hint="Mỗi sáng: số tiết, deadline và tiết đầu tiên"
+          hint="Mỗi sáng: số tiết, bài tập và tiết đầu tiên"
           dim={off}
           right={<Switch disabled={off} value={settings.morningSummary} onValueChange={(v) => setSettings({ morningSummary: v })} trackColor={{ true: c.primary, false: c.chip }} />}
         />
@@ -233,7 +233,7 @@ export default function SettingsScreen() {
         <Row
           icon="albums-outline"
           label="Đang lưu trên máy"
-          hint={`${subjects.length} môn học · ${classes.length} tiết · ${deadlines.length} deadline · ${notes.length} ghi chú`}
+          hint={`${subjects.length} môn học · ${classes.length} tiết · ${deadlines.length} bài tập · ${notes.length} ghi chú`}
         />
         <Row icon="share-outline" label="Xuất bản sao lưu" hint="Chia sẻ hoặc sao chép để lưu ở nơi khác" onPress={() => Share.share({ message: exportData() })} />
         <Row icon="cloud-download-outline" label="Khôi phục từ bản sao lưu" last={!showImport} onPress={() => setShowImport((v) => !v)}
@@ -257,7 +257,7 @@ export default function SettingsScreen() {
       </Group>
 
       <Group title="Khu vực nguy hiểm">
-        <Row icon="trash-outline" danger last label="Xóa toàn bộ dữ liệu" hint="Môn học, lịch học, deadline, ghi chú và thống kê"
+        <Row icon="trash-outline" danger last label="Xóa toàn bộ dữ liệu" hint="Môn học, lịch học, bài tập, ghi chú và thống kê"
           onPress={() => confirm('Xóa TOÀN BỘ dữ liệu? Không thể hoàn tác.', resetAll)} />
       </Group>
 

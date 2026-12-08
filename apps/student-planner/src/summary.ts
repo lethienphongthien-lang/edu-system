@@ -24,7 +24,7 @@ export function buildSummary(date: Date): { title: string; body: string } | unde
   const parts: string[] = [];
   if (exams.length) parts.push(`${exams.length} kỳ thi`);
   if (classes.length) parts.push(`${classes.length} tiết`);
-  if (due.length) parts.push(`${due.length} deadline`);
+  if (due.length) parts.push(`${due.length} bài tập`);
   const lines: string[] = [];
   if (exams.length) {
     const e = exams[0];
@@ -39,10 +39,10 @@ export function buildSummary(date: Date): { title: string; body: string } | unde
     const d = new Date(due[0].due);
     lines.push(`Hạn gần nhất: ${due[0].title} (${pad(d.getHours())}:${pad(d.getMinutes())})`);
   }
-  if (overdue) lines.push(`${overdue} deadline đã quá hạn`);
+  if (overdue) lines.push(`${overdue} bài tập đã quá hạn`);
 
   const first = st.profile.name.trim().split(/\s+/).pop();
-  const head = parts.length ? `Hôm nay có ${parts.join(', ')}` : 'Bạn có deadline quá hạn';
+  const head = parts.length ? `Hôm nay có ${parts.join(', ')}` : 'Bạn có bài tập quá hạn';
   return { title: first ? `${first} ơi, ${head.charAt(0).toLowerCase()}${head.slice(1)}` : head, body: lines.join('\n') };
 }
 
@@ -76,7 +76,7 @@ export async function rebuildSummaries() {
 
 /** Gửi thử ngay bản tóm tắt của hôm nay */
 export async function sendTestSummary() {
-  const s = buildSummary(new Date()) ?? { title: 'Hôm nay bạn rảnh', body: 'Không có tiết học hay deadline nào cần nhắc.' };
+  const s = buildSummary(new Date()) ?? { title: 'Hôm nay bạn rảnh', body: 'Không có tiết học hay bài tập nào cần nhắc.' };
   await notifyNow(s.title, s.body);
 }
 

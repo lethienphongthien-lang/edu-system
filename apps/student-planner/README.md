@@ -2,29 +2,29 @@
 
 <p align="center"><img src="assets/logo.png" width="120" alt="Student Planner" /></p>
 
-Ứng dụng trợ lý sinh viên viết bằng **React Native (Expo)**: lưu thời khóa biểu, nhắc lịch học, quản lý deadline, ghi chú bài học, Pomodoro và tự tính GPA. Giao diện tiếng Việt, hỗ trợ chế độ sáng/tối, dữ liệu lưu ngay trên thiết bị.
+Ứng dụng trợ lý học tập cho **học sinh THPT** viết bằng **React Native (Expo)**: lưu thời khóa biểu, nhắc lịch học, quản lý bài tập, ghi chú bài học, Pomodoro và tự tính điểm trung bình theo hệ số 1·2·3. Giao diện tiếng Việt, hỗ trợ chế độ sáng/tối, dữ liệu lưu ngay trên thiết bị.
 
 ## Tính năng
 
 **Hôm nay**
-- Tổng quan trong ngày: tiết đang học / sắp học (kèm đếm ngược), deadline cần chú ý, thời gian tập trung.
+- Tổng quan trong ngày: tiết đang học / sắp học (kèm đếm ngược), bài tập cần chú ý, thời gian tập trung.
 - Hiển thị họ tên, trường, lớp và học kỳ đang dùng.
 
 **Học kỳ & hồ sơ**
-- Nhiều học kỳ: môn học, lịch, deadline và ghi chú tách riêng theo kỳ; có thể lưu trữ kỳ cũ.
-- GPA từng kỳ và GPA tích lũy toàn khóa.
-- Hồ sơ sinh viên (họ tên, MSSV, trường, lớp); app nhắc điền khi mở lần đầu.
+- Nhiều học kỳ: môn học, lịch, bài tập và ghi chú tách riêng theo kỳ; có thể lưu trữ kỳ cũ.
+- Điểm trung bình từng học kỳ và các học kỳ, kèm xếp loại học lực (Giỏi, Khá, Trung bình, Yếu, Kém).
+- Hồ sơ học sinh (họ tên, mã học sinh, trường, lớp); app nhắc điền khi mở lần đầu.
 
 **Lịch học**
 - Thời khóa biểu theo thứ, báo trùng giờ, nhắc trước giờ học (lặp hằng tuần).
-- Lịch tháng xem deadline và tiết học theo ngày.
+- Lịch tháng xem bài tập và tiết học theo ngày.
 
 **Môn học & điểm**
-- Mỗi môn có màu, giảng viên, số tín chỉ và **các cột điểm có hệ số** (mẫu 20·20·60, 30·20·50, 20·30·50, 30·70 hoặc tự định nghĩa).
+- Mỗi môn có màu, giáo viên, hệ số môn (1 bình thường, 2 môn chuyên, 0 môn nhận xét) và **các cột điểm có hệ số** theo THPT: thường xuyên hệ số 1, giữa kỳ hệ số 2, cuối kỳ hệ số 3 (có sẵn mẫu 2, 3 hoặc 4 cột thường xuyên, hoặc tự định nghĩa).
 - Điểm môn = Σ(điểm × hệ số) ÷ Σ hệ số, quy đổi thang 4 (A/B/C/D), cho biết **điểm cần đạt** ở các cột còn lại.
-- GPA chỉ tính môn đã đủ điểm; môn mới có một phần điểm được ghi là tạm tính.
+- Điểm trung bình chỉ tính môn đã đủ điểm; môn mới có một phần điểm được ghi là tạm tính.
 
-**Deadline**
+**Bài tập**
 - Loại (bài tập, thi, dự án), mức ưu tiên, mô tả, hạn nộp; nhắc trước hạn.
 - Gom nhóm theo thời gian (quá hạn, hôm nay, ngày mai, tuần này...), lọc theo môn.
 
@@ -33,7 +33,7 @@
 - Checklist việc cần làm, **ảnh đính kèm** (chụp bảng, tài liệu hoặc chọn từ thư viện) và **tệp đính kèm** (PDF, Word, Excel, slide... tối đa 50 MB mỗi tệp); chạm vào tệp để mở hoặc chia sẻ sang app khác.
 
 **Lịch thi**
-- Mỗi kỳ thi có môn, loại (giữa kỳ / cuối kỳ), ngày giờ, thời lượng, phòng thi, số báo danh, hình thức và danh sách đồ **mang theo** (thẻ sinh viên, máy tính...).
+- Mỗi kỳ thi có môn, loại (kiểm tra giữa kỳ / thi cuối kỳ / kiểm tra thường xuyên), ngày giờ, thời lượng, phòng thi, số báo danh, hình thức và danh sách đồ **mang theo** (thẻ học sinh, máy tính...).
 - Đếm ngược theo từng học kỳ; nhắc tối hôm trước thi (kèm các món chưa chuẩn bị) và trước giờ thi 2 tiếng; tóm tắt buổi sáng có cả kỳ thi trong ngày.
 
 **Trợ lý AI (Google Gemini)**
@@ -52,10 +52,10 @@
 
 **Tổng kết tuần**
 - Thời gian tập trung theo ngày, so với tuần trước (±%), số phiên, số ngày có học.
-- Deadline đến hạn trong tuần đã hoàn thành bao nhiêu, thời gian học theo môn, số buổi vắng; xem lại được các tuần trước.
+- Bài tập đến hạn trong tuần đã hoàn thành bao nhiêu, thời gian học theo môn, số buổi vắng; xem lại được các tuần trước.
 
 **Thông báo**
-- Nhắc giờ học, hạn nộp và **tóm tắt buổi sáng** ("Hôm nay có 3 tiết, 2 deadline...") với giờ gửi tùy chỉnh.
+- Nhắc giờ học, hạn nộp và **tóm tắt buổi sáng** ("Hôm nay có 3 tiết, 2 bài tập...") với giờ gửi tùy chỉnh.
 
 **Cài đặt & dữ liệu**
 - Giao diện sáng / tối / theo hệ thống, thời gian nhắc, thời lượng Pomodoro.
@@ -110,7 +110,7 @@ App.tsx                      Điều hướng, nhắc điền hồ sơ, hẹn th
 src/
   store.ts                   Trạng thái toàn app (Zustand), học kỳ, thông báo, sao lưu
   types.ts                   Kiểu dữ liệu
-  utils.ts                   Hằng số, định dạng thời gian, công thức điểm / GPA
+  utils.ts                   Hằng số, định dạng thời gian, công thức điểm trung bình, xếp loại
   notifications.ts           Hẹn và hủy thông báo
   summary.ts                 Tóm tắt buổi sáng và bộ lên lịch tự động
   ai.ts                      Trợ lý AI (Gemini): khóa API, tóm tắt, câu hỏi ôn tập, kế hoạch ôn thi
@@ -120,18 +120,18 @@ src/
   DateTimeField.tsx          Ô chọn ngày giờ
   ImageViewer.tsx            Xem ảnh toàn màn hình
   screens/
-    TodayScreen, ScheduleScreen, DeadlineScreen, NotesScreen, PomodoroScreen
+    TodayScreen, ScheduleScreen, DeadlineScreen (tab "Bài tập"), NotesScreen, PomodoroScreen
     CalendarScreen, WeeklyReviewScreen, ExamListScreen, QuizScreen, SubjectListScreen, SemesterListScreen, SettingsScreen
-    forms/                   Thêm / sửa môn học, tiết học, deadline, ghi chú, học kỳ, hồ sơ
-    details/                 Chi tiết môn học, tiết học, deadline, ghi chú
+    forms/                   Thêm / sửa môn học, tiết học, bài tập, ghi chú, học kỳ, hồ sơ
+    details/                 Chi tiết môn học, tiết học, bài tập, ghi chú
 ```
 
 ## Hướng phát triển
 
 - Widget màn hình chính hiện tiết sắp tới (cần build bản cài đặt riêng).
-- Nhập thời khóa biểu hàng loạt từ cổng sinh viên (có bảng quy đổi tiết sang giờ).
+- Nhập thời khóa biểu hàng loạt từ sổ liên lạc / thời khóa biểu của trường (có bảng quy đổi tiết sang giờ).
 - Nhập thời khóa biểu hàng loạt (CSV) và xuất lịch `.ics`.
-- Việc con trong deadline, deadline lặp lại.
+- Việc con trong bài tập, bài tập lặp lại.
 - Đồng bộ đám mây giữa nhiều thiết bị.
 
 ## Giấy phép

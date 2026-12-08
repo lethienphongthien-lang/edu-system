@@ -89,12 +89,12 @@ export default function DeadlineScreen() {
             <ActiveSubjectFilter id={subjectFilter} onClear={() => setSubjectFilter(undefined)} />
           </>
         }
-        ListEmptyComponent={<Empty icon="checkmark-done-outline" text={total ? 'Không có deadline phù hợp' : 'Chưa có deadline. Bấm + để thêm.'} />}
+        ListEmptyComponent={<Empty icon="checkmark-done-outline" text={total ? 'Không có bài tập phù hợp' : 'Chưa có bài tập. Bấm + để thêm.'} />}
         renderSectionHeader={({ section }) => (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: tone(section.title) + '55' }}>
             <Text style={[s.kicker, { color: tone(section.title) }]}>{section.title} · {section.data.length}</Text>
             {section.title === 'Đã hoàn thành' && (
-              <Pressable onPress={() => confirm(`Xóa ${section.data.length} deadline đã xong?`, clearDoneDeadlines)} hitSlop={8}>
+              <Pressable onPress={() => confirm(`Xóa ${section.data.length} bài tập đã xong?`, clearDoneDeadlines)} hitSlop={8}>
                 <Text style={{ color: c.muted, fontWeight: '700', fontSize: 12 }}>Dọn dẹp</Text>
               </Pressable>
             )}

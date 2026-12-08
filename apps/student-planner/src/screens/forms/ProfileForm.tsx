@@ -28,13 +28,13 @@ export default function ProfileForm() {
     <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Header
         kicker={firstTime ? 'Chào mừng bạn' : 'Hồ sơ'}
-        title={firstTime ? 'Hoàn tất hồ sơ sinh viên' : 'Hồ sơ sinh viên'}
+        title={firstTime ? 'Hoàn tất hồ sơ học sinh' : 'Hồ sơ học sinh'}
         sub="Thông tin này chỉ lưu trên máy bạn, dùng để cá nhân hóa lời chào và thông báo."
       />
       <Field label="Họ và tên"><Input icon="person-outline" placeholder="VD: Trần Văn Huy" value={name} onChangeText={setName} /></Field>
-      <Field label="Mã số sinh viên"><Input icon="id-card-outline" placeholder="Không bắt buộc" value={studentId} onChangeText={setStudentId} autoCapitalize="characters" /></Field>
-      <Field label="Trường *"><Input icon="school-outline" placeholder="VD: Đại học Bách khoa" value={school} onChangeText={setSchool} /></Field>
-      <Field label="Lớp *"><Input icon="people-outline" placeholder="VD: CNTT-K66" value={className} onChangeText={setClassName} autoCapitalize="characters" /></Field>
+      <Field label="Mã học sinh"><Input icon="id-card-outline" placeholder="Không bắt buộc" value={studentId} onChangeText={setStudentId} autoCapitalize="characters" /></Field>
+      <Field label="Trường *"><Input icon="school-outline" placeholder="VD: THPT Sơn Hà" value={school} onChangeText={setSchool} /></Field>
+      <Field label="Lớp *"><Input icon="people-outline" placeholder="VD: 10A1" value={className} onChangeText={setClassName} autoCapitalize="characters" /></Field>
       <ErrorText text={error} />
       <Button icon="checkmark-circle" title="Lưu hồ sơ" onPress={submit} />
       {firstTime && <Button icon="time-outline" title="Để sau" color={c.muted} onPress={() => nav.goBack()} />}

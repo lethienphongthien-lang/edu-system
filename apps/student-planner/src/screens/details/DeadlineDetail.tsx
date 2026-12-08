@@ -49,7 +49,7 @@ export default function DeadlineDetail() {
       <View style={{ height: 14 }} />
       <Button icon={d.done ? 'refresh' : 'checkmark-circle'} title={d.done ? 'Đánh dấu chưa xong' : 'Đánh dấu hoàn thành'} color={d.done ? c.muted : c.success} onPress={() => toggleDeadline(id)} />
       <Button icon="create" title="Chỉnh sửa" onPress={() => nav.navigate('DeadlineForm', { id })} />
-      <Button icon="trash" title="Xóa deadline" color={c.danger} onPress={() => confirm('Xóa deadline này?', async () => { nav.goBack(); await removeDeadline(id); })} />
+      <Button icon="trash" title="Xóa bài tập" color={c.danger} onPress={() => confirm('Xóa bài tập này?', async () => { nav.goBack(); await removeDeadline(id); })} />
     </ScrollView>
   );
 }

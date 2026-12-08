@@ -201,8 +201,8 @@ export default function TodayScreen() {
           );
         })}
 
-        <Section text="Deadline cần chú ý" />
-        {overdue.length + upcoming.length === 0 && <Empty icon="checkmark-done-outline" text="Không có deadline trong 7 ngày tới" action={{ label: 'Thêm deadline', onPress: () => nav.navigate('DeadlineForm', {}) }} />}
+        <Section text="Bài tập cần chú ý" />
+        {overdue.length + upcoming.length === 0 && <Empty icon="checkmark-done-outline" text="Không có bài tập trong 7 ngày tới" action={{ label: 'Thêm bài tập', onPress: () => nav.navigate('DeadlineForm', {}) }} />}
         {[...overdue, ...upcoming].map((d, i, arr) => {
           const late = new Date(d.due) < now;
           return (

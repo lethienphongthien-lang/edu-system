@@ -136,7 +136,7 @@ function noteText(n: Note, subjectName?: string): string {
     .join('\n\n');
 }
 
-const SYSTEM = 'Bạn là trợ lý học tập cho sinh viên Việt Nam. Luôn trả lời bằng tiếng Việt, rõ ràng, súc tích. Chỉ dựa vào nội dung được cung cấp, không bịa thêm thông tin. Chỉ trả về đúng một đối tượng JSON theo định dạng yêu cầu, không thêm chữ nào khác.';
+const SYSTEM = 'Bạn là trợ lý học tập cho học sinh THPT Việt Nam. Luôn trả lời bằng tiếng Việt, rõ ràng, súc tích. Chỉ dựa vào nội dung được cung cấp, không bịa thêm thông tin. Chỉ trả về đúng một đối tượng JSON theo định dạng yêu cầu, không thêm chữ nào khác.';
 
 const strArray = (x: unknown): string[] | undefined => (Array.isArray(x) && x.every((s) => typeof s === 'string') ? (x as string[]) : undefined);
 
@@ -180,7 +180,7 @@ export async function planExam(exam: Exam, subjectName: string | undefined, note
   const material = notes.slice(0, 8).map((n, i) => `(${i + 1}) ${n.title}: ${n.body.trim().slice(0, 600)}${n.checklist.length ? ` | Việc: ${n.checklist.map((c) => c.text).join('; ')}` : ''}`).join('\n');
   const { data } = await askJson(
     SYSTEM,
-    `Lập kế hoạch ôn thi thực tế cho sinh viên.\nKỳ thi: ${examName(exam, subjects)} (${EXAM_KINDS[exam.kind]})${exam.format ? `, hình thức ${exam.format}` : ''}.\nMôn: ${subjectName ?? 'chưa rõ'}.\nCòn ${daysLeft} ngày tới ngày thi (${new Date(exam.date).toLocaleDateString('vi-VN')}).\n\nTài liệu sinh viên đã ghi chú:\n${material || '(chưa có ghi chú nào)'}\n\nChia thành 5-10 bước cụ thể theo thời gian còn lại; nêu rõ chủ đề cần ôn nếu có trong ghi chú; nếu còn rất ít ngày thì gộp bước và ưu tiên phần quan trọng. Trả về JSON dạng:\n{"steps": [{"when": "mốc thời gian, ví dụ Hôm nay / Ngày 2-3 / Trước thi 1 ngày / Sáng ngày thi", "task": "việc cần làm ngắn gọn"}]}`,
+    `Lập kế hoạch ôn thi thực tế cho học sinh THPT.\nKỳ thi: ${examName(exam, subjects)} (${EXAM_KINDS[exam.kind]})${exam.format ? `, hình thức ${exam.format}` : ''}.\nMôn: ${subjectName ?? 'chưa rõ'}.\nCòn ${daysLeft} ngày tới ngày thi (${new Date(exam.date).toLocaleDateString('vi-VN')}).\n\nTài liệu sinh viên đã ghi chú:\n${material || '(chưa có ghi chú nào)'}\n\nChia thành 5-10 bước cụ thể theo thời gian còn lại; nêu rõ chủ đề cần ôn nếu có trong ghi chú; nếu còn rất ít ngày thì gộp bước và ưu tiên phần quan trọng. Trả về JSON dạng:\n{"steps": [{"when": "mốc thời gian, ví dụ Hôm nay / Ngày 2-3 / Trước thi 1 ngày / Sáng ngày thi", "task": "việc cần làm ngắn gọn"}]}`,
     (x) => {
       if (!Array.isArray(x?.steps)) return undefined;
       const steps = x.steps.filter((s: any) => typeof s?.when === 'string' && typeof s?.task === 'string') as { when: string; task: string }[];

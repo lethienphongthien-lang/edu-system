@@ -49,7 +49,7 @@ export default function ClassDetail() {
         <InfoRow icon="calendar" label="Thứ" value={`${DAYS.find((d) => d.v === cls.weekday)?.full} hằng tuần`} color={color} />
         <InfoRow icon="time" label="Thời gian" value={`${cls.start} – ${cls.end} (${Math.floor(dur / 60) ? `${Math.floor(dur / 60)} giờ ` : ''}${dur % 60 ? `${dur % 60} phút` : ''})`.replace(' )', ')')} color={color} />
         <InfoRow icon="location" label="Phòng học" value={cls.room || 'Chưa có phòng'} color={color} />
-        <InfoRow icon="person" label="Giảng viên" value={sub?.teacher || 'Chưa có giảng viên'} color={color} />
+        <InfoRow icon="person" label="Giáo viên" value={sub?.teacher || 'Chưa có giáo viên'} color={color} />
         <InfoRow icon={settings.notifications ? 'notifications' : 'notifications-off'} label="Nhắc nhở" value={settings.notifications ? `Trước giờ học ${settings.classLeadMin} phút` : 'Thông báo đang tắt'} color={color} />
       </View>
 

@@ -68,7 +68,7 @@ function Tabs() {
       }}>
       <Tab.Screen name="Hôm nay" component={TodayScreen} options={{ ...tab('home', 'home-outline'), headerShown: false }} />
       <Tab.Screen name="Lịch học" component={ScheduleScreen} options={tab('calendar', 'calendar-outline')} />
-      <Tab.Screen name="Deadline" component={DeadlineScreen} options={tab('alarm', 'alarm-outline')} />
+      <Tab.Screen name="Deadline" component={DeadlineScreen} options={{ ...tab('alarm', 'alarm-outline'), title: 'Bài tập' }} />
       <Tab.Screen name="Ghi chú" component={NotesScreen} options={tab('document-text', 'document-text-outline')} />
       <Tab.Screen name="Pomodoro" component={PomodoroScreen} options={tab('timer', 'timer-outline')} />
     </Tab.Navigator>
@@ -119,14 +119,14 @@ export default function App() {
           <Stack.Screen name="WeeklyReview" component={WeeklyReviewScreen} options={{ title: 'Tổng kết tuần' }} />
           <Stack.Screen name="SemesterList" component={SemesterListScreen} options={{ title: 'Học kỳ' }} />
           <Stack.Screen name="SemesterForm" component={SemesterForm} options={form('học kỳ')} />
-          <Stack.Screen name="Profile" component={ProfileForm} options={{ title: 'Hồ sơ sinh viên', presentation: 'modal' }} />
-          <Stack.Screen name="SubjectList" component={SubjectListScreen} options={{ title: 'Môn học & GPA' }} />
+          <Stack.Screen name="Profile" component={ProfileForm} options={{ title: 'Hồ sơ học sinh', presentation: 'modal' }} />
+          <Stack.Screen name="SubjectList" component={SubjectListScreen} options={{ title: 'Môn học & điểm' }} />
           <Stack.Screen name="SubjectDetail" component={SubjectDetail} options={{ title: 'Chi tiết môn học' }} />
           <Stack.Screen name="SubjectForm" component={SubjectForm} options={form('môn học')} />
           <Stack.Screen name="ClassDetail" component={ClassDetail} options={{ title: 'Chi tiết tiết học' }} />
           <Stack.Screen name="ClassForm" component={ClassForm} options={form('tiết học')} />
-          <Stack.Screen name="DeadlineDetail" component={DeadlineDetail} options={{ title: 'Chi tiết deadline' }} />
-          <Stack.Screen name="DeadlineForm" component={DeadlineForm} options={form('deadline')} />
+          <Stack.Screen name="DeadlineDetail" component={DeadlineDetail} options={{ title: 'Chi tiết bài tập' }} />
+          <Stack.Screen name="DeadlineForm" component={DeadlineForm} options={form('bài tập')} />
           <Stack.Screen name="NoteDetail" component={NoteDetail} options={{ title: 'Ghi chú' }} />
           <Stack.Screen name="NoteForm" component={NoteForm} options={form('ghi chú')} />
         </Stack.Navigator>

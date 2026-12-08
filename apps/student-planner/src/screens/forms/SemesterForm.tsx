@@ -89,10 +89,10 @@ export default function SemesterForm() {
             color={c.muted}
             onPress={async () => { await archiveSemester(old.id, !old.archived); nav.goBack(); }}
           />
-          {!old.archived && <Text style={[s.sub, { marginBottom: 12 }]}>Học kỳ lưu trữ vẫn giữ nguyên điểm để tính GPA tích lũy, nhưng không còn nhắc lịch học hay deadline.</Text>}
+          {!old.archived && <Text style={[s.sub, { marginBottom: 12 }]}>Học kỳ lưu trữ vẫn giữ nguyên điểm để tính điểm trung bình các học kỳ, nhưng không còn nhắc lịch học hay bài tập.</Text>}
           {semesters.length > 1 && (
             <Button icon="trash-outline" title="Xóa học kỳ" color={c.danger}
-              onPress={() => confirm(`Xóa “${old.name}”? ${count ? `${count} môn học cùng lịch, deadline và ghi chú của kỳ này sẽ bị xóa.` : ''}`, async () => { nav.goBack(); await removeSemester(old.id); })} />
+              onPress={() => confirm(`Xóa “${old.name}”? ${count ? `${count} môn học cùng lịch, bài tập và ghi chú của kỳ này sẽ bị xóa.` : ''}`, async () => { nav.goBack(); await removeSemester(old.id); })} />
           )}
         </View>
       )}

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { useStore } from '../../store';
 import type { GradeColumn } from '../../types';
-import { DAYS, letter, neededAverage, PRIORITIES, subjectResult, timeLeft, to4 } from '../../utils';
+import { DAYS, neededAverage, PRIORITIES, rank, subjectResult, timeLeft } from '../../utils';
 import { AbsentMeter, Button, confirm, Empty, Header, Icon, IconButton, ListRow, Pill, Section, useColors, useS } from '../../ui';
 
 /** Ô nhập điểm của một cột; lưu khi rời khỏi ô, để trống = chưa có điểm */
@@ -56,13 +56,13 @@ export default function SubjectDetail() {
   const totalW = sub.grades.reduce((a, g) => a + g.weight, 0);
   const setScore = (gid: string, v: number | undefined) =>
     updateSubject(id, { grades: sub.grades.map((g: GradeColumn) => (g.id === gid ? { ...g, score: v } : g)) });
-  const targets = [{ v: 8.5, l: 'A' }, { v: 7, l: 'B' }, { v: 5.5, l: 'C' }, { v: 4, l: 'D' }]
+  const targets = [{ v: 8, l: 'Giỏi' }, { v: 6.5, l: 'Khá' }, { v: 5, l: 'Trung bình' }]
     .map((x) => ({ ...x, need: neededAverage(sub.grades, x.v) }))
     .filter((x) => x.need !== undefined && x.need <= 10);
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
-      <Header kicker={`${sub.credits} tín chỉ`} title={sub.name} sub={sub.teacher || 'Chưa có giảng viên'} color={sub.color} />
+      <Header kicker={sub.credits > 0 ? `Hệ số môn ${sub.credits}` : 'Môn nhận xét'} title={sub.name} sub={sub.teacher || 'Chưa có giáo viên'} color={sub.color} />
 
       <Section text="Bảng điểm" />
       {sub.grades.length === 0 ? (
@@ -73,7 +73,7 @@ export default function SubjectDetail() {
             <Text style={{ fontSize: 40, fontWeight: '800', letterSpacing: -1.5, color: res.score === undefined ? c.muted : c.primary, fontVariant: ['tabular-nums'] }}>
               {res.score === undefined ? '–' : res.score.toFixed(2)}
             </Text>
-            {res.score !== undefined && <Text style={{ color: c.muted, fontWeight: '600', fontSize: 16 }}>/ 10 · {letter(res.score)} · {to4(res.score).toFixed(1)} / 4</Text>}
+            {res.score !== undefined && <Text style={{ color: c.muted, fontWeight: '600', fontSize: 16 }}>/ 10 · {rank(res.score)}</Text>}
           </View>
           <View style={{ flexDirection: 'row', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
             {res.score === undefined ? <Pill text="Chưa có điểm" color={c.muted} /> : res.complete ? <Pill text="Đã đủ điểm" color={c.success} icon="checkmark" /> : <Pill text={`Tạm tính · ${res.filled}/${res.total} cột`} color={c.warning} />}
@@ -125,8 +125,8 @@ export default function SubjectDetail() {
       ))}
       <Button icon="add" title="Thêm tiết học" color={c.muted} onPress={() => nav.navigate('ClassForm', {})} />
 
-      <Section text={`Deadline đang làm · ${myDeadlines.length}`} />
-      {myDeadlines.length === 0 && <Empty icon="checkmark-done-outline" text="Không có deadline" />}
+      <Section text={`Bài tập đang làm · ${myDeadlines.length}`} />
+      {myDeadlines.length === 0 && <Empty icon="checkmark-done-outline" text="Không có bài tập" />}
       {myDeadlines.map((d, i) => (
         <ListRow key={d.id} last={i === myDeadlines.length - 1} onPress={() => nav.navigate('DeadlineDetail', { id: d.id })}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PRIORITIES[d.priority].color, marginRight: 14 }} />
@@ -134,7 +134,7 @@ export default function SubjectDetail() {
           <Text style={{ color: new Date(d.due) < new Date() ? c.danger : c.muted, fontWeight: '700', fontSize: 12 }}>{timeLeft(d.due)}</Text>
         </ListRow>
       ))}
-      <Button icon="add" title="Thêm deadline" color={c.muted} onPress={() => nav.navigate('DeadlineForm', { subjectId: id })} />
+      <Button icon="add" title="Thêm bài tập" color={c.muted} onPress={() => nav.navigate('DeadlineForm', { subjectId: id })} />
 
       <Section text={`Ghi chú · ${myNotes.length}`} />
       {myNotes.length === 0 && <Empty icon="document-text-outline" text="Chưa có ghi chú" />}

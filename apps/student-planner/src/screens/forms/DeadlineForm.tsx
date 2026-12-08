@@ -88,7 +88,7 @@ export default function DeadlineForm() {
       </FormCard>
 
       <ErrorText text={error} />
-      <Button icon="checkmark-circle" title={id ? 'Lưu thay đổi' : 'Thêm deadline'} onPress={submit} />
+      <Button icon="checkmark-circle" title={id ? 'Lưu thay đổi' : 'Thêm bài tập'} onPress={submit} />
       <Button icon="close" title="Hủy" color={c.muted} onPress={() => nav.goBack()} />
     </ScrollView>
   );

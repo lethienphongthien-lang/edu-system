@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { showAlert } from '../../dialog';
 import { useStore } from '../../store';
 import type { GradeColumn } from '../../types';
-import { GRADE_TEMPLATES, letter, subjectResult, SUBJECT_COLORS, to4 } from '../../utils';
+import { GRADE_TEMPLATES, rank, subjectResult, SUBJECT_COLORS } from '../../utils';
 import { BigInput, Button, Chip, Chips, ErrorText, FormCard, Icon, IconButton, Input, Pill, useColors, useS } from '../../ui';
 
 type Row = { id: string; name: string; weight: string; score: string };
@@ -22,7 +22,7 @@ export default function SubjectForm() {
 
   const [name, setName] = useState(old?.name ?? '');
   const [teacher, setTeacher] = useState(old?.teacher ?? '');
-  const [credits, setCredits] = useState(old?.credits ?? 3);
+  const [credits, setCredits] = useState(old?.credits ?? 1);
   const [maxAbsent, setMaxAbsent] = useState(old?.maxAbsent ?? 0);
   const [color, setColor] = useState(old?.color ?? SUBJECT_COLORS[(subjects.length + 5) % SUBJECT_COLORS.length]);
   const [rows, setRows] = useState<Row[]>((old?.grades ?? []).map(toRow));
@@ -72,10 +72,10 @@ export default function SubjectForm() {
       <View style={{ marginBottom: 14 }}>
         <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: color, marginBottom: 10 }} />
         <BigInput value={name} onChangeText={setName} placeholder="Tên môn học" />
-        <Text style={s.sub}>{teacher.trim() || 'Giảng viên'} · {credits} tín chỉ</Text>
+        <Text style={s.sub}>{teacher.trim() || 'Giáo viên'} · {credits > 0 ? `hệ số ${credits}` : 'môn nhận xét'}</Text>
       </View>
 
-      <FormCard icon="person" title="Giảng viên">
+      <FormCard icon="person" title="Giáo viên">
         <Input icon="person-outline" placeholder="VD: TS. Nguyễn Văn A" value={teacher} onChangeText={setTeacher} style={{ marginBottom: 0 }} />
       </FormCard>
 
@@ -89,15 +89,16 @@ export default function SubjectForm() {
         </View>
       </FormCard>
 
-      <FormCard icon="layers" title="Số tín chỉ">
+      <FormCard icon="layers" title="Hệ số môn">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <IconButton name="remove-circle-outline" size={30} color={c.text} onPress={() => setCredits(Math.max(0, credits - 1))} />
           <Text style={{ color: c.text, fontSize: 24, fontWeight: '800', minWidth: 28, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{credits}</Text>
-          <IconButton name="add-circle-outline" size={30} color={c.text} onPress={() => setCredits(Math.min(20, credits + 1))} />
+          <IconButton name="add-circle-outline" size={30} color={c.text} onPress={() => setCredits(Math.min(3, credits + 1))} />
+          <Text style={[s.sub, { flex: 1, marginTop: 0 }]}>Môn bình thường để 1, môn chuyên để 2. Đặt 0 cho môn nhận xét (không tính điểm trung bình).</Text>
         </View>
       </FormCard>
 
-      <FormCard icon="person-remove" title="Số buổi được vắng tối đa">
+      <FormCard icon="person-remove" title="Số buổi được nghỉ tối đa">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <IconButton name="remove-circle-outline" size={30} color={c.text} onPress={() => setMaxAbsent(Math.max(0, maxAbsent - 1))} />
           <Text style={{ color: c.text, fontSize: 24, fontWeight: '800', minWidth: 28, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{maxAbsent}</Text>
@@ -108,7 +109,7 @@ export default function SubjectForm() {
 
       <FormCard icon="ribbon" title="Cột điểm">
         <Text style={[s.sub, { marginBottom: 10, marginTop: 0 }]}>
-          Mỗi cột có một hệ số. Điểm môn = tổng (điểm × hệ số) ÷ tổng hệ số, bạn nhập 10 · 30 · 60 hay 1 · 2 · 3 đều được.
+          Điểm môn = tổng (điểm × hệ số) ÷ tổng hệ số. Thường xuyên hệ số 1, giữa kỳ hệ số 2, cuối kỳ hệ số 3. Chọn một mẫu bên dưới hoặc tự thêm cột.
         </Text>
         <Chips>
           {GRADE_TEMPLATES.map((t) => <Chip key={t.label} icon="flash-outline" label={`Mẫu ${t.label}`} onPress={() => applyTemplate(t.cols)} />)}
@@ -129,7 +130,7 @@ export default function SubjectForm() {
               <Input style={{ marginBottom: 0 }} placeholder="VD: Giữa kỳ" value={r.name} onChangeText={(v) => setRow(r.id, { name: v })} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Input style={{ marginBottom: 0 }} keyboardType="decimal-pad" placeholder="30" value={r.weight} onChangeText={(v) => setRow(r.id, { weight: v })} />
+              <Input style={{ marginBottom: 0 }} keyboardType="decimal-pad" placeholder="1" value={r.weight} onChangeText={(v) => setRow(r.id, { weight: v })} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Input style={{ marginBottom: 0 }} keyboardType="decimal-pad" placeholder="–" value={r.score} onChangeText={(v) => setRow(r.id, { score: v })} />
@@ -147,7 +148,7 @@ export default function SubjectForm() {
             {preview.score !== undefined ? (
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
                 <Text style={{ fontSize: 40, fontWeight: '800', letterSpacing: -1.5, color: c.primary }}>{preview.score.toFixed(2)}</Text>
-                <Text style={{ color: c.muted, fontWeight: '600' }}>/ 10 · {letter(preview.score)} · {to4(preview.score).toFixed(1)}/4</Text>
+                <Text style={{ color: c.muted, fontWeight: '600' }}>/ 10 · {rank(preview.score)}</Text>
               </View>
             ) : (
               <Text style={s.sub}>Nhập điểm vào các cột để xem kết quả.</Text>

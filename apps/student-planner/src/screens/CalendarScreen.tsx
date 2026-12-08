@@ -63,8 +63,8 @@ export default function CalendarScreen() {
         </View>
       </Card>
  
-      <Section text={`Deadline ngày ${selected.toLocaleDateString('vi-VN')}`} />
-      {selDeadlines.length === 0 && <Empty text="Không có deadline" />}
+      <Section text={`Bài tập ngày ${selected.toLocaleDateString('vi-VN')}`} />
+      {selDeadlines.length === 0 && <Empty text="Không có bài tập" />}
       {selDeadlines.map((d, i) => (
         <ListRow key={d.id} last={i === selDeadlines.length - 1} onPress={() => nav.navigate('DeadlineDetail', { id: d.id })}>
           <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, marginRight: 12, backgroundColor: subjects.find((x) => x.id === d.subjectId)?.color ?? c.border }} />
