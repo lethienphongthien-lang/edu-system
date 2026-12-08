@@ -13,6 +13,7 @@ if (viewer && typeof viewer.showModal === "function") {
   const image = viewer.querySelector("img");
   const title = viewer.querySelector("strong");
   let opener;
+  image.addEventListener("load", () => { viewer.dataset.shape = image.naturalHeight > image.naturalWidth ? "portrait" : "wide"; });
   for (const link of document.querySelectorAll("[data-zoom]")) {
     link.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
