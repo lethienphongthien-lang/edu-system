@@ -288,6 +288,7 @@ export const planner = {
   summary: "Ứng dụng trên điện thoại cho học sinh và giáo viên: học sinh có thời khóa biểu, bài tập, lịch thi, điểm số và Pomodoro; giáo viên có lịch dạy, điểm danh, sổ điểm, giáo án và lịch công tác.",
   teacherFeatures: [
     ["Lịch dạy và sổ dạy học", "Xếp tiết dạy lặp hàng tuần, báo trùng giờ, đổi lịch từng buổi. Mỗi buổi ghi nội dung đã dạy, việc cho buổi sau và điểm danh có mặt, vắng, có phép, đi muộn."],
+    ["Chia theo học kỳ", "Lớp, giáo án và lịch công tác thuộc từng học kỳ. Sang học kỳ mới có thể chuyển nguyên danh sách lớp và học sinh, còn lịch dạy, điểm và giáo án bắt đầu trống. Học kỳ cũ được lưu trữ để xem lại bất cứ lúc nào."],
     ["Lớp dạy và danh sách học sinh", "Mỗi lớp có môn, khối và danh sách học sinh nhập hoặc dán từ bảng tính. Đánh dấu học sinh đã rời lớp mà vẫn giữ lịch sử điểm danh."],
     ["Sổ điểm theo lớp", "Nhập điểm thường xuyên, giữa kỳ, cuối kỳ cho từng học sinh, tự tính điểm trung bình theo hệ số 1, 2, 3 và điểm trung bình lớp, xuất CSV để mở bằng Excel."],
     ["Giáo án và bài giảng", "Soạn giáo án ngay trong app hoặc đính kèm tệp PDF, Word, slide. Sắp xếp theo khối, môn và lớp, tìm theo tên hoặc nội dung."],
