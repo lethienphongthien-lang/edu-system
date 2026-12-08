@@ -17,7 +17,7 @@ if [[ ! $db_user =~ ^[a-zA-Z0-9_.-]+$ ]]; then
   exit 2
 fi
 
-cd -- "$(dirname -- "$0")/../../.."
+cd -- "$(dirname -- "$0")/../.."
 socket=/var/run/postgresql
 unset PGHOSTADDR PGSERVICE PGPORT
 createdb --host="$socket" --port=5432 --maintenance-db=postgres "$database"
@@ -34,5 +34,5 @@ for script in local-preview local-commands local-roster; do
   "${psql_demo[@]}" -f "apps/educonnect/prisma/directory/$script.sql"
 done
 "${psql_demo[@]}" -f apps/library/prisma/migrate-local.sql
-"${psql_demo[@]}" -f apps/marketing/demo/seed.sql
-"${psql_demo[@]}" -f apps/marketing/demo/showcase.sql
+"${psql_demo[@]}" -f site/demo/seed.sql
+"${psql_demo[@]}" -f site/demo/showcase.sql

@@ -239,3 +239,40 @@ export const comparisons = [
     source: "https://koha-community.org/manual/latest/en/html/cataloging.html",
   },
 ];
+
+export const problems = [
+  ["Mỗi bộ phận một danh sách", "Giáo vụ, Đoàn trường và thủ thư mỗi nơi giữ một bảng tính học sinh. Đầu năm xếp lớp lại là phải sửa cả ba nơi."],
+  ["Chuyển lớp làm lệch dữ liệu", "Học sinh chuyển từ 10A1 sang 10A2 nhưng chi đoàn, thẻ bạn đọc và báo cáo vẫn ghi lớp cũ."],
+  ["Báo cáo làm bằng tay", "Ban giám hiệu chờ từng bộ phận gửi số liệu rồi mới tổng hợp được chuyên cần, hoạt động Đoàn và tình hình thư viện."],
+  ["Nhiều tài khoản, khó phân quyền", "Mỗi phần mềm một mật khẩu, khó biết ai được xem dữ liệu nào và ai đã sửa gì."],
+];
+
+export const solutionSteps = [
+  ["Một Danh bạ học sinh", "Hồ sơ và xếp lớp theo năm học được giữ ở một nơi duy nhất."],
+  ["Bốn ứng dụng theo nghiệp vụ", "EduConnect, Cổng Đoàn, Thư viện và Dashboard đọc chung hồ sơ đó."],
+  ["Một lần đăng nhập", "Tài khoản EduFactory mở các ứng dụng được cấp quyền theo vai trò."],
+  ["Báo cáo từ dữ liệu thật", "Ban giám hiệu xem số liệu sinh ra từ chính nghiệp vụ hằng ngày."],
+];
+
+export const audiences = [
+  { tag: "Giáo vụ và giáo viên", title: "Quản lý hồ sơ, lớp học, điểm và sổ đầu bài", need: "Xếp lớp mỗi năm, lập thời khóa biểu và ghi sổ đầu bài mà không phải nhập lại danh sách học sinh.",
+    help: "EduConnect lưu xếp lớp theo năm học, thời khóa biểu, điểm và học liệu; thay đổi lớp được các ứng dụng khác đọc ngay.", href: "educonnect/", link: "Xem EduConnect" },
+  { tag: "Đoàn trường", title: "Quản lý chi đoàn, hoạt động và điểm rèn luyện", need: "Có danh sách chi đoàn đúng với lớp hiện tại, ghi nhận đăng ký, điểm danh và công bố thông tin cho học sinh.",
+    help: "Cổng Đoàn đọc lớp từ Danh bạ, theo dõi điểm rèn luyện, giờ tình nguyện và có trang công khai cho học sinh, phụ huynh.", href: "cong-doan/", link: "Xem Cổng Đoàn" },
+  { tag: "Thủ thư", title: "Biên mục, mượn trả, đặt trước và kiểm kê", need: "Quản lý kho sách theo mã vạch, xử lý mượn trả nhanh và biết sách nào quá hạn.",
+    help: "Thư viện lưu ISBN, ký hiệu DDC, vị trí kệ; bạn đọc liên thông bằng mã học sinh hoặc chạy độc lập với tài khoản riêng.", href: "thu-vien/", link: "Xem Thư viện" },
+  { tag: "Ban giám hiệu", title: "Theo dõi lớp học, chuyên cần, Đoàn và thư viện", need: "Có bức tranh toàn trường theo năm học mà không phải chờ từng bộ phận tổng hợp.",
+    help: "Dashboard lãnh đạo đọc dữ liệu từ các nghiệp vụ đang vận hành và cho xuất CSV ở các báo cáo hỗ trợ.", href: "dashboard/", link: "Xem Dashboard" },
+];
+
+export const team = [
+  { name: "Nguyễn Tuấn Kiệt", initials: "NK", role: "Thành viên nhóm" },
+  { name: "Đỗ Toàn Tâm", initials: "ĐT", role: "Thành viên nhóm" },
+];
+export const contactEmail = "kietgon27@gmail.com";
+
+export const moreFaq = [
+  ["EduFactory có thay thế phần mềm hiện tại của trường không?", "EduFactory có thể chạy liên thông toàn trường hoặc triển khai từng ứng dụng, ví dụ chỉ Thư viện. Trường tự chọn phạm vi phù hợp."],
+  ["Dữ liệu học sinh được lưu ở đâu?", "Ứng dụng dùng cơ sở dữ liệu PostgreSQL do nhà trường hoặc đơn vị triển khai quản lý. Trang giới thiệu này chỉ chứa dữ liệu giả lập."],
+  ["Làm sao để xem demo hoặc triển khai thử?", "Gửi email cho nhóm hoặc tạo yêu cầu trên GitHub. Nhóm sẽ trao đổi về quy trình của trường và các ứng dụng phù hợp."],
+];

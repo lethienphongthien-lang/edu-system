@@ -1,45 +1,12 @@
 "use strict";
 
-for (const explorer of document.querySelectorAll("[data-explorer]")) {
-  const tabList = explorer.querySelector("[data-explorer-tabs]");
-  const tabs = Array.from(tabList.querySelectorAll("[data-app-tab]"));
-  const panels = Array.from(explorer.querySelectorAll("[data-app-panel]"));
-  tabList.setAttribute("role", "tablist");
-
-  function activate(index, focus = false) {
-    tabs.forEach((tab, position) => {
-      const selected = index === position;
-      tab.setAttribute("aria-selected", String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-      panels[position].hidden = !selected;
-    });
-    if (focus) tabs[index].focus();
-  }
-
-  tabs.forEach((tab, index) => {
-    const panel = panels[index];
-    tab.id = "tab-" + tab.dataset.appTab;
-    tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-controls", panel.id);
-    panel.setAttribute("role", "tabpanel");
-    panel.setAttribute("aria-labelledby", tab.id);
-    tab.addEventListener("click", () => activate(index));
-    tab.addEventListener("keydown", (event) => {
-      let next = index;
-      switch (event.key) {
-        case "ArrowLeft": next = (index - 1 + tabs.length) % tabs.length; break;
-        case "ArrowRight": next = (index + 1) % tabs.length; break;
-        case "Home": next = 0; break;
-        case "End": next = tabs.length - 1; break;
-        default: return;
-      }
-      event.preventDefault();
-      activate(next, true);
-    });
-  });
-  activate(0);
-  explorer.dataset.enhanced = "true";
-}
+const themeToggle = document.getElementById("themeToggle");
+themeToggle?.addEventListener("click", () => {
+  const root = document.documentElement;
+  const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+  root.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch (e) {}
+});
 
 for (const consolePanel of document.querySelectorAll("[data-demo]")) {
   let currentClass = "10A1";
