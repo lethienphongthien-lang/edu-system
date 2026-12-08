@@ -1,6 +1,6 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
-import { Platform, Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { toHHMM } from './utils';
 import { useColors, useS } from './ui';
 
@@ -20,6 +20,35 @@ export function DateTimeField({ value, mode, onChange, style }: Props) {
         onChange={(_, d) => d && onChange(d)}
         style={{ alignSelf: 'flex-start', marginBottom: 8 }}
       />
+    );
+  }
+  if (Platform.OS === 'web') {
+    const p2 = (n: number) => String(n).padStart(2, '0');
+    const str = mode === 'date'
+      ? `${value.getFullYear()}-${p2(value.getMonth() + 1)}-${p2(value.getDate())}`
+      : `${p2(value.getHours())}:${p2(value.getMinutes())}`;
+    const onWeb = (v: string) => {
+      if (!v) return;
+      const d = new Date(value);
+      if (mode === 'date') {
+        const [y, m, day] = v.split('-').map(Number);
+        d.setFullYear(y, m - 1, day);
+      } else {
+        const [h, mi] = v.split(':').map(Number);
+        d.setHours(h, mi, 0, 0);
+      }
+      onChange(d);
+    };
+    return (
+      <View style={[s.input, style, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+        <Ionicons name={mode === 'date' ? 'calendar-outline' : 'time-outline'} size={18} color={c.primary} />
+        <input
+          type={mode}
+          value={str}
+          onChange={(e) => onWeb(e.target.value)}
+          style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: c.text, fontWeight: 600, fontSize: 16, fontFamily: 'inherit', colorScheme: c.dark ? 'dark' : 'light' }}
+        />
+      </View>
     );
   }
   const label = mode === 'date' ? value.toLocaleDateString('vi-VN') : toHHMM(value);
