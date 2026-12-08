@@ -40,7 +40,7 @@ const icon = (name) => '<svg aria-hidden="true" width="24" height="24" viewBox="
 
 const allFaq = [...faq, ...moreFaq];
 const mailto = "mailto:" + contactEmail + "?subject=" + encodeURIComponent("Yêu cầu demo EduFactory");
-const navItems = [["van-de", "Vấn đề"], ["ung-dung", "Ứng dụng"], ["hoc-sinh", "Dành cho học sinh"], ["khach-hang", "Khách hàng"], ["trien-khai", "Triển khai"], ["so-sanh", "So sánh"], ["faq", "Hỏi đáp"]];
+const navItems = [["ung-dung", "Ứng dụng"], ["hoc-sinh", "Planner"], ["khach-hang", "Khách hàng"], ["so-sanh", "So sánh"], ["faq", "Hỏi đáp"]];
 
 function brand(prefix) {
   return `<a class="brand" href="${prefix}" aria-label="Trang chủ EduFactory">${icon("brand")}<span>Edu<span>Factory</span></span></a>`;
@@ -61,7 +61,7 @@ function header(prefix, isHome) {
 function footer(prefix) {
   return `<footer><div class="wrap">
     <div><b style="color:var(--text)">EduFactory</b><br>Không gian kiến tạo và cung cấp các nền tảng giáo dục số: EduConnect, Cổng Đoàn, Thư viện và Dashboard lãnh đạo.<br>Mọi ảnh và số liệu trên trang là dữ liệu giả lập.</div>
-    <nav aria-label="Liên kết cuối trang"><a href="${prefix}anh-demo/">Ảnh demo</a><a href="${prefix}student-planner/">Student Planner</a><a href="${prefix}cong-doan/cong-khai/">Cổng Đoàn công khai</a><a href="${prefix}so-sanh/">Điểm khác biệt</a><a href="${text(repository.href)}">GitHub</a><a href="mailto:${contactEmail}">Liên hệ</a></nav>
+    <nav aria-label="Liên kết cuối trang"><a href="${prefix}anh-demo/">Ảnh demo</a><a href="${prefix}student-planner/">Planner</a><a href="${prefix}cong-doan/cong-khai/">Cổng Đoàn công khai</a><a href="${prefix}so-sanh/">Điểm khác biệt</a><a href="${text(repository.href)}">GitHub</a><a href="mailto:${contactEmail}">Liên hệ</a></nav>
   </div></footer>`;
 }
 
@@ -141,7 +141,11 @@ function galleryGrid(shots, prefix) {
   }).join("\n")}</div>`;
 }
 
-const phoneGrid = (shots, prefix) => `<div class="phones">${shots.map((shot) => `<figure class="phone"><div class="frame"><img src="${prefix}assets/${shot.file}" alt="${text("Student Planner, màn hình " + shot.title + ". " + shot.caption)}" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>${text(shot.title)}</b>${text(shot.caption)}</figcaption></figure>`).join("\n")}</div>`;
+const phoneGrid = (shots, prefix) => `<div class="phones">${shots.map((shot) => {
+  const alt = "Planner, màn hình " + shot.title + ". " + shot.caption;
+  const img = `<div class="frame"><img src="${prefix}assets/${shot.file}" alt="${text(alt)}" width="780" height="1688" loading="lazy" decoding="async"></div>`;
+  return `<figure class="phone">${zoomLink(prefix + "assets/" + shot.file, shot.title, alt, img)}<figcaption><b>${text(shot.title)}</b>${text(shot.caption)}</figcaption></figure>`;
+}).join("\n")}</div>`;
 
 function pageHero(title, description, prefix, crumbs) {
   return `<div class="hero sub-hero"><div class="wrap">
@@ -211,10 +215,13 @@ const home = `
 
 <section class="alt" id="hoc-sinh"><div class="wrap">
   <span class="tag">Ứng dụng di động</span>
-  <h2>${text(planner.name)}: trợ lý học tập ngay trên điện thoại của học sinh</h2>
-  <p class="sub">${text(planner.summary)} Lưu lại điểm, bài tập, lịch thi và ghi chú qua từng học kỳ để học sinh có một hồ sơ học tập suốt quá trình học. Dữ liệu lưu trên máy của học sinh, cài được như một ứng dụng từ trình duyệt.</p>
+  <h2>${text(planner.name)}: trợ lý học tập và sổ tay giáo viên ngay trên điện thoại</h2>
+  <p class="sub">${text(planner.summary)} Lưu lại điểm, bài tập, lịch thi và ghi chú qua từng học kỳ để học sinh có một hồ sơ học tập suốt quá trình học. Dữ liệu lưu trên máy của người dùng, cài được như một ứng dụng từ trình duyệt.</p>
+  <h3 class="phone-group">Chế độ học sinh</h3>
   ${phoneGrid(planner.shots.slice(0, 4), "./")}
-  <p style="margin-top:26px"><a class="btn" href="./student-planner/">Xem toàn bộ ${planner.shots.length} màn hình</a></p>
+  <h3 class="phone-group">Chế độ giáo viên</h3>
+  ${phoneGrid(planner.teacherShots.slice(0, 4), "./")}
+  <p style="margin-top:26px"><a class="btn" href="./student-planner/">Xem toàn bộ ${planner.shots.length + planner.teacherShots.length} màn hình</a></p>
 </div></section>
 
 <section class="alt" id="khach-hang"><div class="wrap">
@@ -258,7 +265,7 @@ await mkdir(output, { recursive: true });
 await cp(new URL("public/", root), output, { recursive: true });
 
 for (const relative of ["styles.css", "site.js", "assets/favicon.svg", "assets/chia-se.png",
-  ...planner.shots.map(({ file }) => "assets/" + file), ...new Set([...products.map(imagePath), ...Object.values(gallery).flat().concat(publicPortal).map(({ file }) => "assets/" + file)])]) {
+  ...planner.shots.map(({ file }) => "assets/" + file), ...planner.teacherShots.map(({ file }) => "assets/" + file), ...new Set([...products.map(imagePath), ...Object.values(gallery).flat().concat(publicPortal).map(({ file }) => "assets/" + file)])]) {
   await readFile(new URL(relative, output));
 }
 
@@ -305,7 +312,11 @@ const plannerBody = `${pageHero(planner.name, planner.summary, "../", [[planner.
     <h2 style="margin-top:34px">Tính năng cho học sinh</h2><p class="sub">Thiết kế theo cách học ở trường THPT: điểm hệ số 1, 2, 3, học kỳ, thi giữa kỳ và cuối kỳ.</p>
     <div class="grid three">${planner.features.map(([name, description], i) => `<div class="card${i === 0 ? " wide" : ""}"><h3>${text(name)}</h3><p>${text(description)}</p></div>`).join("\n")}</div>
   </div></section>
-  <section class="alt"><div class="wrap"><h2>Màn hình thực tế</h2><p class="sub">Ảnh chụp ở khung điện thoại với dữ liệu giả lập của một học sinh lớp 10A1.</p>${phoneGrid(planner.shots, "../")}</div></section>
+  <section class="alt"><div class="wrap"><h2>Chế độ giáo viên</h2><p class="sub">Chọn Giáo viên ở lần mở đầu tiên hoặc đổi trong Cài đặt. Dữ liệu của hai chế độ được lưu riêng, đổi chế độ không làm mất dữ liệu.</p>
+    <div class="grid three">${planner.teacherFeatures.map(([name, description], i) => `<div class="card${i === 0 ? " wide" : ""}"><h3>${text(name)}</h3><p>${text(description)}</p></div>`).join("\n")}</div>
+    <h3 class="phone-group">Màn hình chế độ giáo viên</h3><p class="sub">Dữ liệu giả lập của giáo viên Toán dạy ba lớp 10A1, 11A2, 11A5. Bấm vào ảnh để xem lớn.</p>${phoneGrid(planner.teacherShots, "../")}
+  </div></section>
+  <section><div class="wrap"><h2>Màn hình thực tế</h2><p class="sub">Ảnh chụp ở chế độ học sinh, khung điện thoại, dữ liệu giả lập của một học sinh lớp 10A1. Bấm vào ảnh để xem lớn.</p>${phoneGrid(planner.shots, "../")}</div></section>
   <section><div class="wrap"><h2>Dùng như app trên điện thoại</h2><p class="sub"></p>${steps([
     ["Mở bằng trình duyệt", "Truy cập địa chỉ ứng dụng bằng Chrome hoặc Safari trên điện thoại."],
     ["Thêm vào màn hình chính", "Chọn Cài đặt ứng dụng hoặc Thêm vào Màn hình chính để có biểu tượng như app."],
@@ -319,10 +330,10 @@ const showcasePages = [
     title: planner.title,
     description: planner.description,
     image: "assets/" + planner.shots[0].file,
-    crumbs: [["Student Planner", "student-planner/"]],
+    crumbs: [["Planner", "student-planner/"]],
     body: plannerBody,
     extraGraph: [{ "@type": "SoftwareApplication", name: planner.name, applicationCategory: "EducationApplication", operatingSystem: "Android, iOS, Web", inLanguage: "vi",
-      description: planner.description, url: absolute("student-planner/"), screenshot: planner.shots.map(({ file }) => absolute("assets/" + file)),
+      description: planner.description, url: absolute("student-planner/"), screenshot: [...planner.shots, ...planner.teacherShots].map(({ file }) => absolute("assets/" + file)),
       audience: { "@type": "Audience", audienceType: "Học sinh THPT" }, offers: { "@type": "Offer", price: "0", priceCurrency: "VND" } }],
   },
   {

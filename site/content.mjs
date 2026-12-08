@@ -263,8 +263,10 @@ export const audiences = [
     help: "Thư viện lưu ISBN, ký hiệu DDC, vị trí kệ; bạn đọc liên thông bằng mã học sinh hoặc chạy độc lập với tài khoản riêng.", href: "thu-vien/", link: "Xem Thư viện" },
   { tag: "Ban giám hiệu", title: "Theo dõi lớp học, chuyên cần, Đoàn và thư viện", need: "Có bức tranh toàn trường theo năm học mà không phải chờ từng bộ phận tổng hợp.",
     help: "Dashboard lãnh đạo đọc dữ liệu từ các nghiệp vụ đang vận hành và cho xuất CSV ở các báo cáo hỗ trợ.", href: "dashboard/", link: "Xem Dashboard" },
+  { tag: "Giáo viên bộ môn", title: "Lịch dạy, điểm danh, sổ điểm và giáo án trên điện thoại", need: "Có một sổ tay riêng để ghi buổi dạy, điểm danh, nhập điểm và tìm lại giáo án nhanh khi lên lớp, không phụ thuộc vào hệ thống của trường.",
+    help: "Chế độ giáo viên của Planner có lịch dạy, sổ dạy học, sổ điểm, giáo án theo khối và môn, lịch công tác, sao lưu ra tệp. Dữ liệu lưu ngay trên máy của giáo viên.", href: "student-planner/", link: "Xem Planner" },
   { tag: "Học sinh", title: "Quản lý việc học hằng ngày ngay trên điện thoại", need: "Biết hôm nay học tiết nào, bài tập nào sắp đến hạn, khi nào thi và điểm số đang ở mức nào mà không phải ghi nhớ rải rác.",
-    help: "Student Planner gom thời khóa biểu, bài tập, lịch thi, điểm theo hệ số 1, 2, 3 và Pomodoro vào một ứng dụng, đồng thời lưu lại toàn bộ quá trình học của học sinh qua từng học kỳ. Cài được như app, dữ liệu lưu ngay trên máy của học sinh.", href: "student-planner/", link: "Xem Student Planner" },
+    help: "Planner gom thời khóa biểu, bài tập, lịch thi, điểm theo hệ số 1, 2, 3 và Pomodoro vào một ứng dụng, đồng thời lưu lại toàn bộ quá trình học của học sinh qua từng học kỳ. Cài được như app, dữ liệu lưu ngay trên máy của học sinh.", href: "student-planner/", link: "Xem Planner" },
 ];
 
 export const team = [
@@ -280,10 +282,19 @@ export const moreFaq = [
 ];
 
 export const planner = {
-  name: "Student Planner",
-  title: "Student Planner | Ứng dụng trợ lý học tập cho học sinh THPT",
-  description: "Student Planner giúp học sinh THPT xem thời khóa biểu, nhắc bài tập, theo dõi lịch thi, tính điểm trung bình theo hệ số và học tập tập trung với Pomodoro. Lưu lại điểm, bài tập và ghi chú qua từng học kỳ suốt quá trình học, dữ liệu lưu ngay trên máy.",
-  summary: "Ứng dụng trên điện thoại cho học sinh: thời khóa biểu, bài tập, lịch thi, điểm số và Pomodoro, lưu lại thông tin học tập suốt quá trình học.",
+  name: "Planner",
+  title: "Planner | Ứng dụng trợ lý học tập và giảng dạy cho học sinh, giáo viên THPT",
+  description: "Planner có chế độ học sinh và chế độ giáo viên (lịch dạy, điểm danh, sổ điểm, giáo án, lịch công tác). Học sinh THPT xem thời khóa biểu, nhắc bài tập, theo dõi lịch thi, tính điểm trung bình theo hệ số và học tập tập trung với Pomodoro. Lưu lại điểm, bài tập và ghi chú qua từng học kỳ suốt quá trình học, dữ liệu lưu ngay trên máy.",
+  summary: "Ứng dụng trên điện thoại cho học sinh và giáo viên: học sinh có thời khóa biểu, bài tập, lịch thi, điểm số và Pomodoro; giáo viên có lịch dạy, điểm danh, sổ điểm, giáo án và lịch công tác.",
+  teacherFeatures: [
+    ["Lịch dạy và sổ dạy học", "Xếp tiết dạy lặp hàng tuần, báo trùng giờ, đổi lịch từng buổi. Mỗi buổi ghi nội dung đã dạy, việc cho buổi sau và điểm danh có mặt, vắng, có phép, đi muộn."],
+    ["Lớp dạy và danh sách học sinh", "Mỗi lớp có môn, khối và danh sách học sinh nhập hoặc dán từ bảng tính. Đánh dấu học sinh đã rời lớp mà vẫn giữ lịch sử điểm danh."],
+    ["Sổ điểm theo lớp", "Nhập điểm thường xuyên, giữa kỳ, cuối kỳ cho từng học sinh, tự tính điểm trung bình theo hệ số 1, 2, 3 và điểm trung bình lớp, xuất CSV để mở bằng Excel."],
+    ["Giáo án và bài giảng", "Soạn giáo án ngay trong app hoặc đính kèm tệp PDF, Word, slide. Sắp xếp theo khối, môn và lớp, tìm theo tên hoặc nội dung."],
+    ["Theo dõi và chấm bài", "Tạo bài cần theo dõi cho từng lớp, ghi nhận ai đã nộp, nhập điểm và nhận xét, lọc những bài đã nộp còn chờ chấm."],
+    ["Lịch công tác", "Lưu lịch coi thi, ra đề, họp và sinh hoạt chuyên môn, có phòng, ghi chú và nhắc trước một giờ."],
+    ["Hồ sơ và sao lưu", "Thông tin giáo viên hiện trên trang Hôm nay và ở đầu các tệp CSV xuất ra. Toàn bộ dữ liệu có thể sao lưu ra một tệp và khôi phục khi đổi máy."],
+  ],
   features: [
     ["Hồ sơ học tập suốt quá trình học", "Điểm, bài tập, lịch thi, điểm danh và ghi chú được lưu theo từng học kỳ. Học kỳ cũ có thể lưu trữ nhưng vẫn giữ nguyên điểm, nên học sinh xem lại được cả quá trình học từ đầu cấp đến nay."],
     ["Thời khóa biểu và điểm danh", "Xem tiết đang học và tiết sắp tới, báo trùng giờ, đánh dấu có mặt hoặc vắng theo từng tiết."],
@@ -302,5 +313,15 @@ export const planner = {
     { file: "planner-chi-tiet-mon.webp", title: "Bảng điểm từng môn", caption: "Nhập điểm thường xuyên, giữa kỳ, cuối kỳ và xem điểm cần đạt ở cột còn lại để lên Giỏi hoặc Khá." },
     { file: "planner-ghi-chu.webp", title: "Ghi chú", caption: "Ghi chú theo môn, ghim ghi chú quan trọng và đánh dấu các việc cần làm." },
     { file: "planner-pomodoro.webp", title: "Pomodoro", caption: "Hẹn giờ tập trung, thống kê số phiên và thời gian học theo môn trong 7 ngày." },
+  ],
+  teacherShots: [
+    { file: "planner-gv-hom-nay.webp", title: "Hôm nay của giáo viên", caption: "Tiết đang dạy kèm đếm ngược, số bài cần chấm, lối tắt thêm tiết dạy, giáo án, bài chấm và lịch công tác." },
+    { file: "planner-gv-lich-day.webp", title: "Lịch dạy", caption: "Lịch dạy theo tuần, chọn ngày để xem các tiết, đổi lịch từng buổi và báo trùng giờ." },
+    { file: "planner-gv-so-day.webp", title: "Sổ dạy và điểm danh", caption: "Ghi nội dung đã dạy, việc cho tiết sau và điểm danh có mặt, vắng, có phép, đi muộn từng học sinh." },
+    { file: "planner-gv-lop-day.webp", title: "Lớp dạy", caption: "Danh sách lớp theo môn và khối, lối tắt tới sổ điểm và giáo án của từng lớp." },
+    { file: "planner-gv-so-diem.webp", title: "Sổ điểm", caption: "Nhập điểm thường xuyên, giữa kỳ, cuối kỳ, tự tính điểm trung bình theo hệ số và xuất CSV cho Excel." },
+    { file: "planner-gv-giao-an.webp", title: "Giáo án", caption: "Giáo án và bài giảng chia theo khối, môn, lớp; tìm nhanh theo tên hoặc nội dung, đính kèm PDF, Word, slide." },
+    { file: "planner-gv-cham-bai.webp", title: "Chấm bài", caption: "Theo dõi bài nộp từng lớp, hạn nộp và số bài đã nộp đang chờ chấm." },
+    { file: "planner-gv-lich-cong-tac.webp", title: "Lịch công tác", caption: "Lịch coi thi, họp tổ, sinh hoạt chuyên môn, ra đề kèm phòng và nhắc trước một giờ." },
   ],
 };

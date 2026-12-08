@@ -132,6 +132,8 @@ footer a{color:var(--muted)}
 .viewer form{margin:0}
 .viewer button{font:inherit;cursor:pointer;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:6px 14px}
 .viewer img{width:100%}
+.viewer[data-shape=portrait]{width:min(96vw,560px)}
+.viewer[data-shape=portrait] img{display:block;margin:0 auto;width:auto;max-width:100%;height:auto;max-height:calc(100vh - 110px)}
 
 .grid.three{grid-template-columns:repeat(3,1fr)}
 .grid .card.wide{grid-column:1/-1;border-color:var(--accent)}
@@ -198,3 +200,6 @@ footer a{color:var(--muted)}
   .dgrid strong{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.phone-group{margin:30px 0 14px;font-size:20px}
+.phone .zoom{border-radius:34px}
