@@ -1,11 +1,11 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { DateTimeField } from '../../DateTimeField';
 import { useStore } from '../../store';
 import type { DeadlineType, Priority } from '../../types';
 import { PRIORITIES, TYPES, TYPE_ICONS, timeLeft } from '../../utils';
-import { BigInput, Button, Chip, Chips, ErrorText, FormCard, Icon, Input, Pill, Segmented, SubjectPicker, useColors, useS } from '../../ui';
+import { BigInput, Chip, Chips, ErrorText, FormActions, FormCard, FormLabel, Input, Segmented, SubjectPicker, useS } from '../../ui';
 
 const at = (days: number, h = 23, m = 59) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d; };
 
@@ -14,7 +14,6 @@ export default function DeadlineForm() {
   const nav = useNavigation<any>();
   const { deadlines, addDeadline, updateDeadline } = useStore();
   const s = useS();
-  const c = useColors();
   const old = deadlines.find((x) => x.id === id);
 
   const [title, setTitle] = useState(old?.title ?? '');
@@ -46,10 +45,10 @@ export default function DeadlineForm() {
   const pr = PRIORITIES[priority];
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={s.screen} contentContainerStyle={s.formPad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={{ marginBottom: 20 }}>
         <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: pr.color, marginBottom: 10 }} />
-        <BigInput value={title} onChangeText={setTitle} placeholder="Tên bài tập / kỳ thi" multiline />
+        <BigInput accessibilityLabel="Tên bài tập / kỳ thi" value={title} onChangeText={setTitle} placeholder="Tên bài tập / kỳ thi" multiline />
         <Text style={s.sub}>
           {due.toLocaleString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · {timeLeft(due.toISOString())}
         </Text>
@@ -69,9 +68,15 @@ export default function DeadlineForm() {
 
       <FormCard icon="calendar" title="Hạn nộp">
         <Chips>{quick.map((q) => <Chip key={q.label} label={q.label} active={sameDay(due, q.d)} onPress={() => setDue(new Date(q.d.getFullYear(), q.d.getMonth(), q.d.getDate(), due.getHours(), due.getMinutes()))} />)}</Chips>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1.3 }}><DateTimeField mode="date" value={due} onChange={setDatePart} /></View>
-          <View style={{ flex: 1 }}><DateTimeField mode="time" value={due} onChange={setTimePart} /></View>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+          <View style={{ flex: 1.3, minWidth: 0, gap: 6 }}>
+            <FormLabel>Ngày nộp</FormLabel>
+            <DateTimeField mode="date" accessibilityLabel="Ngày nộp" value={due} onChange={setDatePart} style={{ marginBottom: 0 }} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+            <FormLabel>Giờ nộp</FormLabel>
+            <DateTimeField mode="time" accessibilityLabel="Giờ nộp" value={due} onChange={setTimePart} style={{ marginBottom: 0 }} />
+          </View>
         </View>
       </FormCard>
 
@@ -84,12 +89,11 @@ export default function DeadlineForm() {
       </FormCard>
 
       <FormCard icon="reader" title="Mô tả">
-        <Input placeholder="Ghi chú thêm (không bắt buộc)" value={notes} onChangeText={setNotes} multiline style={{ minHeight: 90, textAlignVertical: 'top', marginBottom: 0 }} />
+        <Input accessibilityLabel="Mô tả" placeholder="Ghi chú thêm (không bắt buộc)" value={notes} onChangeText={setNotes} multiline style={{ minHeight: 90, textAlignVertical: 'top', marginBottom: 0 }} />
       </FormCard>
 
       <ErrorText text={error} />
-      <Button icon="checkmark-circle" title={id ? 'Lưu thay đổi' : 'Thêm bài tập'} onPress={submit} />
-      <Button icon="close" title="Hủy" color={c.muted} onPress={() => nav.goBack()} />
+      <FormActions submitLabel={id ? 'Lưu thay đổi' : 'Thêm bài tập'} onSubmit={submit} onCancel={() => nav.goBack()} />
     </ScrollView>
   );
 }

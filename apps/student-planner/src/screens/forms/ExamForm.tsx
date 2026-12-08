@@ -5,7 +5,7 @@ import { DateTimeField } from '../../DateTimeField';
 import { useStore } from '../../store';
 import type { ChecklistItem, ExamKind } from '../../types';
 import { DEFAULT_EXAM_ITEMS, EXAM_FORMATS, EXAM_KINDS, examName, fmtMinutes } from '../../utils';
-import { Button, ErrorText, FormCard, Header, Icon, IconButton, Input, Segmented, SubjectSelect, useColors, useS } from '../../ui';
+import { ErrorText, FormActions, FormCard, FormLabel, Header, Icon, IconButton, Input, Segmented, SubjectSelect, useColors, useS } from '../../ui';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
 const at = (days: number, h = 7, m = 30) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d; };
@@ -44,12 +44,11 @@ export default function ExamForm() {
     nav.goBack();
   };
 
-  const auto = examName({ title: '', kind, subjectId }, subjects);
   const endTime = new Date(date.getTime() + duration * 60000);
   const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={s.screen} contentContainerStyle={s.formPad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Header
         kicker={id ? 'Sửa kỳ thi' : 'Kỳ thi mới'}
         title={examName({ title, kind, subjectId }, subjects)}
@@ -60,8 +59,11 @@ export default function ExamForm() {
       <View style={{ height: 8 }} />
       <FormCard icon="book" title="Môn học">
         <SubjectSelect value={subjectId} onChange={setSubjectId} noneLabel="Chọn môn học" />
-        <View style={{ height: 8 }} />
-        <Input icon="create-outline" placeholder="Tên kỳ thi (không bắt buộc), VD: Thi giữa kỳ lần 2" value={title} onChangeText={setTitle} containerStyle={{ marginBottom: 0 }} />
+        <View style={{ marginTop: 10, gap: 6 }}>
+          <FormLabel>Tên kỳ thi</FormLabel>
+          <Input icon="create-outline" accessibilityLabel="Tên kỳ thi" placeholder="VD: Thi giữa kỳ lần 2" value={title} onChangeText={setTitle} containerStyle={{ marginBottom: 0 }} />
+          <Text style={s.sub}>Có thể để trống nếu đã chọn môn học.</Text>
+        </View>
       </FormCard>
 
       <FormCard icon="ribbon" title="Loại kỳ thi">
@@ -70,12 +72,18 @@ export default function ExamForm() {
 
       <FormCard icon="calendar" title="Ngày và giờ thi">
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1.3 }}><DateTimeField mode="date" value={date} onChange={setDatePart} /></View>
-          <View style={{ flex: 1 }}><DateTimeField mode="time" value={date} onChange={setTimePart} /></View>
+          <View style={{ flex: 1.3, minWidth: 0, gap: 6 }}>
+            <FormLabel>Ngày thi</FormLabel>
+            <DateTimeField mode="date" accessibilityLabel="Ngày thi" value={date} onChange={setDatePart} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+            <FormLabel>Giờ thi</FormLabel>
+            <DateTimeField mode="time" accessibilityLabel="Giờ thi" value={date} onChange={setTimePart} />
+          </View>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
-          <Text style={{ color: c.text, fontWeight: '600' }}>Thời gian làm bài</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+          <FormLabel>Thời gian làm bài</FormLabel>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <IconButton name="remove-circle-outline" size={28} color={c.text} onPress={() => setDuration(Math.max(15, duration - 15))} />
             <Text style={{ color: c.text, fontWeight: '800', minWidth: 78, textAlign: 'center' }}>{fmtMinutes(duration)}</Text>
             <IconButton name="add-circle-outline" size={28} color={c.text} onPress={() => setDuration(Math.min(360, duration + 15))} />
@@ -85,8 +93,14 @@ export default function ExamForm() {
 
       <FormCard icon="location" title="Phòng thi và số báo danh">
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1, minWidth: 0 }}><Input icon="location-outline" placeholder="Phòng thi" value={room} onChangeText={setRoom} containerStyle={{ marginBottom: 0 }} /></View>
-          <View style={{ flex: 1, minWidth: 0 }}><Input icon="id-card-outline" placeholder="Số báo danh" value={seat} onChangeText={setSeat} autoCapitalize="characters" containerStyle={{ marginBottom: 0 }} /></View>
+          <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+            <FormLabel>Phòng thi</FormLabel>
+            <Input accessibilityLabel="Phòng thi" value={room} onChangeText={setRoom} style={{ marginBottom: 0 }} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+            <FormLabel>Số báo danh</FormLabel>
+            <Input accessibilityLabel="Số báo danh" value={seat} onChangeText={setSeat} autoCapitalize="characters" style={{ marginBottom: 0 }} />
+          </View>
         </View>
       </FormCard>
 
@@ -123,8 +137,7 @@ export default function ExamForm() {
       </FormCard>
 
       <ErrorText text={error} />
-      <Button icon="checkmark-circle" title={id ? 'Lưu thay đổi' : 'Thêm kỳ thi'} onPress={submit} />
-      <Button icon="close" title="Hủy" color={c.muted} onPress={() => nav.goBack()} />
+      <FormActions submitLabel={id ? 'Lưu thay đổi' : 'Thêm kỳ thi'} onSubmit={submit} onCancel={() => nav.goBack()} />
     </ScrollView>
   );
 }

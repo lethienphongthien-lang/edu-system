@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { DateTimeField } from '../../DateTimeField';
 import { useStore } from '../../store';
-import { BigInput, Button, Chip, Chips, confirm, ErrorText, FormCard, IconButton, useColors, useS } from '../../ui';
+import { BigInput, Button, Chip, Chips, confirm, ErrorText, FormActions, FormCard, FormLabel, IconButton, useColors, useS } from '../../ui';
 
 /** Gợi ý tên học kỳ theo năm học hiện tại (năm học bắt đầu từ tháng 8) */
 function suggestions() {
@@ -14,13 +14,12 @@ function suggestions() {
 
 function OptionalDate({ label, value, onChange }: { label: string; value?: Date; onChange: (d?: Date) => void }) {
   const c = useColors();
-  const s = useS();
   return (
-    <View style={{ flex: 1 }}>
-      <Text style={[s.sub, { marginBottom: 6, marginTop: 0 }]}>{label}</Text>
+    <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+      <FormLabel>{label}</FormLabel>
       {value ? (
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ flex: 1 }}><DateTimeField mode="date" value={value} onChange={onChange} /></View>
+          <View style={{ flex: 1, minWidth: 0 }}><DateTimeField mode="date" accessibilityLabel={label} value={value} onChange={onChange} style={{ marginBottom: 0 }} /></View>
           <IconButton name="close" color={c.muted} onPress={() => onChange(undefined)} />
         </View>
       ) : (
@@ -56,10 +55,10 @@ export default function SemesterForm() {
   const count = id ? subjects.filter((x) => x.semesterId === id).length : 0;
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={s.screen} contentContainerStyle={s.formPad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={{ marginBottom: 14 }}>
         <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: c.primary, marginBottom: 10 }} />
-        <BigInput value={name} onChangeText={setName} placeholder="Tên học kỳ" />
+        <BigInput accessibilityLabel="Tên học kỳ" value={name} onChangeText={setName} placeholder="Tên học kỳ" />
         {!id && <Text style={s.sub}>Học kỳ mới sẽ được chọn làm học kỳ đang dùng.</Text>}
       </View>
 
@@ -77,7 +76,7 @@ export default function SemesterForm() {
       </FormCard>
 
       <ErrorText text={error} />
-      <Button icon="checkmark-circle" title={id ? 'Lưu thay đổi' : 'Tạo học kỳ'} onPress={submit} />
+      <FormActions submitLabel={id ? 'Lưu thay đổi' : 'Tạo học kỳ'} onSubmit={submit} onCancel={() => nav.goBack()} />
 
       {old && (
         <View style={{ marginTop: 18 }}>

@@ -5,7 +5,7 @@ import { showAlert } from '../../dialog';
 import { useStore } from '../../store';
 import type { GradeColumn } from '../../types';
 import { GRADE_TEMPLATES, rank, subjectResult, SUBJECT_COLORS } from '../../utils';
-import { BigInput, Button, Chip, Chips, ErrorText, FormCard, Icon, IconButton, Input, Pill, useColors, useS } from '../../ui';
+import { BigInput, Button, Chip, Chips, ErrorText, FormActions, FormCard, Icon, IconButton, Input, Pill, useColors, useS } from '../../ui';
 
 type Row = { id: string; name: string; weight: string; score: string };
 const rid = () => Math.random().toString(36).slice(2, 9);
@@ -68,21 +68,21 @@ export default function SubjectForm() {
   };
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={s.screen} contentContainerStyle={s.formPad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={{ marginBottom: 14 }}>
         <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: color, marginBottom: 10 }} />
-        <BigInput value={name} onChangeText={setName} placeholder="Tên môn học" />
+        <BigInput accessibilityLabel="Tên môn học" value={name} onChangeText={setName} placeholder="Tên môn học" />
         <Text style={s.sub}>{teacher.trim() || 'Giáo viên'} · {credits > 0 ? `hệ số ${credits}` : 'môn nhận xét'}</Text>
       </View>
 
       <FormCard icon="person" title="Giáo viên">
-        <Input icon="person-outline" placeholder="VD: TS. Nguyễn Văn A" value={teacher} onChangeText={setTeacher} style={{ marginBottom: 0 }} />
+        <Input icon="person-outline" accessibilityLabel="Giáo viên" placeholder="VD: Nguyễn Văn A" value={teacher} onChangeText={setTeacher} containerStyle={{ marginBottom: 0 }} />
       </FormCard>
 
       <FormCard icon="color-palette" title="Màu sắc">
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {SUBJECT_COLORS.map((col) => (
-            <Pressable key={col} onPress={() => setColor(col)} style={{ width: 38, height: 38, borderRadius: 9, backgroundColor: col, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable key={col} onPress={() => setColor(col)} style={{ width: 36, height: 38, borderRadius: 9, backgroundColor: col, alignItems: 'center', justifyContent: 'center' }}>
               {color === col && <Icon name="checkmark" size={22} color="#fff" />}
             </Pressable>
           ))}
@@ -94,8 +94,8 @@ export default function SubjectForm() {
           <IconButton name="remove-circle-outline" size={30} color={c.text} onPress={() => setCredits(Math.max(0, credits - 1))} />
           <Text style={{ color: c.text, fontSize: 24, fontWeight: '800', minWidth: 28, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{credits}</Text>
           <IconButton name="add-circle-outline" size={30} color={c.text} onPress={() => setCredits(Math.min(3, credits + 1))} />
-          <Text style={[s.sub, { flex: 1, marginTop: 0 }]}>Môn bình thường để 1, môn chuyên để 2. Đặt 0 cho môn nhận xét (không tính điểm trung bình).</Text>
         </View>
+        <Text style={s.sub}>Môn thường: 1 · Môn chuyên: 2 · Môn nhận xét: 0</Text>
       </FormCard>
 
       <FormCard icon="person-remove" title="Số buổi được nghỉ tối đa">
@@ -103,8 +103,8 @@ export default function SubjectForm() {
           <IconButton name="remove-circle-outline" size={30} color={c.text} onPress={() => setMaxAbsent(Math.max(0, maxAbsent - 1))} />
           <Text style={{ color: c.text, fontSize: 24, fontWeight: '800', minWidth: 28, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{maxAbsent}</Text>
           <IconButton name="add-circle-outline" size={30} color={c.text} onPress={() => setMaxAbsent(Math.min(30, maxAbsent + 1))} />
-          <Text style={[s.sub, { flex: 1, marginTop: 0 }]}>{maxAbsent === 0 ? 'Đặt 0 nếu không theo dõi điểm danh.' : 'App cảnh báo khi sắp chạm giới hạn.'}</Text>
         </View>
+        <Text style={s.sub}>{maxAbsent === 0 ? 'Đặt 0 nếu không theo dõi điểm danh.' : 'App cảnh báo khi sắp chạm giới hạn.'}</Text>
       </FormCard>
 
       <FormCard icon="ribbon" title="Cột điểm">
@@ -162,8 +162,7 @@ export default function SubjectForm() {
       </FormCard>
 
       <ErrorText text={error} />
-      <Button icon="checkmark-circle" title={id ? 'Lưu thay đổi' : 'Thêm môn học'} onPress={submit} />
-      <Button icon="close" title="Hủy" color={c.muted} onPress={() => nav.goBack()} />
+      <FormActions submitLabel={id ? 'Lưu thay đổi' : 'Thêm môn học'} onSubmit={submit} onCancel={() => nav.goBack()} />
     </ScrollView>
   );
 }

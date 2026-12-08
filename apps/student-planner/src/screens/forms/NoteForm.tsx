@@ -7,7 +7,7 @@ import { ImageViewer } from '../../ImageViewer';
 import { useStore } from '../../store';
 import type { ChecklistItem, NoteFile } from '../../types';
 import { fileIcon, fmtSize } from '../../utils';
-import { BigInput, Button, ErrorText, FormCard, Icon, IconButton, Input, SubjectPicker, useColors, useS } from '../../ui';
+import { BigInput, Button, ErrorText, FormActions, FormCard, Icon, IconButton, Input, SubjectPicker, useColors, useS } from '../../ui';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
 
@@ -83,16 +83,16 @@ export default function NoteForm() {
   const size = 96;
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <BigInput value={title} onChangeText={setTitle} placeholder="Tiêu đề ghi chú" multiline style={{ marginBottom: 8 }} />
+    <ScrollView style={s.screen} contentContainerStyle={s.formPad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <BigInput accessibilityLabel="Tiêu đề ghi chú" value={title} onChangeText={setTitle} placeholder="Tiêu đề ghi chú" multiline style={{ marginBottom: 12 }} />
 
       <FormCard icon="book" title="Môn học"><SubjectPicker value={subjectId} onChange={setSubjectId} wrap /></FormCard>
 
       <FormCard icon="create" title="Nội dung">
-        <Input placeholder="Ghi chú bài học..." value={body} onChangeText={setBody} multiline style={{ minHeight: 140, textAlignVertical: 'top', marginBottom: 0 }} />
+        <Input accessibilityLabel="Nội dung ghi chú" placeholder="Ghi chú bài học..." value={body} onChangeText={setBody} multiline style={{ minHeight: 140, textAlignVertical: 'top', marginBottom: 0 }} />
       </FormCard>
 
-      <FormCard icon="checkbox" title={`Checklist${items.length ? ` · ${items.filter((i) => i.done).length}/${items.length}` : ''}`}>
+      <FormCard icon="checkbox" title={`Việc cần làm${items.length ? ` · ${items.filter((i) => i.done).length}/${items.length}` : ''}`}>
         {items.map((it) => (
           <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: c.border, paddingVertical: 4 }}>
             <Pressable hitSlop={8} onPress={() => setItems((x) => x.map((q) => (q.id === it.id ? { ...q, done: !q.done } : q)))}>
@@ -110,7 +110,7 @@ export default function NoteForm() {
         ))}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Input icon="add" placeholder="Thêm việc cần làm" value={newItem} onChangeText={setNewItem} onSubmitEditing={addItem} returnKeyType="done" blurOnSubmit={false} style={{ marginBottom: 0 }} />
+            <Input icon="add" accessibilityLabel="Việc cần làm" placeholder="Thêm việc cần làm" value={newItem} onChangeText={setNewItem} onSubmitEditing={addItem} returnKeyType="done" blurOnSubmit={false} containerStyle={{ marginBottom: 0 }} />
           </View>
           <Pressable
             onPress={addItem}
@@ -160,8 +160,7 @@ export default function NoteForm() {
       </FormCard>
 
       <ErrorText text={error} />
-      <Button icon="checkmark-circle" title={id ? 'Lưu thay đổi' : 'Lưu ghi chú'} onPress={submit} />
-      <Button icon="close" title="Hủy" color={c.muted} onPress={() => nav.goBack()} />
+      <FormActions submitLabel={id ? 'Lưu thay đổi' : 'Lưu ghi chú'} onSubmit={submit} onCancel={() => nav.goBack()} />
       <ImageViewer images={images} index={viewer} onClose={() => setViewer(null)} />
     </ScrollView>
   );

@@ -4,14 +4,15 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { toHHMM } from './utils';
 import { useColors, useS } from './ui';
 
-type Props = { value: Date; mode: 'date' | 'time'; onChange: (d: Date) => void; style?: object };
+type Props = { value: Date; mode: 'date' | 'time'; onChange: (d: Date) => void; style?: object; accessibilityLabel?: string };
 
-export function DateTimeField({ value, mode, onChange, style }: Props) {
+export function DateTimeField({ value, mode, onChange, style, accessibilityLabel }: Props) {
   const s = useS();
   const c = useColors();
   if (Platform.OS === 'ios') {
     return (
       <DateTimePicker
+        accessibilityLabel={accessibilityLabel}
         value={value}
         mode={mode}
         display="compact"
@@ -43,6 +44,7 @@ export function DateTimeField({ value, mode, onChange, style }: Props) {
       <View style={[s.input, style, { flexDirection: 'row', alignItems: 'center', gap: 6, overflow: 'hidden', minWidth: 0 }]}>
         <Ionicons name={mode === 'date' ? 'calendar-outline' : 'time-outline'} size={18} color={c.primary} />
         <input
+          aria-label={accessibilityLabel}
           type={mode}
           value={str}
           onChange={(e) => onWeb(e.target.value)}
@@ -54,6 +56,7 @@ export function DateTimeField({ value, mode, onChange, style }: Props) {
   const label = mode === 'date' ? value.toLocaleDateString('vi-VN') : toHHMM(value);
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel ? `${accessibilityLabel}, ${label}` : undefined}
       style={[s.input, style, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}
       onPress={() =>
         DateTimePickerAndroid.open({

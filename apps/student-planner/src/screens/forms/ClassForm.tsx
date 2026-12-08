@@ -5,7 +5,7 @@ import { showAlert } from '../../dialog';
 import { DateTimeField } from '../../DateTimeField';
 import { useStore } from '../../store';
 import { DAYS, fromHHMM, toHHMM } from '../../utils';
-import { Button, ErrorText, FormCard, Input, Pill, SubjectPicker, useColors, useS, Header } from '../../ui';
+import { Button, ErrorText, FormActions, FormCard, FormLabel, Header, Input, Pill, SubjectPicker, useColors, useS } from '../../ui';
 
 export default function ClassForm() {
   const { id, weekday: defDay } = (useRoute().params ?? {}) as { id?: string; weekday?: number };
@@ -49,7 +49,7 @@ export default function ClassForm() {
   };
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={s.screen} contentContainerStyle={s.formPad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Header
         kicker={DAYS.find((d) => d.v === weekday)?.full}
         title={sub?.name ?? 'Chọn môn học'}
@@ -79,26 +79,25 @@ export default function ClassForm() {
 
       <FormCard icon="time" title="Thời gian">
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={[s.sub, { marginBottom: 6 }]}>Bắt đầu</Text>
-            <DateTimeField mode="time" value={start} onChange={setStart} />
+          <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+            <FormLabel>Giờ bắt đầu</FormLabel>
+            <DateTimeField mode="time" accessibilityLabel="Giờ bắt đầu" value={start} onChange={setStart} />
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[s.sub, { marginBottom: 6 }]}>Kết thúc</Text>
-            <DateTimeField mode="time" value={end} onChange={setEnd} />
+          <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+            <FormLabel>Giờ kết thúc</FormLabel>
+            <DateTimeField mode="time" accessibilityLabel="Giờ kết thúc" value={end} onChange={setEnd} />
           </View>
         </View>
         {!!durText && <Pill text={`Thời lượng ${durText}`} color={color} icon="hourglass-outline" />}
       </FormCard>
 
       <FormCard icon="location" title="Phòng học">
-        <Input icon="location-outline" placeholder="VD: A2-301" value={room} onChangeText={setRoom} style={{ marginBottom: 0 }} />
+        <Input icon="location-outline" accessibilityLabel="Phòng học" placeholder="VD: A2-301" value={room} onChangeText={setRoom} containerStyle={{ marginBottom: 0 }} />
       </FormCard>
 
       <Text style={[s.sub, { textAlign: 'center', marginBottom: 10 }]}>Ứng dụng nhắc bạn trước giờ học và lặp lại hằng tuần.</Text>
       <ErrorText text={error} />
-      <Button icon="checkmark-circle" title={id ? 'Lưu thay đổi' : 'Thêm tiết học'} onPress={submit} />
-      <Button icon="close" title="Hủy" color={c.muted} onPress={() => nav.goBack()} />
+      <FormActions submitLabel={id ? 'Lưu thay đổi' : 'Thêm tiết học'} onSubmit={submit} onCancel={() => nav.goBack()} />
     </ScrollView>
   );
 }

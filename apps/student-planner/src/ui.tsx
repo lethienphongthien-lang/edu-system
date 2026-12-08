@@ -31,6 +31,7 @@ const makeStyles = (c: Colors) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
     pad: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 100 },
+    formPad: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 },
     input: {
       backgroundColor: c.card, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, marginBottom: 10,
       color: c.text, borderWidth: 1, borderColor: c.border, fontSize: 15,
@@ -146,12 +147,32 @@ export const FAB = ({ onPress, bottom = 20, icon = 'add' }: { onPress: () => voi
   );
 };
 
+export const FormActions = ({ submitLabel, onSubmit, onCancel, cancelLabel = 'Hủy' }: {
+  submitLabel: string;
+  onSubmit: () => void;
+  onCancel: () => void;
+  cancelLabel?: string;
+}) => (
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+    <View style={{ flexGrow: 1, flexBasis: 132 }}>
+      <Button title={submitLabel} icon="checkmark-circle" onPress={onSubmit} />
+    </View>
+    <View style={{ flexGrow: 1, flexBasis: 132 }}>
+      <Button title={cancelLabel} variant="secondary" onPress={onCancel} />
+    </View>
+  </View>
+);
+
+export const FormLabel = ({ children }: { children: ReactNode }) => {
+  const c = useColors();
+  return <Text style={{ color: c.text, fontSize: 13, fontWeight: '700', flexShrink: 1 }}>{children}</Text>;
+};
+
 /** Nhãn + nội dung của một trường trong biểu mẫu */
 export const Field = ({ label, children }: { label: string; children: ReactNode }) => {
-  const s = useS();
   return (
-    <View style={{ marginBottom: 8 }}>
-      <Text style={[s.kicker, { marginBottom: 6 }]}>{label}</Text>
+    <View style={{ gap: 6, marginBottom: 12 }}>
+      <FormLabel>{label}</FormLabel>
       {children}
     </View>
   );
@@ -345,9 +366,9 @@ export function Segmented<T extends string>({ options, value, onChange }: {
         const fg = active ? (o.color ? '#fff' : c.onPrimary) : c.muted;
         return (
           <Pressable key={o.key} onPress={() => onChange(o.key)}
-            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8, borderRadius: 8, backgroundColor: active ? (o.color ?? c.primary) : 'transparent' }}>
+            style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 8, backgroundColor: active ? (o.color ?? c.primary) : 'transparent' }}>
             {o.icon && <Ionicons name={o.icon} size={15} color={fg} />}
-            <Text style={{ color: fg, fontWeight: active ? '700' : '500', fontSize: 13 }}>{o.label}</Text>
+            <Text style={{ flexShrink: 1, textAlign: 'center', color: fg, fontWeight: active ? '700' : '500', fontSize: 13 }}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -384,12 +405,11 @@ export const Pill = ({ text, color, icon }: { text: string; color: string; icon?
 /** Mục trong biểu mẫu: tiêu đề nhỏ + nội dung, không khung */
 export const FormCard = ({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) => {
   const c = useColors();
-  const s = useS();
   return (
     <View style={{ marginBottom: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
         <Ionicons name={icon} size={14} color={c.muted} />
-        <Text style={s.kicker}>{title}</Text>
+        <FormLabel>{title}</FormLabel>
       </View>
       {children}
     </View>
