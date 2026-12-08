@@ -40,13 +40,13 @@ export function DateTimeField({ value, mode, onChange, style }: Props) {
       onChange(d);
     };
     return (
-      <View style={[s.input, style, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+      <View style={[s.input, style, { flexDirection: 'row', alignItems: 'center', gap: 6, overflow: 'hidden', minWidth: 0 }]}>
         <Ionicons name={mode === 'date' ? 'calendar-outline' : 'time-outline'} size={18} color={c.primary} />
         <input
           type={mode}
           value={str}
           onChange={(e) => onWeb(e.target.value)}
-          style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: c.text, fontWeight: 600, fontSize: 16, fontFamily: 'inherit', colorScheme: c.dark ? 'dark' : 'light' }}
+          style={{ flex: 1, width: 0, minWidth: 0, padding: 0, margin: 0, border: 'none', outline: 'none', background: 'transparent', color: c.text, fontWeight: 600, fontSize: 16, fontFamily: 'inherit', colorScheme: c.dark ? 'dark' : 'light' }}
         />
       </View>
     );
