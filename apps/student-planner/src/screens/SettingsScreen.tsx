@@ -86,6 +86,7 @@ function TeacherSettings() {
   const setSettings = useStore((state) => state.setSettings);
   const reminders = useTeacher((state) => state.reminders);
   const profile = useTeacher((state) => state.profile);
+  const semester = useTeacher((state) => state.semesters.find((x) => x.id === state.currentSemesterId));
   const nav = useNavigation<any>();
   const setReminders = useTeacher((state) => state.setReminders);
   const s = useS();
@@ -110,6 +111,10 @@ function TeacherSettings() {
         <Row icon="person-circle-outline" label={profile?.name || 'Hồ sơ giáo viên'} last
           hint={[profile?.school, profile?.department].filter(Boolean).join(' · ') || 'Tên, trường, tổ bộ môn'}
           onPress={() => nav.navigate('TeacherProfile')} right={<Icon name="chevron-forward" size={18} color={c.muted} />} />
+      </Group>
+      <Group title="Học kỳ">
+        <Row icon="calendar-number-outline" label={semester?.name ?? 'Học kỳ'} last hint="Đổi, thêm hoặc lưu trữ học kỳ"
+          onPress={() => nav.navigate('TeacherSemesters')} right={<Icon name="chevron-forward" size={18} color={c.muted} />} />
       </Group>
       <Group title="Giao diện">
         <View style={{ padding: 12 }}>

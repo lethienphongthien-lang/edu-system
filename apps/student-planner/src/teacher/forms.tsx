@@ -6,7 +6,7 @@ import { Empty, ErrorText, Field, FormActions, Input, Segmented, useS } from '..
 import { dayKey } from '../utils';
 import { addDays, lessonFor, lessonKey, lessonsOn, longDay } from './lessons';
 import type { TeacherRoutes } from './routes';
-import { useTeacher } from './store';
+import { useScopedTeacher, useTeacher } from './store';
 import { gradeOf, SUBMISSIONS, type Review } from './types';
 import { ClassSelect, DayField, TeacherPage, TimeFields } from './ui';
 
@@ -51,7 +51,7 @@ export function TeacherClassForm() {
 export function TeacherLessonForm() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
   const params = useRoute<RouteProp<TeacherRoutes, 'TeacherLessonForm'>>().params ?? {};
-  const { plans, classes, addPlan, moveLesson } = useTeacher();
+  const { plans, classes, addPlan, moveLesson } = useScopedTeacher();
   const plan = plans.find((item) => item.id === params.planId);
   const lesson = plan && params.originalDay ? lessonFor(plan, params.originalDay) : undefined;
   const [classId, setClassId] = useState(lesson?.classId ?? params.classId ?? classes[0]?.id ?? '');
@@ -105,7 +105,7 @@ export function TeacherLessonForm() {
 export function TeacherTaskForm() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
   const params = useRoute<RouteProp<TeacherRoutes, 'TeacherTaskForm'>>().params ?? {};
-  const { classes, tasks, saveTask } = useTeacher();
+  const { classes, tasks, saveTask } = useScopedTeacher();
   const old = tasks.find((item) => item.id === params.id);
   const [classId, setClassId] = useState(old?.classId ?? params.classId ?? classes[0]?.id ?? '');
   const [title, setTitle] = useState(old?.title ?? '');

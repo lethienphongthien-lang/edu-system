@@ -45,9 +45,10 @@ export async function exportGradebook(group: TeachingClass, sheet: GradeSheet = 
 
 /** Ghi CSV: web tải về, điện thoại mở hộp chia sẻ. Dòng đầu là thông tin giáo viên nếu đã có hồ sơ. */
 async function saveCsv(name: string, body: (string | number)[][], title: string) {
-  const { profile } = useTeacher.getState();
+  const { profile, semesters, currentSemesterId } = useTeacher.getState();
+  const term = semesters.find((x) => x.id === currentSemesterId)?.name ?? '';
   const head: (string | number)[][] = profile?.name || profile?.school || profile?.department
-    ? [['Giáo viên', profile.name, 'Trường', profile.school, 'Tổ/Bộ môn', profile.department], []] : [];
+    ? [['Giáo viên', profile.name, 'Trường', profile.school, 'Tổ/Bộ môn', profile.department, 'Học kỳ', term], []] : [['Học kỳ', term], []];
   const csv = '\uFEFF' + [...head, ...body].map((row) => row.map(csvCell).join(',')).join('\r\n');
   if (Platform.OS === 'web') {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

@@ -12,5 +12,6 @@ export type TeacherRoutes = {
   TeacherEvents: undefined;
   TeacherEventForm: { id?: string } | undefined;
   TeacherProfile: undefined;
+  TeacherSemesters: undefined;
   TeacherReview: { taskId: string; learnerId: string };
 };

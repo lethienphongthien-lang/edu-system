@@ -38,7 +38,7 @@ import { ModeSetup } from './src/mode-choice';
 import { TeacherClassDetail, TeacherLessonDetail, TeacherTaskDetail } from './src/teacher/details';
 import { TeacherClassForm, TeacherLessonForm, TeacherReviewForm, TeacherTaskForm } from './src/teacher/forms';
 import { TeacherTabs } from './src/teacher/home';
-import { TeacherEventForm, TeacherEvents, TeacherGradebook, TeacherProfileForm } from './src/teacher/extras';
+import { TeacherSemesters, TeacherEventForm, TeacherEvents, TeacherGradebook, TeacherProfileForm } from './src/teacher/extras';
 import { TeacherMaterialDetail, TeacherMaterialForm } from './src/teacher/materials';
 import { startTeacherReminders } from './src/teacher/reminders';
 import { useTeacher } from './src/teacher/store';
@@ -137,6 +137,7 @@ export default function App() {
                 <Stack.Screen name="TeacherGradebook" component={TeacherGradebook} options={{ title: 'Sổ điểm' }} />
                 <Stack.Screen name="TeacherEvents" component={TeacherEvents} options={{ title: 'Lịch công tác' }} />
                 <Stack.Screen name="TeacherEventForm" component={TeacherEventForm} options={form('lịch công tác')} />
+                <Stack.Screen name="TeacherSemesters" component={TeacherSemesters} options={{ title: 'Học kỳ' }} />
                 <Stack.Screen name="TeacherProfile" component={TeacherProfileForm} options={{ title: 'Hồ sơ giáo viên', presentation: 'modal' }} />
                 <Stack.Screen name="TeacherReview" component={TeacherReviewForm} options={{ title: 'Kết quả bài làm', presentation: 'modal' }} />
               </Stack.Group>

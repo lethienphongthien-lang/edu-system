@@ -7,7 +7,7 @@ import type { NoteFile } from '../types';
 import { Button, Card, Chip, Chips, Empty, ErrorText, Field, FormActions, Icon, IconBadge, IconButton, Input, ListRow, Section, useColors, useS } from '../ui';
 import { fileIcon, fmtSize } from '../utils';
 import type { TeacherRoutes } from './routes';
-import { useTeacher } from './store';
+import { useScopedTeacher, useTeacher } from './store';
 import { gradeOf, type Material } from './types';
 import { TeacherPage } from './ui';
 
@@ -19,8 +19,7 @@ const gradeNum = (g?: string) => (g ? Number(g) : 99);
 /** Tab "Giáo án": chia theo khối → lớp */
 export function TeacherMaterials() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
-  const classes = useTeacher((state) => state.classes);
-  const materials = useTeacher((state) => state.materials) ?? [];
+  const { classes, materials } = useScopedTeacher();
   const [grade, setGrade] = useState<string>('all');
   const [subject, setSubject] = useState<string>('all');
   const [classId, setClassId] = useState<string>('all');
@@ -151,8 +150,8 @@ export function TeacherMaterialDetail() {
 export function TeacherMaterialForm() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
   const params = useRoute<RouteProp<TeacherRoutes, 'TeacherMaterialForm'>>().params ?? {};
-  const { classes, materials, saveMaterial } = useTeacher();
-  const old = materials?.find((m) => m.id === params.id);
+  const { classes, saveMaterial } = useScopedTeacher();
+  const old = useTeacher.getState().materials?.find((m) => m.id === params.id);
   const [title, setTitle] = useState(old?.title ?? '');
   const [classId, setClassId] = useState<string | undefined>(old?.classId ?? params.classId);
   const [grade, setGrade] = useState<string | undefined>(old?.grade);

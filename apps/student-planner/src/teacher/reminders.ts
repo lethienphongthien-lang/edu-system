@@ -2,7 +2,7 @@ import { AppState, Platform } from 'react-native';
 import { cancelNotificationsByKind, ensurePermission, scheduleAt } from '../notifications';
 import { dayKey } from '../utils';
 import { addDays, lessonsOn, startsAt } from './lessons';
-import { useTeacher } from './store';
+import { scopeOf, useTeacher } from './store';
 
 const KIND = 'teacher-lesson';
 const EVENT_KIND = 'teacher-event';
@@ -26,7 +26,9 @@ export function startTeacherReminders() {
         try {
           await cancelNotificationsByKind(KIND);
           await cancelNotificationsByKind(EVENT_KIND);
-          const { classes, plans, reminders, events } = useTeacher.getState();
+          const state = useTeacher.getState();
+          const { reminders } = state;
+          const { classes, plans, events } = scopeOf(state);
           if (!reminders) continue;
           const nowE = new Date();
           const soon = (events ?? []).filter((e) => e.remind)
@@ -62,7 +64,7 @@ export function startTeacherReminders() {
   };
 
   const unsubscribe = useTeacher.subscribe((state, old) => {
-    if (state.reminders !== old.reminders || state.plans !== old.plans || state.classes !== old.classes || state.events !== old.events) void trigger();
+    if (state.reminders !== old.reminders || state.plans !== old.plans || state.classes !== old.classes || state.events !== old.events || state.currentSemesterId !== old.currentSemesterId) void trigger();
   });
   const appState = AppState.addEventListener('change', (state) => {
     if (state === 'active' && useTeacher.getState().reminders) void trigger();

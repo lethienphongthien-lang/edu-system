@@ -4,13 +4,13 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import { dayKey } from '../utils';
 import { useTeacher, type TeacherData } from './store';
-import type { TeacherProfile } from './types';
+import type { TeacherProfile, TeacherSemester } from './types';
 
 const APP = 'student-planner-teacher';
 
 export function backupJson() {
-  const { classes, plans, logs, tasks, materials, events, grades, profile, reminders } = useTeacher.getState();
-  return JSON.stringify({ app: APP, version: 1, exportedAt: new Date().toISOString(), classes, plans, logs, tasks, materials, events, grades, profile, reminders });
+  const { semesters, currentSemesterId, classes, plans, logs, tasks, materials, events, grades, profile, reminders } = useTeacher.getState();
+  return JSON.stringify({ app: APP, version: 2, exportedAt: new Date().toISOString(), semesters, currentSemesterId, classes, plans, logs, tasks, materials, events, grades, profile, reminders });
 }
 
 /** Lưu bản sao lưu: web tải về, điện thoại mở hộp chia sẻ */
@@ -49,7 +49,10 @@ export function restoreBackup(json: string): string | null {
   if (d?.app !== APP) return 'Đây không phải bản sao lưu dữ liệu giáo viên.';
   const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? v : []);
   const obj = <T extends object>(v: unknown): T => (v && typeof v === 'object' && !Array.isArray(v) ? v as T : {} as T);
+  const semesters = arr<TeacherSemester>(d.semesters).filter((x) => x?.id && x?.name);
+  const current = semesters.find((x) => x.id === d.currentSemesterId)?.id ?? semesters.find((x) => !x.archived)?.id ?? semesters[0]?.id;
   const data: Partial<TeacherData> = {
+    ...(semesters.length && current ? { semesters, currentSemesterId: current } : {}),
     classes: arr(d.classes), plans: arr(d.plans), logs: obj(d.logs), tasks: arr(d.tasks),
     materials: arr(d.materials), events: arr(d.events), grades: obj(d.grades),
     profile: { name: '', school: '', department: '', ...obj<Partial<TeacherProfile>>(d.profile) },

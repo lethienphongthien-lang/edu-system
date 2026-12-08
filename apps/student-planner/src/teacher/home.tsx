@@ -10,7 +10,7 @@ import type { IconName } from '../types';
 import { dayKey, DAYS, weekStart } from '../utils';
 import { addDays, dateForDay, lessonKey, lessonsOn, longDay, shortDay, startsAt } from './lessons';
 import type { TeacherRoutes } from './routes';
-import { remainingToGrade, useTeacher } from './store';
+import { remainingToGrade, useScopedTeacher, useTeacher } from './store';
 import type { Lesson } from './types';
 import { TeacherMaterials } from './materials';
 import { TeacherPage } from './ui';
@@ -41,9 +41,7 @@ function LessonRow({ lesson, last, status }: { lesson: Lesson; last?: boolean; s
 
 function TeacherToday() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
-  const { classes, plans, tasks } = useTeacher();
-  const materials = useTeacher((state) => state.materials) ?? [];
-  const events = useTeacher((state) => state.events) ?? [];
+  const { classes, plans, tasks, materials, events, semester } = useScopedTeacher();
   const profile = useTeacher((state) => state.profile);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -85,9 +83,12 @@ function TeacherToday() {
             <Text style={{ color: on, opacity: 0.85, fontSize: 10, fontWeight: '800', letterSpacing: 0.6 }}>THG {now.getMonth() + 1}</Text>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ color: on, opacity: 0.85, fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' }}>
-              {now.toLocaleDateString('vi-VN', { weekday: 'long' })} · Giáo viên
-            </Text>
+            <Pressable onPress={() => nav.navigate('TeacherSemesters')} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Text numberOfLines={1} style={{ color: on, opacity: 0.85, fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', flexShrink: 1 }}>
+                {now.toLocaleDateString('vi-VN', { weekday: 'long' })} · {semester?.name}
+              </Text>
+              <Icon name="chevron-forward" size={12} color={on} />
+            </Pressable>
             <Text style={{ color: on, fontSize: 22, fontWeight: '800', letterSpacing: -0.5, marginTop: 4 }}>
               {hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'}
             </Text>
@@ -262,8 +263,7 @@ function TeacherToday() {
 
 function TeacherSchedule() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
-  const plans = useTeacher((state) => state.plans);
-  const classes = useTeacher((state) => state.classes);
+  const { plans, classes } = useScopedTeacher();
   const [day, setDay] = useState(dayKey);
   const c = useColors();
   const s = useS();
@@ -302,7 +302,7 @@ function TeacherSchedule() {
 
 function TeacherClasses() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
-  const classes = useTeacher((state) => state.classes);
+  const { classes } = useScopedTeacher();
   const s = useS();
   const c = useColors();
   return (
@@ -334,7 +334,7 @@ function TeacherClasses() {
 
 function TeacherTasks() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
-  const { tasks, classes } = useTeacher();
+  const { tasks, classes } = useScopedTeacher();
   const [pendingOnly, setPendingOnly] = useState(false);
   const s = useS();
   const c = useColors();

@@ -6,6 +6,7 @@ export type TeachingClass = {
   id: string;
   name: string;
   subject: string;
+  semesterId?: string;
   grade?: string; // khối, VD "11"; bỏ trống thì lấy số đầu tên lớp
   learners: Learner[];
 };
@@ -58,6 +59,7 @@ export type GradingTask = {
 /** Giáo án / bài giảng: nội dung soạn trực tiếp và/hoặc tệp đính kèm (PDF, Word, slide...) */
 export type Material = {
   id: string;
+  semesterId?: string;
   classId?: string;
   grade?: string; // khối (dùng khi không gắn lớp cụ thể)
   subject?: string; // môn (dùng khi không gắn lớp cụ thể)
@@ -98,6 +100,7 @@ export type EventKind = keyof typeof EVENT_KINDS;
 /** Lịch công tác: coi thi, họp, sinh hoạt chuyên môn... */
 export type TeacherEvent = {
   id: string;
+  semesterId?: string;
   kind: EventKind;
   title: string;
   day: string;
@@ -107,3 +110,5 @@ export type TeacherEvent = {
   note: string;
   remind: boolean;
 };
+
+export type TeacherSemester = { id: string; name: string; archived?: boolean };

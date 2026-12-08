@@ -2,12 +2,12 @@ import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@r
 import { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { showAlert } from '../dialog';
-import { Button, Chip, Chips, Empty, ErrorText, Field, FormActions, Icon, IconBadge, Input, ListRow, Pill, Section, useColors, useS } from '../ui';
+import { Button, Chip, IconButton, Chips, Empty, ErrorText, Field, FormActions, Icon, IconBadge, Input, ListRow, Pill, Section, useColors, useS } from '../ui';
 import { dayKey } from '../utils';
 import { longDay } from './lessons';
 import { exportGradebook } from './report';
 import type { TeacherRoutes } from './routes';
-import { useTeacher } from './store';
+import { useScopedTeacher, useTeacher } from './store';
 import { averageOf, EVENT_KINDS, type EventKind, type GradeEntry } from './types';
 import { DayField, TeacherPage, TimeFields } from './ui';
 
@@ -100,7 +100,7 @@ export function TeacherGradebook() {
 // ───────────── Lịch công tác (coi thi, họp, sinh hoạt chuyên môn) ─────────────
 export function TeacherEvents() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
-  const events = useTeacher((state) => state.events) ?? [];
+  const { events } = useScopedTeacher();
   const s = useS();
   const c = useColors();
   const today = dayKey();
@@ -171,6 +171,77 @@ export function TeacherEventForm() {
       <ErrorText text={error} />
       <FormActions submitLabel={id ? 'Lưu thay đổi' : 'Thêm lịch công tác'} onSubmit={submit} onCancel={nav.goBack} />
       {id && <Button title="Xóa lịch công tác" variant="danger" onPress={remove} />}
+    </TeacherPage>
+  );
+}
+
+// ───────────── Học kỳ ─────────────
+export function TeacherSemesters() {
+  const { semesters, currentSemesterId, classes, materials, events, setSemester, addSemester, renameSemester, archiveSemester } = useTeacher();
+  const [name, setName] = useState('');
+  const [copy, setCopy] = useState(true);
+  const [editing, setEditing] = useState<string>();
+  const [draft, setDraft] = useState('');
+  const [error, setError] = useState('');
+  const s = useS();
+  const c = useColors();
+  const nav = useNavigation();
+  const cur = currentSemesterId;
+  const count = (list: { semesterId?: string }[], id: string) => list.filter((x) => (x.semesterId ?? cur) === id).length;
+  const sorted = [...semesters].sort((a, b) => Number(!!a.archived) - Number(!!b.archived));
+
+  const add = () => {
+    if (!name.trim()) return setError('Nhập tên học kỳ, ví dụ HK2 2026–2027.');
+    addSemester(name, copy);
+    setName(''); setError('');
+    nav.goBack();
+  };
+
+  return (
+    <TeacherPage>
+      <Text style={[s.sub, { marginBottom: 8 }]}>Lớp, giáo án và lịch công tác thuộc từng học kỳ. Lịch dạy, sổ dạy, điểm danh, sổ điểm và bài chấm đi theo lớp. Chọn học kỳ để xem và làm việc trong học kỳ đó.</Text>
+      {sorted.map((x, i) => {
+        const on = x.id === cur;
+        return (
+          <View key={x.id}>
+            <ListRow last={i === sorted.length - 1 && editing !== x.id} onPress={() => !on && setSemester(x.id)}>
+              <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: on ? c.primary : c.border, alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
+                {on && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: c.primary }} />}
+              </View>
+              <View style={{ flex: 1, minWidth: 0, opacity: x.archived ? 0.6 : 1 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <Text style={s.title}>{x.name}</Text>
+                  {on && <Pill text="Đang dùng" color={c.primary} />}
+                  {x.archived && <Pill text="Đã lưu trữ" color={c.muted} icon="archive-outline" />}
+                </View>
+                <Text style={s.sub}>{count(classes, x.id)} lớp · {count(materials ?? [], x.id)} giáo án · {count(events ?? [], x.id)} lịch công tác</Text>
+              </View>
+              <IconButton name="create-outline" accessibilityLabel={`Sửa ${x.name}`} onPress={() => { setEditing(editing === x.id ? undefined : x.id); setDraft(x.name); }} />
+            </ListRow>
+            {editing === x.id && (
+              <View style={{ paddingBottom: 10 }}>
+                <Input accessibilityLabel="Tên học kỳ" value={draft} onChangeText={setDraft} style={{ marginBottom: 8 }} />
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <View style={{ flex: 1 }}><Button title="Lưu tên" onPress={() => { if (draft.trim()) renameSemester(x.id, draft.trim()); setEditing(undefined); }} /></View>
+                  <View style={{ flex: 1 }}><Button variant="secondary" icon="archive-outline" title={x.archived ? 'Bỏ lưu trữ' : 'Lưu trữ'}
+                    onPress={() => { archiveSemester(x.id, !x.archived); setEditing(undefined); }} /></View>
+                </View>
+              </View>
+            )}
+          </View>
+        );
+      })}
+      <Section text="Thêm học kỳ mới" />
+      <Input accessibilityLabel="Tên học kỳ mới" placeholder="VD: HK2 2026–2027" value={name} onChangeText={setName} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: c.text, fontWeight: '600' }}>Chuyển lớp và học sinh sang học kỳ mới</Text>
+          <Text style={s.sub}>Sao chép danh sách lớp và học sinh đang học; lịch dạy, điểm và giáo án bắt đầu trống.</Text>
+        </View>
+        <Switch accessibilityLabel="Chuyển lớp sang học kỳ mới" value={copy} onValueChange={setCopy} trackColor={{ true: c.primary, false: c.chip }} />
+      </View>
+      <ErrorText text={error} />
+      <Button icon="add" title="Tạo và chuyển sang học kỳ mới" onPress={add} />
     </TeacherPage>
   );
 }
