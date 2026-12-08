@@ -1,6 +1,5 @@
 // Chạy sau `expo export -p web`: thêm manifest, biểu tượng, service worker và gắn vào dist/index.html để cài được như ứng dụng (PWA).
 import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
 const dist = new URL("../dist/", import.meta.url);
@@ -9,12 +8,8 @@ const web = app.web;
 if (!existsSync(new URL("index.html", dist))) throw new Error("Chưa có dist/index.html. Chạy `expo export -p web` trước.");
 
 await mkdir(new URL("icons/", dist), { recursive: true });
-// Biểu tượng 192 và 512 từ assets/icon.png (cần ImageMagick `convert`/`magick`, hoặc Python Pillow)
-const icon = new URL("../assets/icon.png", import.meta.url).pathname;
-for (const size of [192, 512]) {
-  const out = new URL(`icons/icon-${size}.png`, dist).pathname;
-  execFileSync("python3", ["-c", "import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGBA').resize((int(sys.argv[3]),)*2,Image.LANCZOS).save(sys.argv[2])", icon, out, String(size)]);
-}
+// Biểu tượng 192 và 512 đã tạo sẵn trong assets/pwa (không cần công cụ ảnh khi build)
+for (const size of [192, 512]) await copyFile(new URL(`../assets/pwa/icon-${size}.png`, import.meta.url), new URL(`icons/icon-${size}.png`, dist));
 await copyFile(new URL("../assets/icon.png", import.meta.url), new URL("icons/apple-touch-icon.png", dist));
 
 await writeFile(new URL("manifest.webmanifest", dist), JSON.stringify({
