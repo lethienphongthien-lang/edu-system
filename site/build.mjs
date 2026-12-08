@@ -134,7 +134,7 @@ const zoomLink = (src, title, alt, inner) => `<a class="zoom" href="${src}" data
 const shotFigure = (product, prefix, eager = false) => `<figure class="shot in">${zoomLink(prefix + imagePath(product), product.name, product.alt, img(prefix + imagePath(product), product.alt, eager))}<figcaption style="padding:0 14px 12px">${text(product.name)} · dữ liệu demo</figcaption></figure>`;
 
 function galleryGrid(shots, prefix) {
-  return `<div class="gallery">${shots.map((shot) => {
+  return `<div class="gallery${shots.length === 4 ? " four" : ""}">${shots.map((shot) => {
     const src = prefix + "assets/" + shot.file;
     const alt = shot.title + ". " + shot.caption;
     return `<figure>${zoomLink(src, shot.title, alt, img(src, alt))}<figcaption><b>${text(shot.title)}</b>${text(shot.caption)}</figcaption></figure>`;
