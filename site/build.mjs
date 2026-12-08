@@ -40,7 +40,7 @@ const icon = (name) => '<svg aria-hidden="true" width="24" height="24" viewBox="
 
 const allFaq = [...faq, ...moreFaq];
 const mailto = "mailto:" + contactEmail + "?subject=" + encodeURIComponent("Yêu cầu demo EduFactory");
-const navItems = [["van-de", "Vấn đề"], ["ung-dung", "Ứng dụng"], ["khach-hang", "Khách hàng"], ["trai-nghiem", "Demo"], ["trien-khai", "Triển khai"], ["so-sanh", "So sánh"], ["faq", "Hỏi đáp"]];
+const navItems = [["van-de", "Vấn đề"], ["ung-dung", "Ứng dụng"], ["khach-hang", "Khách hàng"], ["trien-khai", "Triển khai"], ["so-sanh", "So sánh"], ["faq", "Hỏi đáp"]];
 
 function brand(prefix) {
   return `<a class="brand" href="${prefix}" aria-label="Trang chủ EduFactory">${icon("brand")}<span>Edu<span>Factory</span></span></a>`;
@@ -165,32 +165,6 @@ function contact() {
 
 const dashboard = products.find((product) => product.id === "dashboard");
 
-const demo = `<section id="trai-nghiem" class="alt"><div class="wrap">
-  <h2>Thử một nghiệp vụ, xem dữ liệu đổi ở đâu</h2>
-  <p class="sub">Thao tác trên hồ sơ mẫu để thấy các ứng dụng đọc cùng dữ liệu. Bản mô phỏng chạy ngay trên trang và đặt lại khi tải lại.</p>
-  <div class="demo" data-demo>
-    <div>
-      <div class="reader"><span class="ava">GB</span><div><strong>Trần Gia Bình</strong><small>MA-0042 · Hồ sơ giả lập</small></div></div>
-      <div class="acts" aria-label="Thao tác mô phỏng">
-        <button class="act" type="button" disabled data-demo-action="move">${icon("people")}<span><strong data-move-label>Chuyển sang 10A2</strong><small>Cập nhật xếp lớp</small></span></button>
-        <button class="act" type="button" disabled data-demo-action="checkout">${icon("book")}<span><strong data-loan-label>Lập phiếu mượn</strong><small data-loan-hint>Mượn một bản sao từ kho</small></span></button>
-      </div>
-      <button class="reset" type="button" disabled data-demo-action="reset">Đặt lại dữ liệu demo</button>
-      <noscript><p class="small">Bật JavaScript để thử các thao tác trên hồ sơ mẫu.</p></noscript>
-    </div>
-    <div>
-      <div class="dhead"><h3>Dữ liệu trong bốn ứng dụng</h3><span class="small">Trường THPT Minh An · Demo</span></div>
-      <div class="dgrid">
-        <article><b>${icon("school")} EduConnect</b><strong data-demo-class>10A1</strong><span>Lớp hiện tại</span></article>
-        <article><b>${icon("people")} Cổng Đoàn</b><strong data-demo-chapter>10A1</strong><span>Chi đoàn hiện tại</span></article>
-        <article><b>${icon("book")} Thư viện</b><strong data-demo-reader>10A1</strong><span data-demo-loan>Chưa có phiếu đang mượn của bạn đọc</span></article>
-        <article><b>${icon("chart")} Dashboard</b><strong data-demo-active>9 phiếu</strong><span>Đang mở trên toàn trường demo</span></article>
-      </div>
-      <p class="status" data-demo-status role="status">Hồ sơ mẫu đang ở lớp 10A1.</p>
-    </div>
-  </div>
-</div></section>`;
-
 const appBlocks = products.map((product, i) => `<div class="split${i % 2 ? " rev" : ""}" id="app-${product.id}">
     <div class="t">
       <span class="tag">${text(product.audience)}</span>
@@ -206,7 +180,7 @@ const home = `
 <div class="hero"><div class="wrap">
   <h1>Phần mềm quản lý trường học <em>liên thông từ một Danh bạ học sinh chung</em></h1>
   <p class="lead">EduFactory gồm bốn ứng dụng: EduConnect cho giáo vụ, Cổng Đoàn, Thư viện và Dashboard lãnh đạo. Cả bốn đọc chung hồ sơ học sinh và xếp lớp, đăng nhập một lần, phân quyền theo vai trò.</p>
-  <div class="cta"><a class="btn" href="#trai-nghiem">Thử demo tương tác</a><a class="btn ghost" href="./anh-demo/">Xem ${galleryCount} ảnh demo</a></div>
+  <div class="cta"><a class="btn" href="#lien-he">Đăng ký demo</a><a class="btn ghost" href="./anh-demo/">Xem ${galleryCount} ảnh demo</a></div>
   <p class="small">Mọi ảnh và số liệu trên trang là dữ liệu giả lập của một trường THPT mẫu.</p>
   <div class="strip">
     <div><b>4 ứng dụng</b>Giáo vụ, Đoàn, Thư viện, Ban giám hiệu</div>
@@ -242,7 +216,6 @@ const home = `
     <dl><dt>EduFactory giúp</dt><dd>${text(a.help)}</dd><dt>Xem thêm</dt><dd><a href="./${a.href}">${text(a.link)}</a></dd></dl></div>`).join("\n")}
 </div></section>
 
-${demo}
 
 <section id="trien-khai"><div class="wrap">
   <h2>Triển khai theo nhu cầu của trường</h2>
@@ -295,7 +268,7 @@ for (const product of products) {
     <nav class="crumbs" aria-label="Đường dẫn"><a href="../">Trang chủ</a> / <a href="../#ung-dung">Ứng dụng</a> / <span aria-current="page">${text(product.name)}</span></nav>
     <span class="tag">${text(product.audience)}</span>
     <h1>${text(product.name)}</h1><p class="lead">${text(product.detail)}</p>
-    <div class="cta"><a class="btn" href="../#lien-he">Đăng ký demo</a><a class="btn ghost" href="../#trai-nghiem">Thử demo tương tác</a></div>
+    <div class="cta"><a class="btn" href="../#lien-he">Đăng ký demo</a><a class="btn ghost" href="../anh-demo/">Xem ảnh demo</a></div>
     <figure class="shot">${zoomLink("../" + imagePath(product), product.name, product.alt, img("../" + imagePath(product), product.alt, true))}</figure>
   </div></div>
   <section><div class="wrap"><h2>Nghiệp vụ chính</h2><div class="grid" style="margin-top:20px">
@@ -350,7 +323,6 @@ const showcasePages = [
           ["Cổng Đoàn đọc lớp mới", "Học sinh xuất hiện ở chi đoàn 10A2. Tình trạng đoàn viên và lịch sử hoạt động vẫn gắn với hồ sơ."],
           ["Thư viện tiếp tục mượn trả", "Thủ thư tra bằng mã bạn đọc cũ. Khi lập phiếu mượn, Dashboard tính phiếu mới vào số phiếu đang mở."],
         ])}
-        <p style="margin-top:22px"><a class="btn" href="../#trai-nghiem">Tự thử chuyển lớp và lập phiếu mượn</a></p>
       </div></section>
       <section><div class="wrap"><h2>Đối chiếu với các hệ thống quen thuộc</h2><p class="sub">Các tài liệu chính thức bên dưới mô tả nhóm nghiệp vụ của từng hệ thống. Phần EduFactory nêu luồng có thể xem trong bản demo.</p>
         <div class="compare">${comparisons.map((item) => `<div class="card"><h3>${text(item.name)}</h3><dl><dt>Phạm vi theo tài liệu chính thức</dt><dd>${text(item.focus)} <a href="${text(item.source)}" rel="noopener">${text(item.sourceName)}</a></dd><dt>Luồng EduFactory trình diễn</dt><dd>${text(item.fit)}</dd></dl></div>`).join("\n")}</div>

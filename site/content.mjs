@@ -80,7 +80,7 @@ export const deploymentModes = [
       "Cấp quyền theo vai trò trên từng ứng dụng.",
       "Dashboard đọc dữ liệu từ các nghiệp vụ đang vận hành.",
     ],
-    href: "#trai-nghiem",
+    href: "#giai-phap",
     link: "Xem cách các ứng dụng liên thông",
   },
   {
@@ -190,8 +190,8 @@ export const differences = [
     icon: "school",
     title: "Xếp lớp là dữ liệu chung",
     description: "EduConnect ghi xếp lớp theo năm học. Cổng Đoàn dùng lớp hiện tại để xác định chi đoàn, Thư viện dùng mã học sinh để tra bạn đọc. Khi học sinh chuyển lớp, lịch sử hoạt động Đoàn và phiếu mượn giữ liên kết với hồ sơ đó.",
-    proof: "Xem tình huống chuyển 10A1 sang 10A2",
-    href: "#trai-nghiem",
+    proof: "Xem cách các ứng dụng dùng chung dữ liệu",
+    href: "#giai-phap",
   },
   {
     icon: "chart",
