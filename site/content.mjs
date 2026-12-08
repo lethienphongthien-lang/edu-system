@@ -263,6 +263,8 @@ export const audiences = [
     help: "Thư viện lưu ISBN, ký hiệu DDC, vị trí kệ; bạn đọc liên thông bằng mã học sinh hoặc chạy độc lập với tài khoản riêng.", href: "thu-vien/", link: "Xem Thư viện" },
   { tag: "Ban giám hiệu", title: "Theo dõi lớp học, chuyên cần, Đoàn và thư viện", need: "Có bức tranh toàn trường theo năm học mà không phải chờ từng bộ phận tổng hợp.",
     help: "Dashboard lãnh đạo đọc dữ liệu từ các nghiệp vụ đang vận hành và cho xuất CSV ở các báo cáo hỗ trợ.", href: "dashboard/", link: "Xem Dashboard" },
+  { tag: "Học sinh", title: "Quản lý việc học hằng ngày ngay trên điện thoại", need: "Biết hôm nay học tiết nào, bài tập nào sắp đến hạn, khi nào thi và điểm số đang ở mức nào mà không phải ghi nhớ rải rác.",
+    help: "Student Planner gom thời khóa biểu, bài tập, lịch thi, điểm theo hệ số 1, 2, 3 và Pomodoro vào một ứng dụng. Cài được như app, dữ liệu lưu ngay trên máy của học sinh.", href: "student-planner/", link: "Xem Student Planner" },
 ];
 
 export const team = [

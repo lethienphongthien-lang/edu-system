@@ -219,7 +219,7 @@ const home = `
 
 <section class="alt" id="khach-hang"><div class="wrap">
   <h2>Dành cho ai?</h2>
-  <p class="sub">EduFactory hướng tới bốn nhóm người dùng trong nhà trường, mỗi nhóm có nhu cầu và cách dùng riêng.</p>
+  <p class="sub">EduFactory hướng tới năm nhóm người dùng trong nhà trường, mỗi nhóm có nhu cầu và cách dùng riêng.</p>
   ${audiences.map((a) => `<div class="card seg"><div><span class="tag">${text(a.tag)}</span><h3>${text(a.title)}</h3><p>${text(a.need)}</p></div>
     <dl><dt>EduFactory giúp</dt><dd>${text(a.help)}</dd><dt>Xem thêm</dt><dd><a href="./${a.href}">${text(a.link)}</a></dd></dl></div>`).join("\n")}
 </div></section>
