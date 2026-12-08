@@ -137,3 +137,12 @@ src/
 ## Giấy phép
 
 MIT, xem [LICENSE](LICENSE).
+
+## Bản web cài được (PWA)
+
+```bash
+npm run build:web     # expo export -p web, rồi scripts/pwa.mjs thêm manifest, biểu tượng và service worker vào dist/
+npm run serve:web     # xem thử ở http://localhost:8092
+```
+
+Đưa thư mục `dist/` lên bất kỳ hosting tĩnh nào có HTTPS đặt ở gốc tên miền (Vercel, Netlify, Cloudflare Pages, GitHub Pages bản tên miền riêng). Mở bằng Chrome hoặc Safari rồi chọn "Cài đặt ứng dụng" / "Thêm vào Màn hình chính". Sau lần mở đầu tiên app mở được cả khi mất mạng. Dữ liệu vẫn lưu trên trình duyệt của thiết bị. Trên web, thông báo nhắc lịch không hoạt động.

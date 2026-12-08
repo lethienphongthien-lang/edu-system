@@ -24,7 +24,16 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "Student Planner",
+      "shortName": "Planner",
+      "description": "Trợ lý học tập cho học sinh: thời khóa biểu, bài tập, lịch thi, điểm số",
+      "lang": "vi",
+      "themeColor": "#2447F5",
+      "backgroundColor": "#ffffff",
+      "display": "standalone"
     },
     "plugins": [
       "@react-native-community/datetimepicker",
