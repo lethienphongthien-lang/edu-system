@@ -3,8 +3,8 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNavigationContainerRef, DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import { Platform } from 'react-native';
-import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, View } from 'react-native';
+import { useEffect, useRef } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import CalendarScreen from './src/screens/CalendarScreen';
 import DeadlineScreen from './src/screens/DeadlineScreen';
@@ -33,6 +33,15 @@ import ProfileForm from './src/screens/forms/ProfileForm';
 import SemesterForm from './src/screens/forms/SemesterForm';
 import { profileComplete, useStore } from './src/store';
 import { startSummaryScheduler } from './src/summary';
+import { useHydrated, useMode } from './src/mode';
+import { ModeSetup } from './src/mode-choice';
+import { TeacherClassDetail, TeacherLessonDetail, TeacherTaskDetail } from './src/teacher/details';
+import { TeacherClassForm, TeacherLessonForm, TeacherReviewForm, TeacherTaskForm } from './src/teacher/forms';
+import { TeacherTabs } from './src/teacher/home';
+import { TeacherEventForm, TeacherEvents, TeacherGradebook, TeacherProfileForm } from './src/teacher/extras';
+import { TeacherMaterialDetail, TeacherMaterialForm } from './src/teacher/materials';
+import { startTeacherReminders } from './src/teacher/reminders';
+import { useTeacher } from './src/teacher/store';
 import type { IconName } from './src/types';
 import { useColors } from './src/ui';
 
@@ -75,62 +84,89 @@ function Tabs() {
   );
 }
 
-function useHydrated() {
-  const [done, setDone] = useState(useStore.persist.hasHydrated());
-  useEffect(() => {
-    const off = useStore.persist.onFinishHydration(() => setDone(true));
-    setDone(useStore.persist.hasHydrated());
-    return off;
-  }, []);
-  return done;
-}
-
 export default function App() {
   const c = useColors();
-  const hydrated = useHydrated();
-  const [ready, setReady] = useState(false);
+  const studentReady = useHydrated(useStore.persist);
+  const teacherReady = useHydrated(useTeacher.persist);
+  const modeReady = useHydrated(useMode.persist);
+  const savedMode = useMode((state) => state.mode);
+  const setMode = useMode((state) => state.setMode);
+  const hasStudentData = useStore((state) => Object.values(state.profile).some(Boolean) || state.semesters.length > 1 ||
+    !!(state.subjects.length || state.classes.length || state.notes.length || state.deadlines.length || state.exams.length ||
+      state.attendance.length || Object.keys(state.focus).length));
+  const mode = savedMode ?? (hasStudentData ? 'student' : null);
   const prompted = useRef(false);
 
-  // Hẹn thông báo tóm tắt buổi sáng và tự hẹn lại khi dữ liệu đổi
-  useEffect(() => startSummaryScheduler(), []);
+  useEffect(() => { if (studentReady) return startSummaryScheduler(); }, [studentReady]);
+  useEffect(() => { if (teacherReady) return startTeacherReminders(); }, [teacherReady]);
   useEffect(() => { loadApiKey(); }, []);
 
-  // Mở app mà chưa lưu hồ sơ (trường, lớp) thì nhắc điền, mỗi lần mở app một lần
   useEffect(() => {
-    if (hydrated && ready && !prompted.current && !profileComplete(useStore.getState().profile)) {
+    if (studentReady && modeReady && !savedMode && hasStudentData) setMode('student');
+  }, [studentReady, modeReady, savedMode, hasStudentData, setMode]);
+
+  const promptProfile = () => {
+    if (mode === 'student' && !prompted.current && !profileComplete(useStore.getState().profile)) {
       prompted.current = true;
       navRef.navigate('Profile');
     }
-  }, [hydrated, ready]);
+  };
 
   const base = c.dark ? DarkTheme : DefaultTheme;
   const theme = { ...base, colors: { ...base.colors, primary: c.primary, background: c.bg, card: c.bg, text: c.text, border: c.border } };
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={theme} ref={navRef} onReady={() => setReady(true)}>
-        <Stack.Navigator screenOptions={{ headerShadowVisible: false, headerTitleStyle: { fontWeight: '800' } }}>
-          <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
-          <Stack.Screen name="Lịch" component={CalendarScreen} options={{ title: 'Lịch tháng' }} />
-          <Stack.Screen name="Cài đặt" component={SettingsScreen} />
- <Stack.Screen name="ExamList" component={ExamListScreen} options={{ title: 'Lịch thi' }} />
-          <Stack.Screen name="ExamDetail" component={ExamDetail} options={{ title: 'Chi tiết kỳ thi' }} />
-          <Stack.Screen name="ExamForm" component={ExamForm} options={form('kỳ thi')} />
-          <Stack.Screen name="Quiz" component={QuizScreen} options={{ title: 'Ôn tập' }} />
-          <Stack.Screen name="WeeklyReview" component={WeeklyReviewScreen} options={{ title: 'Tổng kết tuần' }} />
-          <Stack.Screen name="SemesterList" component={SemesterListScreen} options={{ title: 'Học kỳ' }} />
-          <Stack.Screen name="SemesterForm" component={SemesterForm} options={form('học kỳ')} />
-          <Stack.Screen name="Profile" component={ProfileForm} options={{ title: 'Hồ sơ học sinh', presentation: 'modal' }} />
-          <Stack.Screen name="SubjectList" component={SubjectListScreen} options={{ title: 'Môn học & điểm' }} />
-          <Stack.Screen name="SubjectDetail" component={SubjectDetail} options={{ title: 'Chi tiết môn học' }} />
-          <Stack.Screen name="SubjectForm" component={SubjectForm} options={form('môn học')} />
-          <Stack.Screen name="ClassDetail" component={ClassDetail} options={{ title: 'Chi tiết tiết học' }} />
-          <Stack.Screen name="ClassForm" component={ClassForm} options={form('tiết học')} />
-          <Stack.Screen name="DeadlineDetail" component={DeadlineDetail} options={{ title: 'Chi tiết bài tập' }} />
-          <Stack.Screen name="DeadlineForm" component={DeadlineForm} options={form('bài tập')} />
-          <Stack.Screen name="NoteDetail" component={NoteDetail} options={{ title: 'Ghi chú' }} />
-          <Stack.Screen name="NoteForm" component={NoteForm} options={form('ghi chú')} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      {!studentReady || !teacherReady || !modeReady ? (
+        <View style={{ flex: 1, justifyContent: 'center', backgroundColor: c.bg }}><ActivityIndicator color={c.primary} /></View>
+      ) : !mode ? <ModeSetup /> : (
+        <NavigationContainer key={mode} theme={theme} ref={navRef} onReady={promptProfile}>
+          <Stack.Navigator screenOptions={{ headerShadowVisible: false, headerTitleStyle: { fontWeight: '800' } }}>
+            {mode === 'teacher' ? (
+              <Stack.Group>
+                <Stack.Screen name="TeacherMain" component={TeacherTabs} options={{ headerShown: false }} />
+                <Stack.Screen name="TeacherClass" component={TeacherClassDetail} options={{ title: 'Chi tiết lớp' }} />
+                <Stack.Screen name="TeacherClassForm" component={TeacherClassForm} options={form('lớp dạy')} />
+                <Stack.Screen name="TeacherLesson" component={TeacherLessonDetail} options={{ title: 'Sổ dạy & điểm danh' }} />
+                <Stack.Screen name="TeacherLessonForm" component={TeacherLessonForm} options={({ route }) => ({
+                  title: (route.params as { planId?: string } | undefined)?.planId ? 'Đổi lịch buổi dạy' : 'Thêm tiết dạy', presentation: 'modal',
+                })} />
+                <Stack.Screen name="TeacherTask" component={TeacherTaskDetail} options={{ title: 'Theo dõi bài nộp' }} />
+                <Stack.Screen name="TeacherTaskForm" component={TeacherTaskForm} options={form('bài cần theo dõi')} />
+                <Stack.Screen name="TeacherMaterial" component={TeacherMaterialDetail} options={{ title: 'Giáo án' }} />
+                <Stack.Screen name="TeacherMaterialForm" component={TeacherMaterialForm} options={form('giáo án')} />
+                <Stack.Screen name="TeacherGradebook" component={TeacherGradebook} options={{ title: 'Sổ điểm' }} />
+                <Stack.Screen name="TeacherEvents" component={TeacherEvents} options={{ title: 'Lịch công tác' }} />
+                <Stack.Screen name="TeacherEventForm" component={TeacherEventForm} options={form('lịch công tác')} />
+                <Stack.Screen name="TeacherProfile" component={TeacherProfileForm} options={{ title: 'Hồ sơ giáo viên', presentation: 'modal' }} />
+                <Stack.Screen name="TeacherReview" component={TeacherReviewForm} options={{ title: 'Kết quả bài làm', presentation: 'modal' }} />
+              </Stack.Group>
+            ) : (
+              <Stack.Group>
+                <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
+                <Stack.Screen name="Lịch" component={CalendarScreen} options={{ title: 'Lịch tháng' }} />
+                <Stack.Screen name="ExamList" component={ExamListScreen} options={{ title: 'Lịch thi' }} />
+                <Stack.Screen name="ExamDetail" component={ExamDetail} options={{ title: 'Chi tiết kỳ thi' }} />
+                <Stack.Screen name="ExamForm" component={ExamForm} options={form('kỳ thi')} />
+                <Stack.Screen name="Quiz" component={QuizScreen} options={{ title: 'Ôn tập' }} />
+                <Stack.Screen name="WeeklyReview" component={WeeklyReviewScreen} options={{ title: 'Tổng kết tuần' }} />
+                <Stack.Screen name="SemesterList" component={SemesterListScreen} options={{ title: 'Học kỳ' }} />
+                <Stack.Screen name="SemesterForm" component={SemesterForm} options={form('học kỳ')} />
+                <Stack.Screen name="Profile" component={ProfileForm} options={{ title: 'Hồ sơ học sinh', presentation: 'modal' }} />
+                <Stack.Screen name="SubjectList" component={SubjectListScreen} options={{ title: 'Môn học & điểm' }} />
+                <Stack.Screen name="SubjectDetail" component={SubjectDetail} options={{ title: 'Chi tiết môn học' }} />
+                <Stack.Screen name="SubjectForm" component={SubjectForm} options={form('môn học')} />
+                <Stack.Screen name="ClassDetail" component={ClassDetail} options={{ title: 'Chi tiết tiết học' }} />
+                <Stack.Screen name="ClassForm" component={ClassForm} options={form('tiết học')} />
+                <Stack.Screen name="DeadlineDetail" component={DeadlineDetail} options={{ title: 'Chi tiết bài tập' }} />
+                <Stack.Screen name="DeadlineForm" component={DeadlineForm} options={form('bài tập')} />
+                <Stack.Screen name="NoteDetail" component={NoteDetail} options={{ title: 'Ghi chú' }} />
+                <Stack.Screen name="NoteForm" component={NoteForm} options={form('ghi chú')} />
+              </Stack.Group>
+            )}
+            <Stack.Screen name="Cài đặt" component={SettingsScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      )}
       <StatusBar style={c.dark ? 'light' : 'dark'} />
     </SafeAreaProvider>
   );

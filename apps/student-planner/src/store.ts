@@ -365,7 +365,7 @@ export const useStore = create<State>()(
           } catch {
             return 'Dữ liệu không phải JSON hợp lệ';
           }
-          if (d?.app !== 'student-planner') return 'Đây không phải bản sao lưu của Student Planner';
+          if (d?.app !== 'student-planner') return 'Đây không phải bản sao lưu của Planner';
           await Promise.all([...get().classes, ...get().deadlines].map((x) => cancelNotif(x.notifId)));
           await Promise.all(get().exams.flatMap((x) => x.notifIds ?? []).map(cancelNotif));
           const n = normalizeData(d);

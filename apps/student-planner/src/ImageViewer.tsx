@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { StoredImage } from './StoredImage';
 import { FlatList, Image, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './ui';
@@ -23,7 +24,7 @@ export function ImageViewer({ images, index, onClose }: { images: string[]; inde
           showsHorizontalScrollIndicator={false}
           renderItem={({ item }) => (
             <Pressable onPress={onClose} style={{ width, height, justifyContent: 'center' }}>
-              <Image source={{ uri: item }} style={{ width, height: height * 0.8 }} resizeMode="contain" />
+              <StoredImage uri={item} style={{ width, height: height * 0.8 }} resizeMode="contain" />
             </Pressable>
           )}
         />

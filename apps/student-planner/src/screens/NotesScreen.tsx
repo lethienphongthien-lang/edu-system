@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+import { StoredImage } from '../StoredImage';
 import { useState } from 'react';
 import { FlatList, Image, Text, View } from 'react-native';
 import { useScoped } from '../store';
@@ -71,7 +72,7 @@ export default function NotesScreen() {
                   )}
                 </View>
               </View>
-              {item.images.length > 0 && <Image source={{ uri: item.images[0] }} style={{ width: 56, height: 56, borderRadius: 8, marginLeft: 12, backgroundColor: c.chip }} />}
+              {item.images.length > 0 && <StoredImage uri={item.images[0]} style={{ width: 56, height: 56, borderRadius: 8, marginLeft: 12, backgroundColor: c.chip }} />}
             </ListRow>
           );
         }}

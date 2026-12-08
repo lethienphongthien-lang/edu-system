@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import type { NoteFile } from './types';
+import { deleteBlob, isStored, resolveUri, saveBlob } from './webblob';
 
 const DIR = (FileSystem.documentDirectory ?? '') + 'note-images/';
 
@@ -15,7 +16,7 @@ export async function pickImage(source: 'camera' | 'library'): Promise<{ uri?: s
   const res = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (res.canceled || !res.assets?.[0]) return {};
   const uri = res.assets[0].uri;
-  if (Platform.OS === 'web') return { uri }; // web: giữ nguyên (data URI)
+  if (Platform.OS === 'web') return { uri: await saveBlob(await (await fetch(uri)).blob()) }; // web: lưu vào IndexedDB, giữ được sau khi tải lại trang
   await FileSystem.makeDirectoryAsync(DIR, { intermediates: true }).catch(() => {});
   const dest = DIR + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.jpg';
   await FileSystem.copyAsync({ from: uri, to: dest });
@@ -23,24 +24,14 @@ export async function pickImage(source: 'camera' | 'library'): Promise<{ uri?: s
 }
 
 export async function deleteImage(uri: string) {
-  if (Platform.OS === 'web' || !uri.startsWith(DIR)) return;
+  if (Platform.OS === 'web') { if (isStored(uri)) await deleteBlob(uri); return; }
+  if (!uri.startsWith(DIR)) return;
   await FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => {});
 }
 
 const FILE_DIR = (FileSystem.documentDirectory ?? '') + 'note-files/';
-// Web lưu tệp dạng nhúng trong bộ nhớ trình duyệt nên giới hạn nhỏ hơn nhiều
-const MAX_BYTES = Platform.OS === 'web' ? 1.5 * 1024 * 1024 : 50 * 1024 * 1024;
-export const MAX_FILE_LABEL = Platform.OS === 'web' ? '1,5 MB' : '50 MB';
-
-const blobToDataUrl = async (uri: string) => {
-  const blob = await (await fetch(uri)).blob();
-  return new Promise<string>((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result));
-    r.onerror = () => reject(r.error);
-    r.readAsDataURL(blob);
-  });
-};
+const MAX_BYTES = 50 * 1024 * 1024;
+export const MAX_FILE_LABEL = '50 MB';
 
 /** Chọn một tệp bất kỳ và lưu bền vào bộ nhớ của app; `tooBig` nếu vượt giới hạn dung lượng */
 export async function pickFile(): Promise<{ file?: NoteFile; tooBig?: boolean }> {
@@ -50,8 +41,9 @@ export async function pickFile(): Promise<{ file?: NoteFile; tooBig?: boolean }>
   if (a.size && a.size > MAX_BYTES) return { tooBig: true };
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   if (Platform.OS === 'web') {
-    const uri = a.uri.startsWith('blob:') ? await blobToDataUrl(a.uri) : a.uri;
-    return { file: { id, name: a.name, uri, size: a.size, mime: a.mimeType } };
+    const blob = await (await fetch(a.uri)).blob();
+    if (blob.size > MAX_BYTES) return { tooBig: true };
+    return { file: { id, name: a.name, uri: await saveBlob(blob), size: a.size ?? blob.size, mime: a.mimeType } };
   }
   await FileSystem.makeDirectoryAsync(FILE_DIR, { intermediates: true }).catch(() => {});
   const ext = a.name.includes('.') ? a.name.slice(a.name.lastIndexOf('.')) : '';
@@ -64,7 +56,7 @@ export async function pickFile(): Promise<{ file?: NoteFile; tooBig?: boolean }>
 export async function openFile(f: NoteFile) {
   if (Platform.OS === 'web') {
     const link = document.createElement('a');
-    link.href = f.uri;
+    link.href = await resolveUri(f.uri);
     link.download = f.name;
     link.click();
     return;
@@ -74,6 +66,7 @@ export async function openFile(f: NoteFile) {
 }
 
 export async function deleteFile(f: NoteFile) {
-  if (Platform.OS === 'web' || !f.uri.startsWith(FILE_DIR)) return;
+  if (Platform.OS === 'web') { if (isStored(f.uri)) await deleteBlob(f.uri); return; }
+  if (!f.uri.startsWith(FILE_DIR)) return;
   await FileSystem.deleteAsync(f.uri, { idempotent: true }).catch(() => {});
 }

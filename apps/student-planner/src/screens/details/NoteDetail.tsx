@@ -1,4 +1,5 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { StoredImage } from '../../StoredImage';
 import { useLayoutEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { describeAiError, makeQuiz, summarizeNote, useAiKey } from '../../ai';
@@ -84,7 +85,7 @@ export default function NoteDetail() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {n.images.map((u, i) => (
               <Pressable key={u} onPress={() => setViewer(i)} style={{ width: '31.5%', aspectRatio: 1 }}>
-                <Image source={{ uri: u }} style={{ flex: 1, borderRadius: 8, backgroundColor: c.chip }} />
+                <StoredImage uri={u} style={{ flex: 1, borderRadius: 8, backgroundColor: c.chip }} />
               </Pressable>
             ))}
           </View>

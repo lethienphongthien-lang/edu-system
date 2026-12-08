@@ -1,10 +1,17 @@
-# Student Planner
+# Planner
 
-<p align="center"><img src="assets/logo.png" width="120" alt="Student Planner" /></p>
+<p align="center"><img src="assets/logo.png" width="120" alt="Planner" /></p>
 
-Ứng dụng trợ lý học tập cho **học sinh THPT** viết bằng **React Native (Expo)**: lưu thời khóa biểu, nhắc lịch học, quản lý bài tập, ghi chú bài học, Pomodoro và tự tính điểm trung bình theo hệ số 1·2·3. Giao diện tiếng Việt, hỗ trợ chế độ sáng/tối, dữ liệu lưu ngay trên thiết bị.
+Ứng dụng **React Native (Expo)** cho học sinh và giáo viên. Lần đầu mở app, bạn chọn **Học sinh** hoặc **Giáo viên**. Có thể chuyển lại trong **Cài đặt → Chế độ sử dụng**. Dữ liệu của mỗi chế độ được lưu riêng trên thiết bị.
 
-## Tính năng
+## Chế độ giáo viên
+
+- Lịch dạy theo tuần, xếp tiết một lần hoặc lặp hằng tuần, đổi ngày giờ hoặc phòng cho từng buổi và bật nhắc trước giờ dạy trên điện thoại.
+- Danh sách lớp, nhập nhiều tên học sinh cùng lúc, điểm danh có mặt, vắng, có phép và đi muộn.
+- Sổ dạy học theo buổi, xem nội dung tiết trước và ghi việc cần làm cho tiết sau.
+- Theo dõi bài chưa nộp, đã nộp và đã chấm. Lưu điểm và nhận xét, xuất báo cáo lớp dạng CSV để mở bằng Excel.
+
+## Chế độ học sinh
 
 **Hôm nay**
 - Tổng quan trong ngày: tiết đang học / sắp học (kèm đếm ngược), bài tập cần chú ý, thời gian tập trung.

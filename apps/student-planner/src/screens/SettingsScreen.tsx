@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import Constants from 'expo-constants';
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Share, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Platform, Pressable, ScrollView, Share, Switch, Text, View } from 'react-native';
 import { AI_MODELS, clearApiKey, describeAiError, maskKey, saveApiKey, testConnection, useAiKey } from '../ai';
 import { showAlert } from '../dialog';
 import { useNavigation } from '@react-navigation/native';
 import { DateTimeField } from '../DateTimeField';
+import { useMode } from '../mode';
+import { ModeOptions } from '../mode-choice';
 import { sendTestSummary } from '../summary';
 import { defaultSettings, profileComplete, useStore } from '../store';
 import { fromHHMM, toHHMM } from '../utils';
 import type { IconName } from '../types';
-import { notifyNow } from '../notifications';
+import { ensurePermission, notifyNow } from '../notifications';
+import { useTeacher } from '../teacher/store';
+import { exportBackup, pickBackupText, restoreBackup } from '../teacher/backup';
 import { confirm, Icon, Input, Button, Segmented, useColors, useS } from '../ui';
 
 /** Nhóm cài đặt: tiêu đề nhỏ + khung phẳng chứa các hàng */
@@ -62,7 +66,92 @@ function Stepper({ value, min, max, step = 1, unit, onChange }: { value: number;
   );
 }
 
+function ModeSettings() {
+  const { mode, setMode } = useMode();
+  return (
+    <Group title="Chế độ sử dụng">
+      <View style={{ padding: 12 }}>
+        <ModeOptions value={mode} onChange={(next) => {
+          if (next === mode) return;
+          showAlert(`Chuyển sang chế độ ${next === 'teacher' ? 'Giáo viên' : 'Học sinh'}?`, 'Dữ liệu của cả hai chế độ đều được giữ nguyên.',
+            [{ text: 'Hủy', style: 'cancel' }, { text: 'Chuyển', onPress: () => setMode(next) }]);
+        }} />
+      </View>
+    </Group>
+  );
+}
+
+function TeacherSettings() {
+  const theme = useStore((state) => state.settings.theme);
+  const setSettings = useStore((state) => state.setSettings);
+  const reminders = useTeacher((state) => state.reminders);
+  const profile = useTeacher((state) => state.profile);
+  const nav = useNavigation<any>();
+  const setReminders = useTeacher((state) => state.setReminders);
+  const s = useS();
+  const c = useColors();
+
+  const toggleReminders = async (enabled: boolean) => {
+    try {
+      if (enabled && !(await ensurePermission())) {
+        showAlert('Chưa bật nhắc lịch dạy', 'Hãy cho phép thông báo trong cài đặt của điện thoại.');
+        return;
+      }
+      setReminders(enabled);
+    } catch {
+      showAlert('Chưa bật được thông báo', 'Vui lòng thử lại trên thiết bị hỗ trợ nhắc lịch.');
+    }
+  };
+
+  return (
+    <ScrollView style={s.screen} contentContainerStyle={s.pad}>
+      <ModeSettings />
+      <Group title="Hồ sơ">
+        <Row icon="person-circle-outline" label={profile?.name || 'Hồ sơ giáo viên'} last
+          hint={[profile?.school, profile?.department].filter(Boolean).join(' · ') || 'Tên, trường, tổ bộ môn'}
+          onPress={() => nav.navigate('TeacherProfile')} right={<Icon name="chevron-forward" size={18} color={c.muted} />} />
+      </Group>
+      <Group title="Giao diện">
+        <View style={{ padding: 12 }}>
+          <Segmented value={theme} onChange={(value) => setSettings({ theme: value })}
+            options={[{ key: 'system', label: 'Hệ thống' }, { key: 'light', label: 'Sáng' }, { key: 'dark', label: 'Tối' }]} />
+        </View>
+      </Group>
+      <Group title="Sao lưu & khôi phục">
+        <Row icon="share-outline" label="Xuất bản sao lưu" hint="Lưu lớp, sổ dạy, điểm, giáo án, lịch công tác ra tệp JSON"
+          onPress={() => exportBackup().catch(() => showAlert('Không xuất được bản sao lưu', 'Kiểm tra khả năng chia sẻ tệp của thiết bị và thử lại.'))} />
+        <Row icon="cloud-download-outline" label="Khôi phục từ tệp sao lưu" last
+          hint="Thay toàn bộ dữ liệu giáo viên hiện tại"
+          onPress={() => showAlert('Khôi phục dữ liệu?', 'Dữ liệu giáo viên hiện tại sẽ bị thay bằng nội dung trong tệp.', [
+            { text: 'Hủy', style: 'cancel' },
+            { text: 'Chọn tệp', style: 'destructive', onPress: async () => {
+              try {
+                const text = await pickBackupText();
+                if (text === undefined) return;
+                const err = restoreBackup(text);
+                showAlert(err ? 'Không khôi phục được' : 'Đã khôi phục', err ?? 'Dữ liệu giáo viên đã được nạp lại từ tệp sao lưu.');
+              } catch { showAlert('Không đọc được tệp', 'Hãy chọn đúng tệp .json đã xuất từ ứng dụng.'); }
+            } },
+          ])} />
+      </Group>
+      <Text style={[s.sub, { marginBottom: 18 }]}>Tệp đính kèm giáo án trên điện thoại không nằm trong bản sao lưu; trên web, ảnh và tệp đính kèm cũng không nằm trong bản sao lưu.</Text>
+      <Group title="Lịch dạy">
+        <Row icon="notifications-outline" label="Nhắc trước tiết dạy" last
+          hint={Platform.OS === 'web' ? 'Có trên ứng dụng Android và iOS' : 'Nhắc trước giờ dạy 15 phút, lịch công tác 1 giờ'}
+          right={<Switch accessibilityLabel="Nhắc trước tiết dạy" value={reminders} disabled={Platform.OS === 'web'}
+            onValueChange={toggleReminders} trackColor={{ true: c.primary, false: c.chip }} />} />
+      </Group>
+      <Text style={s.sub}>Lớp, điểm danh, sổ dạy và kết quả chấm được lưu trên thiết bị này.</Text>
+    </ScrollView>
+  );
+}
+
 export default function SettingsScreen() {
+  const mode = useMode((state) => state.mode);
+  return mode === 'teacher' ? <TeacherSettings /> : <StudentSettings />;
+}
+
+function StudentSettings() {
   const { settings, setSettings, exportData, importData, resetAll, subjects, classes, deadlines, notes, profile, semesters, currentSemesterId } = useStore();
   const nav = useNavigation<any>();
   const semester = semesters.find((x) => x.id === currentSemesterId);
@@ -85,11 +174,12 @@ export default function SettingsScreen() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 22 }}>
         <Image source={require('../../assets/logo.png')} style={{ width: 56, height: 56 }} resizeMode="contain" />
         <View>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: c.text, letterSpacing: -0.4 }}>Student Planner</Text>
+          <Text style={{ fontSize: 20, fontWeight: '800', color: c.text, letterSpacing: -0.4 }}>Planner</Text>
           <Text style={s.sub}>Phiên bản {Constants.expoConfig?.version ?? '1.0.0'}</Text>
         </View>
       </View>
 
+      <ModeSettings />
       <Group title="Hồ sơ & học kỳ">
         <Row
           icon="person-circle-outline"
@@ -163,7 +253,7 @@ export default function SettingsScreen() {
           />
         )}
         <Row icon="newspaper-outline" label="Xem thử bản tóm tắt hôm nay" dim={off} onPress={off ? undefined : sendTestSummary} />
-        <Row icon="paper-plane-outline" label="Gửi thông báo thử" dim={off} last onPress={off ? undefined : () => notifyNow('Student Planner', 'Thông báo hoạt động bình thường')} />
+        <Row icon="paper-plane-outline" label="Gửi thông báo thử" dim={off} last onPress={off ? undefined : () => notifyNow('Planner', 'Thông báo hoạt động bình thường')} />
       </Group>
 
       <Group title="Pomodoro">
@@ -257,11 +347,11 @@ export default function SettingsScreen() {
       </Group>
 
       <Group title="Khu vực nguy hiểm">
-        <Row icon="trash-outline" danger last label="Xóa toàn bộ dữ liệu" hint="Môn học, lịch học, bài tập, ghi chú và thống kê"
-          onPress={() => confirm('Xóa TOÀN BỘ dữ liệu? Không thể hoàn tác.', resetAll)} />
+        <Row icon="trash-outline" danger last label="Xóa dữ liệu học sinh" hint="Môn học, lịch học, bài tập, ghi chú và thống kê"
+          onPress={() => confirm('Xóa toàn bộ dữ liệu học sinh? Không thể hoàn tác.', resetAll)} />
       </Group>
 
-      <Text style={{ color: c.muted, textAlign: 'center', fontSize: 12 }}>Student Planner · Dữ liệu được lưu ngay trên thiết bị của bạn</Text>
+      <Text style={{ color: c.muted, textAlign: 'center', fontSize: 12 }}>Planner · Dữ liệu được lưu ngay trên thiết bị của bạn</Text>
     </ScrollView>
   );
 }

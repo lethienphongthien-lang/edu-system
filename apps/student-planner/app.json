@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Student Planner",
+    "name": "Planner",
     "slug": "student-planner",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -27,7 +27,7 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/favicon.png",
-      "name": "Student Planner",
+      "name": "Planner",
       "shortName": "Planner",
       "description": "Trợ lý học tập cho học sinh: thời khóa biểu, bài tập, lịch thi, điểm số",
       "lang": "vi",
@@ -40,8 +40,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Cho phép Student Planner chọn ảnh để đính kèm vào ghi chú.",
-          "cameraPermission": "Cho phép Student Planner chụp ảnh bảng, tài liệu để đính kèm vào ghi chú."
+          "photosPermission": "Cho phép Planner chọn ảnh để đính kèm vào ghi chú.",
+          "cameraPermission": "Cho phép Planner chụp ảnh bảng, tài liệu để đính kèm vào ghi chú."
         }
       ],
       "expo-sharing",

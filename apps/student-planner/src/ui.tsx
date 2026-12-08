@@ -65,10 +65,11 @@ export const IconBadge = ({ name, color, size = 36 }: { name: IconName; color: s
   </View>
 );
 
-export const IconButton = ({ name, onPress, color, size = 20 }: { name: IconName; onPress: () => void; color?: string; size?: number }) => {
+export const IconButton = ({ name, onPress, color, size = 20, accessibilityLabel }: { name: IconName; onPress: () => void; color?: string; size?: number; accessibilityLabel?: string }) => {
   const c = useColors();
   return (
-    <Pressable onPress={onPress} hitSlop={8} style={({ pressed }) => ({ padding: 8, borderRadius: 8, backgroundColor: pressed ? c.chip : 'transparent' })}>
+    <Pressable accessibilityRole={accessibilityLabel ? 'button' : undefined} accessibilityLabel={accessibilityLabel} onPress={onPress} hitSlop={8}
+      style={({ pressed }) => ({ padding: 8, borderRadius: 8, backgroundColor: pressed ? c.chip : 'transparent' })}>
       <Ionicons name={name} size={size} color={color ?? c.muted} />
     </Pressable>
   );

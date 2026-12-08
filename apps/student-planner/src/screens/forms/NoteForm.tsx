@@ -1,4 +1,5 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { StoredImage } from '../../StoredImage';
 import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { showAlert } from '../../dialog';
@@ -131,7 +132,7 @@ export default function NoteForm() {
             {images.map((u, i) => (
               <View key={u}>
                 <Pressable onPress={() => setViewer(i)}>
-                  <Image source={{ uri: u }} style={{ width: size, height: size, borderRadius: 8, backgroundColor: c.chip }} />
+                  <StoredImage uri={u} style={{ width: size, height: size, borderRadius: 8, backgroundColor: c.chip }} />
                 </Pressable>
                 <Pressable onPress={() => removeImage(u)} hitSlop={8} style={{ position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: 12, backgroundColor: '#000000aa', alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="close" size={14} color="#fff" />
