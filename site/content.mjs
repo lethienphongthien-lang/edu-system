@@ -73,11 +73,11 @@ export const products = [
 export const deploymentModes = [
   {
     icon: "school",
-    title: "Liên thông toàn trường",
-    description: "Dành cho trường cần phối hợp giữa giáo vụ, Đoàn, Thư viện và ban giám hiệu.",
+    title: "Trọn bộ EduFactory",
+    description: "Dành cho trường muốn số hóa toàn bộ các mảng công việc trên một nền tảng thống nhất.",
     bullets: [
-      "Một Danh bạ học sinh và xếp lớp theo năm học.",
-      "Cấp quyền theo vai trò trên từng ứng dụng.",
+      "Cả bốn ứng dụng dùng chung Danh bạ học sinh và xếp lớp theo năm học.",
+      "Một lần đăng nhập, cấp quyền theo vai trò trên từng ứng dụng.",
       "Dashboard đọc dữ liệu từ các nghiệp vụ đang vận hành.",
     ],
     href: "#giai-phap",
@@ -85,21 +85,21 @@ export const deploymentModes = [
   },
   {
     icon: "book",
-    title: "Chạy riêng Thư viện",
-    description: "Dành cho trường bắt đầu từ biên mục, mượn trả và quản lý kho sách.",
+    title: "Chạy riêng từng ứng dụng",
+    description: "Dành cho trường chỉ cần một mảng công việc: mỗi ứng dụng hoạt động độc lập, có thể bổ sung thêm ứng dụng khác sau.",
     bullets: [
-      "Cơ sở dữ liệu và tài khoản Thư viện riêng.",
-      "Quản lý bạn đọc, mã vạch, đặt trước và kiểm kê.",
-      "Xuất báo cáo và danh sách đối chiếu CSV.",
+      "EduConnect, Cổng Đoàn, Thư viện và Dashboard đều có thể triển khai riêng.",
+      "Mỗi ứng dụng có cơ sở dữ liệu và tài khoản quản trị riêng khi chạy độc lập.",
+      "Khi cần mở rộng, nối thêm ứng dụng vào Danh bạ chung mà không phải nhập lại dữ liệu.",
     ],
-    href: "./thu-vien/",
-    link: "Xem nghiệp vụ Thư viện",
+    href: "#ung-dung",
+    link: "Xem từng ứng dụng",
   },
 ];
 
 export const faq = [
   ["EduFactory dành cho ai?", "Hệ thống dành cho nhà trường, với giao diện theo công việc của giáo vụ, giáo viên, Đoàn trường, thủ thư và ban giám hiệu."],
-  ["Trường chỉ cần Thư viện thì có dùng được không?", "Có. Thư viện hỗ trợ triển khai độc lập trên PostgreSQL và dùng tài khoản do quản trị viên Thư viện cấp."],
+  ["Trường chỉ cần một ứng dụng thì có dùng được không?", "Có. EduFactory cung cấp theo từng ứng dụng hoặc trọn bộ. Thư viện, chẳng hạn, có thể chạy độc lập trên PostgreSQL với tài khoản do quản trị viên cấp, sau này nối thêm ứng dụng khác khi cần."],
   ["Cần đăng nhập riêng cho từng ứng dụng không?", "Khi triển khai liên thông, người dùng đăng nhập một lần bằng tài khoản EduFactory. Mỗi ứng dụng kiểm tra quyền của tài khoản trước khi mở dữ liệu."],
   ["Hình ảnh trên trang lấy từ đâu?", "Ảnh chụp giao diện ứng dụng thật chạy với cơ sở dữ liệu demo. Tên trường, học sinh, sách và số liệu được tạo để minh họa."],
 ];
@@ -272,7 +272,7 @@ export const team = [
 export const contactEmail = "kietgon27@gmail.com";
 
 export const moreFaq = [
-  ["EduFactory có thay thế phần mềm hiện tại của trường không?", "EduFactory có thể chạy liên thông toàn trường hoặc triển khai từng ứng dụng, ví dụ chỉ Thư viện. Trường tự chọn phạm vi phù hợp."],
+  ["Trường nên chọn trọn bộ hay từng ứng dụng?", "Trường cần phối hợp nhiều bộ phận nên chọn trọn bộ để dùng chung dữ liệu. Trường chỉ cần một mảng công việc có thể bắt đầu từ một ứng dụng rồi mở rộng sau. Nhóm sẽ tư vấn theo quy trình thực tế của trường."],
   ["Dữ liệu học sinh được lưu ở đâu?", "Ứng dụng dùng cơ sở dữ liệu PostgreSQL do nhà trường hoặc đơn vị triển khai quản lý. Trang giới thiệu này chỉ chứa dữ liệu giả lập."],
   ["Làm sao để xem demo hoặc triển khai thử?", "Gửi email cho nhóm hoặc tạo yêu cầu trên GitHub. Nhóm sẽ trao đổi về quy trình của trường và các ứng dụng phù hợp."],
 ];

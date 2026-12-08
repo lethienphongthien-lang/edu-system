@@ -179,14 +179,14 @@ const appBlocks = products.map((product, i) => `<div class="split${i % 2 ? " rev
 const home = `
 <div class="hero"><div class="wrap">
   <h1>Phần mềm quản lý trường học <em>liên thông từ một Danh bạ học sinh chung</em></h1>
-  <p class="lead">EduFactory gồm bốn ứng dụng: EduConnect cho giáo vụ, Cổng Đoàn, Thư viện và Dashboard lãnh đạo. Cả bốn đọc chung hồ sơ học sinh và xếp lớp, đăng nhập một lần, phân quyền theo vai trò.</p>
+  <p class="lead">EduFactory gồm bốn ứng dụng: EduConnect cho giáo vụ, Cổng Đoàn, Thư viện và Dashboard lãnh đạo. Dùng riêng từng ứng dụng theo nhu cầu, hoặc dùng cả bốn để đọc chung hồ sơ học sinh, đăng nhập một lần và phân quyền theo vai trò.</p>
   <div class="cta"><a class="btn" href="#lien-he">Đăng ký demo</a><a class="btn ghost" href="./anh-demo/">Xem ${galleryCount} ảnh demo</a></div>
   <p class="small">Mọi ảnh và số liệu trên trang là dữ liệu giả lập của một trường THPT mẫu.</p>
   <div class="strip">
     <div><b>4 ứng dụng</b>Giáo vụ, Đoàn, Thư viện, Ban giám hiệu</div>
     <div><b>1 Danh bạ chung</b>Xếp lớp theo năm học</div>
     <div><b>1 lần đăng nhập</b>Quyền theo vai trò</div>
-    <div><b>Chạy riêng được</b>Ví dụ chỉ dùng Thư viện</div>
+    <div><b>Từng ứng dụng hoặc trọn bộ</b>Chọn phạm vi phù hợp với trường</div>
   </div>
   <figure class="shot">${zoomLink("./assets/dashboard.webp", dashboard.name, dashboard.alt, img("./assets/dashboard.webp", dashboard.alt, true))}</figure>
 </div></div>
@@ -219,7 +219,7 @@ const home = `
 
 <section id="trien-khai"><div class="wrap">
   <h2>Triển khai theo nhu cầu của trường</h2>
-  <p class="sub">Có thể dùng liên thông toàn trường hoặc bắt đầu từ một ứng dụng.</p>
+  <p class="sub">EduFactory được cung cấp theo từng ứng dụng hoặc trọn bộ. Trường chọn phạm vi phù hợp và mở rộng dần.</p>
   <div class="grid">${deploymentModes.map((mode) => `<div class="card"><span style="color:var(--accent)">${icon(mode.icon)}</span><h3 style="margin-top:8px">${text(mode.title)}</h3><p>${text(mode.description)}</p>
     <ul class="ticks">${mode.bullets.map((b) => `<li>${text(b)}</li>`).join("")}</ul><p style="margin-top:14px"><a href="${mode.href}">${text(mode.link)}</a></p></div>`).join("")}</div>
 </div></section>
