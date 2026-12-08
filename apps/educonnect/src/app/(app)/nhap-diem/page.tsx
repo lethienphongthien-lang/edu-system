@@ -214,7 +214,7 @@ export default async function GradeEntry({ searchParams }: { searchParams: Promi
 
             <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
               <Stat icon={ClipboardCheck} label="Lớp-môn có điểm" value={scopeStats.filter((c) => c.graded > 0).length} />
-              <Stat icon={Users} label="Học sinh đã có điểm" value={rows.length} tone="bg-sky-100 text-sky-700" />
+              <Stat icon={Users} label="Học sinh đã có điểm" value={new Set(rows.map((r) => r.studentId)).size} tone="bg-sky-100 text-sky-700" />
               <Stat icon={BarChart3} label="Điểm trung bình (thang 10)" value={fmt(avg, 2)} tone="bg-green-100 text-green-700" />
               <Stat icon={Percent} label="Tiến độ nhập điểm" value={expected ? `${Math.round((filled / expected) * 100)}%` : "-"} tone="bg-yellow-100 text-yellow-700" />
             </div>
@@ -222,7 +222,7 @@ export default async function GradeEntry({ searchParams }: { searchParams: Promi
             {!rows.length ? <Card className="py-10 text-center text-sm text-slate-500">Chưa có dữ liệu điểm để thống kê.</Card> : (
               <>
                 <div className="grid gap-4 xl:grid-cols-2">
-                  <Card><h2 className="mb-4 font-semibold">Phân bố xếp loại</h2><Donut items={bands} center={<div><div className="text-2xl font-bold">{rows.length}</div><div className="text-xs text-slate-500">học sinh</div></div>} /></Card>
+                  <Card><h2 className="mb-4 font-semibold">Phân bố xếp loại <span className="text-xs font-normal text-slate-500">(theo lượt điểm TB môn)</span></h2><Donut items={bands} center={<div><div className="text-2xl font-bold">{rows.length}</div><div className="text-xs text-slate-500">lượt điểm môn</div></div>} /></Card>
                   <Card><h2 className="mb-4 font-semibold">Phân bố điểm trung bình (thang 10)</h2><ColumnChart items={bins} /></Card>
                 </div>
 
