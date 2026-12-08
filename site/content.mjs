@@ -276,3 +276,28 @@ export const moreFaq = [
   ["Dữ liệu học sinh được lưu ở đâu?", "Ứng dụng dùng cơ sở dữ liệu PostgreSQL do nhà trường hoặc đơn vị triển khai quản lý. Trang giới thiệu này chỉ chứa dữ liệu giả lập."],
   ["Làm sao để xem demo hoặc triển khai thử?", "Gửi email cho nhóm hoặc tạo yêu cầu trên GitHub. Nhóm sẽ trao đổi về quy trình của trường và các ứng dụng phù hợp."],
 ];
+
+export const planner = {
+  name: "Student Planner",
+  title: "Student Planner | Ứng dụng trợ lý học tập cho học sinh THPT",
+  description: "Student Planner giúp học sinh THPT xem thời khóa biểu, nhắc bài tập, theo dõi lịch thi, tính điểm trung bình theo hệ số và học tập tập trung với Pomodoro. Dùng như app trên điện thoại, dữ liệu lưu ngay trên máy.",
+  summary: "Ứng dụng trên điện thoại cho học sinh: thời khóa biểu, bài tập, lịch thi, điểm số và Pomodoro.",
+  features: [
+    ["Thời khóa biểu và điểm danh", "Xem tiết đang học và tiết sắp tới, báo trùng giờ, đánh dấu có mặt hoặc vắng theo từng tiết."],
+    ["Bài tập và nhắc hạn", "Theo dõi bài tập theo môn và mức ưu tiên, thấy ngay bài quá hạn hoặc sắp đến hạn."],
+    ["Lịch thi và đếm ngược", "Lưu ngày giờ, phòng thi, số báo danh và danh sách đồ cần mang theo cho từng kỳ thi."],
+    ["Điểm theo hệ số 1, 2, 3", "Nhập điểm thường xuyên, giữa kỳ, cuối kỳ. App tính điểm trung bình, xếp loại học lực và cho biết cần bao nhiêu điểm để lên loại."],
+    ["Ghi chú và trợ lý AI", "Ghi chú bài học có danh sách việc cần làm. Có thể dùng khóa Gemini của riêng bạn để tóm tắt và tạo câu hỏi ôn tập."],
+    ["Pomodoro và tổng kết tuần", "Học tập trung theo phiên, xem thời gian học theo môn và chuỗi ngày học liên tục."],
+  ],
+  shots: [
+    { file: "planner-hom-nay.webp", title: "Hôm nay", caption: "Tiết đang học kèm đếm ngược, bài tập quá hạn, thời gian tập trung và các tiết trong ngày." },
+    { file: "planner-lich-hoc.webp", title: "Lịch học", caption: "Thời khóa biểu theo thứ, hiển thị môn, phòng và giáo viên của từng tiết." },
+    { file: "planner-bai-tap.webp", title: "Bài tập", caption: "Bài tập chia theo quá hạn, ngày mai, tuần này và sau này, kèm mức ưu tiên và môn học." },
+    { file: "planner-lich-thi.webp", title: "Lịch thi", caption: "Đếm ngược tới kỳ thi gần nhất, danh sách các môn thi và đồ còn phải chuẩn bị." },
+    { file: "planner-mon-hoc.webp", title: "Môn học và điểm", caption: "Điểm trung bình học kỳ, xếp loại học lực và điểm từng môn theo hệ số." },
+    { file: "planner-chi-tiet-mon.webp", title: "Bảng điểm từng môn", caption: "Nhập điểm thường xuyên, giữa kỳ, cuối kỳ và xem điểm cần đạt ở cột còn lại để lên Giỏi hoặc Khá." },
+    { file: "planner-ghi-chu.webp", title: "Ghi chú", caption: "Ghi chú theo môn, ghim ghi chú quan trọng và đánh dấu các việc cần làm." },
+    { file: "planner-pomodoro.webp", title: "Pomodoro", caption: "Hẹn giờ tập trung, thống kê số phiên và thời gian học theo môn trong 7 ngày." },
+  ],
+};

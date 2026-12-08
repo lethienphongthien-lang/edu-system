@@ -60,7 +60,7 @@ function Tabs() {
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.muted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        tabBarStyle: { backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.border, height: 62, paddingTop: 6, paddingBottom: 8, elevation: 0 },
+        tabBarStyle: { backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.border, height: Platform.OS === 'web' ? 70 : 62, paddingTop: 6, paddingBottom: Platform.OS === 'web' ? 14 : 8, elevation: 0 },
         headerStyle: { backgroundColor: c.bg, ...(Platform.OS === 'web' ? { height: 52 } : {}) },
         headerShadowVisible: false,
         headerTitleStyle: { fontWeight: '800', fontSize: 26, letterSpacing: -0.7, color: c.text },

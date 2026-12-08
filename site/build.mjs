@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { products, deploymentModes, faq, gallery, publicPortal, productWorkflows, differences, comparisons, problems, solutionSteps, audiences, team, contactEmail, moreFaq } from "./content.mjs";
+import { products, deploymentModes, faq, gallery, publicPortal, productWorkflows, differences, comparisons, problems, solutionSteps, audiences, team, contactEmail, moreFaq, planner } from "./content.mjs";
 
 const root = new URL("./", import.meta.url);
 const output = new URL("./dist/", root);
@@ -40,7 +40,7 @@ const icon = (name) => '<svg aria-hidden="true" width="24" height="24" viewBox="
 
 const allFaq = [...faq, ...moreFaq];
 const mailto = "mailto:" + contactEmail + "?subject=" + encodeURIComponent("Yêu cầu demo EduFactory");
-const navItems = [["van-de", "Vấn đề"], ["ung-dung", "Ứng dụng"], ["khach-hang", "Khách hàng"], ["trien-khai", "Triển khai"], ["so-sanh", "So sánh"], ["faq", "Hỏi đáp"]];
+const navItems = [["van-de", "Vấn đề"], ["ung-dung", "Ứng dụng"], ["hoc-sinh", "Dành cho học sinh"], ["khach-hang", "Khách hàng"], ["trien-khai", "Triển khai"], ["so-sanh", "So sánh"], ["faq", "Hỏi đáp"]];
 
 function brand(prefix) {
   return `<a class="brand" href="${prefix}" aria-label="Trang chủ EduFactory">${icon("brand")}<span>Edu<span>Factory</span></span></a>`;
@@ -61,7 +61,7 @@ function header(prefix, isHome) {
 function footer(prefix) {
   return `<footer><div class="wrap">
     <div><b style="color:var(--text)">EduFactory</b><br>Không gian kiến tạo và cung cấp các nền tảng giáo dục số: EduConnect, Cổng Đoàn, Thư viện và Dashboard lãnh đạo.<br>Mọi ảnh và số liệu trên trang là dữ liệu giả lập.</div>
-    <nav aria-label="Liên kết cuối trang"><a href="${prefix}anh-demo/">Ảnh demo</a><a href="${prefix}cong-doan/cong-khai/">Cổng Đoàn công khai</a><a href="${prefix}so-sanh/">Điểm khác biệt</a><a href="${text(repository.href)}">GitHub</a><a href="mailto:${contactEmail}">Liên hệ</a></nav>
+    <nav aria-label="Liên kết cuối trang"><a href="${prefix}anh-demo/">Ảnh demo</a><a href="${prefix}student-planner/">Student Planner</a><a href="${prefix}cong-doan/cong-khai/">Cổng Đoàn công khai</a><a href="${prefix}so-sanh/">Điểm khác biệt</a><a href="${text(repository.href)}">GitHub</a><a href="mailto:${contactEmail}">Liên hệ</a></nav>
   </div></footer>`;
 }
 
@@ -141,6 +141,8 @@ function galleryGrid(shots, prefix) {
   }).join("\n")}</div>`;
 }
 
+const phoneGrid = (shots, prefix) => `<div class="phones">${shots.map((shot) => `<figure class="phone"><div class="frame"><img src="${prefix}assets/${shot.file}" alt="${text("Student Planner, màn hình " + shot.title + ". " + shot.caption)}" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>${text(shot.title)}</b>${text(shot.caption)}</figcaption></figure>`).join("\n")}</div>`;
+
 function pageHero(title, description, prefix, crumbs) {
   return `<div class="hero sub-hero"><div class="wrap">
     <h1>${text(title)}</h1><p class="lead">${text(description)}</p>
@@ -207,6 +209,14 @@ const home = `
   ${appBlocks}
 </div></section>
 
+<section class="alt" id="hoc-sinh"><div class="wrap">
+  <span class="tag">Ứng dụng di động</span>
+  <h2>${text(planner.name)}: trợ lý học tập ngay trên điện thoại của học sinh</h2>
+  <p class="sub">${text(planner.summary)} Dữ liệu lưu trên máy của học sinh, cài được như một ứng dụng từ trình duyệt.</p>
+  ${phoneGrid(planner.shots.slice(0, 4), "./")}
+  <p style="margin-top:26px"><a class="btn" href="./student-planner/">Xem toàn bộ ${planner.shots.length} màn hình</a></p>
+</div></section>
+
 <section class="alt" id="khach-hang"><div class="wrap">
   <h2>Dành cho ai?</h2>
   <p class="sub">EduFactory hướng tới bốn nhóm người dùng trong nhà trường, mỗi nhóm có nhu cầu và cách dùng riêng.</p>
@@ -248,7 +258,7 @@ await mkdir(output, { recursive: true });
 await cp(new URL("public/", root), output, { recursive: true });
 
 for (const relative of ["styles.css", "site.js", "assets/favicon.svg", "assets/chia-se.png",
-  ...new Set([...products.map(imagePath), ...Object.values(gallery).flat().concat(publicPortal).map(({ file }) => "assets/" + file)])]) {
+  ...planner.shots.map(({ file }) => "assets/" + file), ...new Set([...products.map(imagePath), ...Object.values(gallery).flat().concat(publicPortal).map(({ file }) => "assets/" + file)])]) {
   await readFile(new URL(relative, output));
 }
 
@@ -289,7 +299,32 @@ const galleryIntro = "Giao diện thực tế của EduConnect, Cổng Đoàn, T
 const comparisonIntro = "Xem cách EduFactory dùng chung xếp lớp, quyền truy cập và dữ liệu báo cáo giữa các bộ phận. Đối chiếu với phạm vi nghiệp vụ của vnEdu, Moodle và Koha.";
 const publicIntro = "Học sinh và phụ huynh có thể đọc bài viết, thông báo và xem lịch đã công bố ngay trên Cổng Đoàn. Các ảnh dưới đây được chụp ở chế độ khách với dữ liệu giả lập.";
 
+
+const plannerBody = `${pageHero(planner.name, planner.summary, "../", [[planner.name, ""]])}
+  <section><div class="wrap"><div class="cta" style="margin-top:-8px"><a class="btn" href="../#lien-he">Đăng ký demo</a><a class="btn ghost" href="../#hoc-sinh">Về trang chủ</a></div>
+    <h2 style="margin-top:34px">Tính năng cho học sinh</h2><p class="sub">Thiết kế theo cách học ở trường THPT: điểm hệ số 1, 2, 3, học kỳ, thi giữa kỳ và cuối kỳ.</p>
+    <div class="grid three">${planner.features.map(([name, description]) => `<div class="card"><h3>${text(name)}</h3><p>${text(description)}</p></div>`).join("\n")}</div>
+  </div></section>
+  <section class="alt"><div class="wrap"><h2>Màn hình thực tế</h2><p class="sub">Ảnh chụp ở khung điện thoại với dữ liệu giả lập của một học sinh lớp 10A1.</p>${phoneGrid(planner.shots, "../")}</div></section>
+  <section><div class="wrap"><h2>Dùng như app trên điện thoại</h2><p class="sub"></p>${steps([
+    ["Mở bằng trình duyệt", "Truy cập địa chỉ ứng dụng bằng Chrome hoặc Safari trên điện thoại."],
+    ["Thêm vào màn hình chính", "Chọn Cài đặt ứng dụng hoặc Thêm vào Màn hình chính để có biểu tượng như app."],
+    ["Dùng cả khi mất mạng", "Sau lần mở đầu tiên, ứng dụng mở được khi không có internet. Dữ liệu ở lại trên thiết bị."],
+  ])}</div></section>
+  ${contact()}`;
+
 const showcasePages = [
+  {
+    route: "student-planner/",
+    title: planner.title,
+    description: planner.description,
+    image: "assets/" + planner.shots[0].file,
+    crumbs: [["Student Planner", "student-planner/"]],
+    body: plannerBody,
+    extraGraph: [{ "@type": "SoftwareApplication", name: planner.name, applicationCategory: "EducationApplication", operatingSystem: "Android, iOS, Web", inLanguage: "vi",
+      description: planner.description, url: absolute("student-planner/"), screenshot: planner.shots.map(({ file }) => absolute("assets/" + file)),
+      audience: { "@type": "Audience", audienceType: "Học sinh THPT" }, offers: { "@type": "Offer", price: "0", priceCurrency: "VND" } }],
+  },
   {
     route: "anh-demo/",
     title: `${galleryCount} ảnh demo phần mềm quản lý trường học | EduFactory`,
