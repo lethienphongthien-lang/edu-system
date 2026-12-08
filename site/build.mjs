@@ -178,8 +178,8 @@ const appBlocks = products.map((product, i) => `<div class="split${i % 2 ? " rev
 
 const home = `
 <div class="hero"><div class="wrap">
-  <h1>Phần mềm quản lý trường học <em>liên thông từ một Danh bạ học sinh chung</em></h1>
-  <p class="lead">EduFactory gồm bốn ứng dụng: EduConnect cho giáo vụ, Cổng Đoàn, Thư viện và Dashboard lãnh đạo. Dùng riêng từng ứng dụng theo nhu cầu, hoặc dùng cả bốn để đọc chung hồ sơ học sinh, đăng nhập một lần và phân quyền theo vai trò.</p>
+  <h1>EduFactory – <em>Không gian kiến tạo và cung cấp các nền tảng giáo dục số</em></h1>
+  <p class="lead">Bộ phần mềm quản lý trường học gồm bốn ứng dụng: EduConnect cho giáo vụ, Cổng Đoàn, Thư viện và Dashboard lãnh đạo. Dùng riêng từng ứng dụng theo nhu cầu, hoặc dùng cả bốn để đọc chung hồ sơ học sinh, đăng nhập một lần và phân quyền theo vai trò.</p>
   <div class="cta"><a class="btn" href="#lien-he">Đăng ký demo</a><a class="btn ghost" href="./anh-demo/">Xem ${galleryCount} ảnh demo</a></div>
   <p class="small">Mọi ảnh và số liệu trên trang là dữ liệu giả lập của một trường THPT mẫu.</p>
   <div class="strip">
