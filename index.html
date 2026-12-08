@@ -1,249 +1,212 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4fafb">
-  <title>EduFactory | Phần mềm quản lý trường học</title>
-  <meta name="description" content="EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem 16 ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="canonical" href="https://lethienphongthien-lang.github.io/edu-system/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="EduFactory">
-  <meta property="og:locale" content="vi_VN">
-  <meta property="og:title" content="EduFactory | Phần mềm quản lý trường học">
-  <meta property="og:description" content="EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem 16 ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.">
-  <meta property="og:url" content="https://lethienphongthien-lang.github.io/edu-system/">
-  <meta property="og:image" content="https://lethienphongthien-lang.github.io/edu-system/assets/chia-se.png">
-  <meta property="og:image:alt" content="Ảnh chụp giao diện EduFactory với dữ liệu giả lập">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="EduFactory | Phần mềm quản lý trường học">
-  <meta name="twitter:description" content="EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem 16 ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.">
-  <meta name="twitter:image" content="https://lethienphongthien-lang.github.io/edu-system/assets/chia-se.png">
-  <script src="./site.js" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"EduFactory","description":"EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem 16 ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.","url":"https://lethienphongthien-lang.github.io/edu-system/","inLanguage":"vi","about":{"@type":"SoftwareApplication","name":"EduFactory","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"https://lethienphongthien-lang.github.io/edu-system/"}}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduFactory – Phần mềm quản lý trường học: học sinh, Đoàn, Thư viện, Dashboard</title>
+<meta name="description" content="EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem 16 ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.">
+<meta name="keywords" content="phần mềm quản lý trường học, quản lý học sinh, thời khóa biểu, sổ đầu bài, quản lý chi đoàn, phần mềm thư viện trường học, dashboard ban giám hiệu, danh bạ học sinh, EduFactory">
+<meta name="author" content="Nhóm EduFactory">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0b1b2b">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="stylesheet" href="./styles.css">
+<link rel="canonical" href="https://lethienphongthien-lang.github.io/edu-system/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EduFactory">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="EduFactory – Phần mềm quản lý trường học: học sinh, Đoàn, Thư viện, Dashboard">
+<meta property="og:description" content="EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem 16 ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.">
+<meta property="og:url" content="https://lethienphongthien-lang.github.io/edu-system/">
+<meta property="og:image" content="https://lethienphongthien-lang.github.io/edu-system/assets/chia-se.png">
+<meta property="og:image:alt" content="Ảnh chụp giao diện EduFactory với dữ liệu giả lập">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="EduFactory – Phần mềm quản lý trường học: học sinh, Đoàn, Thư viện, Dashboard">
+<meta name="twitter:description" content="EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem 16 ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.">
+<meta name="twitter:image" content="https://lethienphongthien-lang.github.io/edu-system/assets/chia-se.png">
+<script src="./site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"EduFactory","applicationCategory":"EducationalApplication","applicationSubCategory":"Phần mềm quản lý trường học","operatingSystem":"Web","inLanguage":"vi","url":"https://lethienphongthien-lang.github.io/edu-system/","description":"EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Xem 16 ảnh nghiệp vụ và thử demo chuyển lớp, mượn sách.","screenshot":"https://lethienphongthien-lang.github.io/edu-system/assets/dashboard.webp","publisher":{"@id":"https://lethienphongthien-lang.github.io/edu-system/#org"},"featureList":["EduConnect: Quản lý học sinh, lớp học, thời khóa biểu, điểm và học liệu.","Cổng Đoàn: Quản lý chi đoàn, hoạt động và điểm rèn luyện. Công bố tin tức và lịch Đoàn trường.","Thư viện: Biên mục, quản lý bản sao, mượn trả, đặt trước và kiểm kê.","Dashboard lãnh đạo: Đọc số liệu học tập, chuyên cần, Đoàn và Thư viện từ nguồn dữ liệu chung."],"audience":[{"@type":"Audience","audienceType":"Giáo vụ và giáo viên"},{"@type":"Audience","audienceType":"Đoàn trường"},{"@type":"Audience","audienceType":"Thủ thư"},{"@type":"Audience","audienceType":"Ban giám hiệu"}]},{"@type":"Organization","@id":"https://lethienphongthien-lang.github.io/edu-system/#org","name":"Nhóm EduFactory","url":"https://lethienphongthien-lang.github.io/edu-system/","email":"kietgon27@gmail.com","member":[{"@type":"Person","name":"Nguyễn Tuấn Kiệt"},{"@type":"Person","name":"Đỗ Toàn Tâm"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"EduFactory dành cho ai?","acceptedAnswer":{"@type":"Answer","text":"Hệ thống dành cho nhà trường, với giao diện theo công việc của giáo vụ, giáo viên, Đoàn trường, thủ thư và ban giám hiệu."}},{"@type":"Question","name":"Trường chỉ cần Thư viện thì có dùng được không?","acceptedAnswer":{"@type":"Answer","text":"Có. Thư viện hỗ trợ triển khai độc lập trên PostgreSQL và dùng tài khoản do quản trị viên Thư viện cấp."}},{"@type":"Question","name":"Cần đăng nhập riêng cho từng ứng dụng không?","acceptedAnswer":{"@type":"Answer","text":"Khi triển khai liên thông, người dùng đăng nhập một lần bằng tài khoản EduFactory. Mỗi ứng dụng kiểm tra quyền của tài khoản trước khi mở dữ liệu."}},{"@type":"Question","name":"Hình ảnh trên trang lấy từ đâu?","acceptedAnswer":{"@type":"Answer","text":"Ảnh chụp giao diện ứng dụng thật chạy với cơ sở dữ liệu demo. Tên trường, học sinh, sách và số liệu được tạo để minh họa."}},{"@type":"Question","name":"EduFactory có thay thế phần mềm hiện tại của trường không?","acceptedAnswer":{"@type":"Answer","text":"EduFactory có thể chạy liên thông toàn trường hoặc triển khai từng ứng dụng, ví dụ chỉ Thư viện. Trường tự chọn phạm vi phù hợp."}},{"@type":"Question","name":"Dữ liệu học sinh được lưu ở đâu?","acceptedAnswer":{"@type":"Answer","text":"Ứng dụng dùng cơ sở dữ liệu PostgreSQL do nhà trường hoặc đơn vị triển khai quản lý. Trang giới thiệu này chỉ chứa dữ liệu giả lập."}},{"@type":"Question","name":"Làm sao để xem demo hoặc triển khai thử?","acceptedAnswer":{"@type":"Answer","text":"Gửi email cho nhóm hoặc tạo yêu cầu trên GitHub. Nhóm sẽ trao đổi về quy trình của trường và các ứng dụng phù hợp."}}]}]}</script>
 </head>
 <body>
-  <a class="skip" href="#noi-dung">Bỏ qua điều hướng</a>
-  <header class="site-header"><div class="container header-inner">
-    <a class="brand" href="./" aria-label="Trang chủ EduFactory"><span class="brand-mark"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5c3.4-.9 6.4-.2 9 2 2.6-2.2 5.6-2.9 9-2v12c-3.4-.9-6.4-.2-9 2-2.6-2.2-5.6-2.9-9-2z"/><path d="M12 8.5v12M7 4l5-2 5 2"/></svg></span><span>Edu<span class="brand-accent">Factory</span></span></a>
-    <nav class="site-nav" aria-label="Điều hướng chính">
-      <a href="#ung-dung">Ứng dụng</a>
-      <a href="./anh-demo/">Ảnh demo</a>
-      <a href="./so-sanh/">Điểm khác biệt</a>
-      <a href="#trai-nghiem">Demo tương tác</a>
-      <a href="#trien-khai">Triển khai</a>
-    </nav>
-    <a class="button button-header" href="https://github.com/lethienphongthien-lang/edu-system/issues/new?title=Y%C3%AAu+c%E1%BA%A7u+demo+EduFactory&amp;body=%E1%BB%A8ng+d%E1%BB%A5ng+quan+t%C3%A2m%3A%0A%0AQuy+tr%C3%ACnh+nh%C3%A0+tr%C6%B0%E1%BB%9Dng+mu%E1%BB%91n+xem+trong+bu%E1%BB%95i+demo%3A%0A">Đăng ký demo</a>
-  </div></header>
-  <main id="noi-dung">
-<section class="hero">
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <h1>Quản lý trường học <em>từ một Danh bạ chung</em></h1>
-      <p>Giáo vụ, Đoàn trường, Thư viện và ban giám hiệu làm việc trên bốn ứng dụng kết nối với cùng dữ liệu học sinh và lớp học.</p>
-      <div class="button-row"><a class="button button-primary" href="#trai-nghiem">Thử demo tương tác</a><a class="button button-secondary" href="./anh-demo/">Xem 16 ảnh demo</a></div>
-      <div class="sso-note"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></svg> Một lần đăng nhập. Quyền truy cập theo vai trò.</div>
-    </div>
-    <div class="hero-visual">
-      <figure class="app-preview">
-    <div class="preview-bar"><span class="preview-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16h18M8 15v-4m4 4V8m4 7V6m4 9v-3"/></svg></span><span>Dashboard lãnh đạo</span><span class="preview-demo">Dữ liệu demo</span>
-      <a class="zoom" href="./assets/dashboard.webp" data-zoom data-image-title="Dashboard lãnh đạo" data-image-alt="Dashboard lãnh đạo với các chỉ số học sinh, lớp học và biểu đồ tổng hợp từ DB demo" aria-label="Phóng to giao diện Dashboard lãnh đạo"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></a>
-    </div>
-    <img src="./assets/dashboard.webp" alt="Dashboard lãnh đạo với các chỉ số học sinh, lớp học và biểu đồ tổng hợp từ DB demo" width="1440" height="900" fetchpriority="high" decoding="async">
-  </figure>
-      <dl class="hero-metrics" aria-label="Dữ liệu trong Dashboard demo">
-        <div><dt>Học sinh</dt><dd>180</dd></div>
-        <div><dt>Lớp học</dt><dd>6</dd></div>
-        <div><dt>Phiếu đang mượn</dt><dd>9</dd></div>
-      </dl>
-    </div>
+<a class="skip" href="#top">Bỏ qua điều hướng</a>
+<header class="nav"><div class="wrap">
+    <a class="brand" href="./" aria-label="Trang chủ EduFactory"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5c3.4-.9 6.4-.2 9 2 2.6-2.2 5.6-2.9 9-2v12c-3.4-.9-6.4-.2-9 2-2.6-2.2-5.6-2.9-9-2z"/><path d="M12 8.5v12M7 4l5-2 5 2"/></svg><span>Edu<span>Factory</span></span></a>
+    <nav class="main" aria-label="Điều hướng chính"><a href="#van-de">Vấn đề</a><a href="#ung-dung">Ứng dụng</a><a href="#khach-hang">Khách hàng</a><a href="#trai-nghiem">Demo</a><a href="#trien-khai">Triển khai</a><a href="#so-sanh">So sánh</a><a href="#faq">Hỏi đáp</a><a href="./anh-demo/">Ảnh demo</a></nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối"><span class="sun">☀</span><span class="moon">☾</span></button>
+    <a class="btn sm" href="#lien-he">Đăng ký demo</a>
   </div>
-</section>
-<section id="ung-dung" class="section container apps-section">
-  <div class="section-head"><h2>Bốn ứng dụng, bốn nhóm công việc</h2><p>Chọn một ứng dụng để xem giao diện và nghiệp vụ tương ứng.</p></div>
-  <div class="product-explorer" data-explorer>
-    <div class="product-nav" data-explorer-tabs aria-label="Chọn ứng dụng">
-      <button type="button" data-app-tab="educonnect"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H3zm6 10v-6h6v6M8 10h.01M16 10h.01"/></svg><span>EduConnect</span></button>
-<button type="button" data-app-tab="cong-doan"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M16 5a3 3 0 0 1 0 6m2 3a3 3 0 0 1 3 3v3"/></svg><span>Cổng Đoàn</span></button>
-<button type="button" data-app-tab="thu-vien"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1 6.5 0 9 2 2.5-2 5-3 9-2v13c-4-1-6.5 0-9 2-2.5-2-5-3-9-2zm9 2v13"/></svg><span>Thư viện</span></button>
-<button type="button" data-app-tab="dashboard"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16h18M8 15v-4m4 4V8m4 7V6m4 9v-3"/></svg><span>Dashboard lãnh đạo</span></button>
-    </div>
-    <section class="product-panel" id="preview-educonnect" data-app-panel>
-    <div class="product-panel-copy">
-      <p class="audience">Giáo vụ và giáo viên</p>
-      <h3>EduConnect</h3>
-      <p>Quản lý học sinh, lớp học, thời khóa biểu, điểm và học liệu.</p>
-      <ul><li>Danh bạ học sinh</li><li>Lớp học theo năm</li><li>Công việc giảng dạy</li></ul>
-      <a class="button button-secondary" href="./educonnect/">Khám phá EduConnect</a>
-    </div>
-    <figure class="app-preview">
-    <div class="preview-bar"><span class="preview-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H3zm6 10v-6h6v6M8 10h.01M16 10h.01"/></svg></span><span>EduConnect</span><span class="preview-demo">Dữ liệu demo</span>
-      <a class="zoom" href="./assets/educonnect.webp" data-zoom data-image-title="EduConnect" data-image-alt="Danh sách học sinh và lớp hiện tại trong EduConnect với dữ liệu trường THPT Minh An giả lập" aria-label="Phóng to giao diện EduConnect"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></a>
-    </div>
-    <img src="./assets/educonnect.webp" alt="Danh sách học sinh và lớp hiện tại trong EduConnect với dữ liệu trường THPT Minh An giả lập" width="1440" height="900" loading="lazy" decoding="async">
-  </figure>
-  </section>
-<section class="product-panel" id="preview-cong-doan" data-app-panel>
-    <div class="product-panel-copy">
-      <p class="audience">Đoàn trường và bí thư chi đoàn</p>
-      <h3>Cổng Đoàn</h3>
-      <p>Quản lý chi đoàn, hoạt động và điểm rèn luyện. Công bố tin tức và lịch Đoàn trường.</p>
-      <ul><li>Danh sách chi đoàn</li><li>Hoạt động Đoàn</li><li>Rèn luyện và tình nguyện</li><li>Thông tin công khai</li></ul>
-      <a class="button button-secondary" href="./cong-doan/">Khám phá Cổng Đoàn</a>
-    </div>
-    <figure class="app-preview">
-    <div class="preview-bar"><span class="preview-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M16 5a3 3 0 0 1 0 6m2 3a3 3 0 0 1 3 3v3"/></svg></span><span>Cổng Đoàn</span><span class="preview-demo">Dữ liệu demo</span>
-      <a class="zoom" href="./assets/cong-doan.webp" data-zoom data-image-title="Cổng Đoàn" data-image-alt="Trang tổng quan Cổng Đoàn với số liệu chi đoàn và hoạt động từ dữ liệu minh họa" aria-label="Phóng to giao diện Cổng Đoàn"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></a>
-    </div>
-    <img src="./assets/cong-doan.webp" alt="Trang tổng quan Cổng Đoàn với số liệu chi đoàn và hoạt động từ dữ liệu minh họa" width="1440" height="900" loading="lazy" decoding="async">
-  </figure>
-  </section>
-<section class="product-panel" id="preview-thu-vien" data-app-panel>
-    <div class="product-panel-copy">
-      <p class="audience">Thủ thư và bạn đọc</p>
-      <h3>Thư viện</h3>
-      <p>Biên mục, quản lý bản sao, mượn trả, đặt trước và kiểm kê.</p>
-      <ul><li>Biên mục và kho</li><li>Lưu thông</li><li>Kiểm kê</li></ul>
-      <a class="button button-secondary" href="./thu-vien/">Khám phá Thư viện</a>
-    </div>
-    <figure class="app-preview">
-    <div class="preview-bar"><span class="preview-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1 6.5 0 9 2 2.5-2 5-3 9-2v13c-4-1-6.5 0-9 2-2.5-2-5-3-9-2zm9 2v13"/></svg></span><span>Thư viện</span><span class="preview-demo">Dữ liệu demo</span>
-      <a class="zoom" href="./assets/thu-vien.webp" data-zoom data-image-title="Thư viện" data-image-alt="Danh mục đầu sách trong Thư viện EduFactory với tình trạng bản sao, kệ sách và bộ lọc tra cứu" aria-label="Phóng to giao diện Thư viện"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></a>
-    </div>
-    <img src="./assets/thu-vien.webp" alt="Danh mục đầu sách trong Thư viện EduFactory với tình trạng bản sao, kệ sách và bộ lọc tra cứu" width="1440" height="900" loading="lazy" decoding="async">
-  </figure>
-  </section>
-<section class="product-panel" id="preview-dashboard" data-app-panel>
-    <div class="product-panel-copy">
-      <p class="audience">Ban giám hiệu</p>
-      <h3>Dashboard lãnh đạo</h3>
-      <p>Đọc số liệu học tập, chuyên cần, Đoàn và Thư viện từ nguồn dữ liệu chung.</p>
-      <ul><li>Tổng quan theo năm học</li><li>Đọc chung dữ liệu</li><li>Báo cáo chi tiết</li></ul>
-      <a class="button button-secondary" href="./dashboard/">Khám phá Dashboard lãnh đạo</a>
-    </div>
-    <figure class="app-preview">
-    <div class="preview-bar"><span class="preview-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16h18M8 15v-4m4 4V8m4 7V6m4 9v-3"/></svg></span><span>Dashboard lãnh đạo</span><span class="preview-demo">Dữ liệu demo</span>
-      <a class="zoom" href="./assets/dashboard.webp" data-zoom data-image-title="Dashboard lãnh đạo" data-image-alt="Dashboard lãnh đạo với các chỉ số học sinh, lớp học và biểu đồ tổng hợp từ DB demo" aria-label="Phóng to giao diện Dashboard lãnh đạo"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></a>
-    </div>
-    <img src="./assets/dashboard.webp" alt="Dashboard lãnh đạo với các chỉ số học sinh, lớp học và biểu đồ tổng hợp từ DB demo" width="1440" height="900" loading="lazy" decoding="async">
-  </figure>
-  </section>
+  <div class="navbar-mobile"><div class="wrap"><a href="#van-de">Vấn đề</a><a href="#ung-dung">Ứng dụng</a><a href="#khach-hang">Khách hàng</a><a href="#trai-nghiem">Demo</a><a href="#trien-khai">Triển khai</a><a href="#so-sanh">So sánh</a><a href="#faq">Hỏi đáp</a><a href="./anh-demo/">Ảnh demo</a></div></div></header>
+<main id="top">
+<div class="hero"><div class="wrap">
+  <h1>Phần mềm quản lý trường học <em>liên thông từ một Danh bạ học sinh chung</em></h1>
+  <p class="lead">EduFactory gồm bốn ứng dụng: EduConnect cho giáo vụ, Cổng Đoàn, Thư viện và Dashboard lãnh đạo. Cả bốn đọc chung hồ sơ học sinh và xếp lớp, đăng nhập một lần, phân quyền theo vai trò.</p>
+  <div class="cta"><a class="btn" href="#trai-nghiem">Thử demo tương tác</a><a class="btn ghost" href="./anh-demo/">Xem 16 ảnh demo</a></div>
+  <p class="small">Mọi ảnh và số liệu trên trang là dữ liệu giả lập của một trường THPT mẫu.</p>
+  <div class="strip">
+    <div><b>4 ứng dụng</b>Giáo vụ, Đoàn, Thư viện, Ban giám hiệu</div>
+    <div><b>1 Danh bạ chung</b>Xếp lớp theo năm học</div>
+    <div><b>1 lần đăng nhập</b>Quyền theo vai trò</div>
+    <div><b>Chạy riêng được</b>Ví dụ chỉ dùng Thư viện</div>
   </div>
-</section>
-<section class="section container gallery-teaser">
-  <div class="section-heading-row"><div class="section-head"><h2>Bên trong EduFactory</h2><p>Xem các màn hình nghiệp vụ từ cơ sở dữ liệu giả lập của một trường THPT.</p></div><a class="button button-secondary" href="./anh-demo/">Xem toàn bộ 16 ảnh</a></div>
-  <div class="gallery-grid"><figure class="gallery-card">
-    <a class="gallery-image" href="./assets/educonnect-so-dau-bai.webp" data-zoom data-image-title="Sổ đầu bài" data-image-alt="Sổ đầu bài. Theo dõi sĩ số lớp và tiến độ ghi sổ đầu bài theo tuần." aria-label="Phóng to ảnh Sổ đầu bài">
-      <img src="./assets/educonnect-so-dau-bai.webp" alt="Sổ đầu bài. Theo dõi sĩ số lớp và tiến độ ghi sổ đầu bài theo tuần." width="1440" height="900" loading="lazy" decoding="async">
-      <span class="gallery-expand" aria-hidden="true"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></span>
-    </a>
-    <figcaption><h3>Sổ đầu bài</h3><p>Theo dõi sĩ số lớp và tiến độ ghi sổ đầu bài theo tuần.</p></figcaption>
-  </figure>
-<figure class="gallery-card">
-    <a class="gallery-image" href="./assets/cong-doan-public-trang-chu.webp" data-zoom data-image-title="Trang chủ Đoàn trường" data-image-alt="Trang chủ Đoàn trường. Tin nổi bật, thông báo và kế hoạch hiển thị ngay trên trang chủ của trường." aria-label="Phóng to ảnh Trang chủ Đoàn trường">
-      <img src="./assets/cong-doan-public-trang-chu.webp" alt="Trang chủ Đoàn trường. Tin nổi bật, thông báo và kế hoạch hiển thị ngay trên trang chủ của trường." width="1440" height="900" loading="lazy" decoding="async">
-      <span class="gallery-expand" aria-hidden="true"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></span>
-    </a>
-    <figcaption><h3>Trang chủ Đoàn trường</h3><p>Tin nổi bật, thông báo và kế hoạch hiển thị ngay trên trang chủ của trường.</p></figcaption>
-  </figure>
-<figure class="gallery-card">
-    <a class="gallery-image" href="./assets/thu-vien-kiem-ke.webp" data-zoom data-image-title="Kiểm kê theo mã vạch" data-image-alt="Kiểm kê theo mã vạch. Đối chiếu bản sao theo đợt kiểm kê, theo dõi số đã quét và tải danh sách cần kiểm tra." aria-label="Phóng to ảnh Kiểm kê theo mã vạch">
-      <img src="./assets/thu-vien-kiem-ke.webp" alt="Kiểm kê theo mã vạch. Đối chiếu bản sao theo đợt kiểm kê, theo dõi số đã quét và tải danh sách cần kiểm tra." width="1440" height="900" loading="lazy" decoding="async">
-      <span class="gallery-expand" aria-hidden="true"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></span>
-    </a>
-    <figcaption><h3>Kiểm kê theo mã vạch</h3><p>Đối chiếu bản sao theo đợt kiểm kê, theo dõi số đã quét và tải danh sách cần kiểm tra.</p></figcaption>
-  </figure>
-<figure class="gallery-card">
-    <a class="gallery-image" href="./assets/dashboard-chuyen-can.webp" data-zoom data-image-title="Báo cáo chuyên cần" data-image-alt="Báo cáo chuyên cần. Xem biến động số học sinh vắng, theo dõi lý do vắng và lọc theo khối." aria-label="Phóng to ảnh Báo cáo chuyên cần">
-      <img src="./assets/dashboard-chuyen-can.webp" alt="Báo cáo chuyên cần. Xem biến động số học sinh vắng, theo dõi lý do vắng và lọc theo khối." width="1440" height="900" loading="lazy" decoding="async">
-      <span class="gallery-expand" aria-hidden="true"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></span>
-    </a>
-    <figcaption><h3>Báo cáo chuyên cần</h3><p>Xem biến động số học sinh vắng, theo dõi lý do vắng và lọc theo khối.</p></figcaption>
-  </figure></div>
-  <p class="gallery-group-link"><a class="text-link" href="./cong-doan/cong-khai/">Xem Cổng Đoàn công khai</a></p>
-</section>
-<section class="home-difference"><div class="container home-difference-inner">
-  <div><h2>Một lần chuyển lớp, bốn ứng dụng đọc chung hồ sơ</h2><p>Giáo vụ cập nhật xếp lớp. Chi đoàn hiện tại đổi theo lớp mới. Mã bạn đọc, phiếu mượn và lịch sử hoạt động vẫn đi theo học sinh.</p></div>
-  <a class="button button-secondary" href="./so-sanh/">Xem điểm khác biệt</a>
+  <figure class="shot"><a class="zoom" href="./assets/dashboard.webp" data-zoom data-image-title="Dashboard lãnh đạo" data-image-alt="Dashboard lãnh đạo với các chỉ số học sinh, lớp học và biểu đồ tổng hợp từ DB demo" aria-label="Phóng to ảnh Dashboard lãnh đạo"><img src="./assets/dashboard.webp" alt="Dashboard lãnh đạo với các chỉ số học sinh, lớp học và biểu đồ tổng hợp từ DB demo" width="1440" height="900" fetchpriority="high" decoding="async"></a></figure>
+</div></div>
+
+<section id="van-de" class="problem"><div class="wrap">
+  <h2>Vì sao trường cần một hệ thống liên thông?</h2>
+  <p class="sub">Dữ liệu học sinh được dùng ở nhiều bộ phận. Khi mỗi nơi giữ một bản riêng, các sai lệch xuất hiện mỗi lần xếp lớp hay chuyển lớp.</p>
+  <div class="grid"><div class="card"><h3>Mỗi bộ phận một danh sách</h3><p>Giáo vụ, Đoàn trường và thủ thư mỗi nơi giữ một bảng tính học sinh. Đầu năm xếp lớp lại là phải sửa cả ba nơi.</p></div><div class="card"><h3>Chuyển lớp làm lệch dữ liệu</h3><p>Học sinh chuyển từ 10A1 sang 10A2 nhưng chi đoàn, thẻ bạn đọc và báo cáo vẫn ghi lớp cũ.</p></div><div class="card"><h3>Báo cáo làm bằng tay</h3><p>Ban giám hiệu chờ từng bộ phận gửi số liệu rồi mới tổng hợp được chuyên cần, hoạt động Đoàn và tình hình thư viện.</p></div><div class="card"><h3>Nhiều tài khoản, khó phân quyền</h3><p>Mỗi phần mềm một mật khẩu, khó biết ai được xem dữ liệu nào và ai đã sửa gì.</p></div></div>
 </div></section>
 
-<section id="trai-nghiem" class="demo-section section">
-  <div class="container">
-    <div class="section-head demo-heading">
-      <h2>Thử một nghiệp vụ, xem dữ liệu đổi ở đâu</h2>
-      <p>Thao tác trên hồ sơ mẫu để thấy các ứng dụng đọc cùng dữ liệu. Bản mô phỏng chạy ngay trên trang.</p>
+<section class="alt" id="giai-phap"><div class="wrap">
+  <h2>EduFactory giải quyết bằng dữ liệu dùng chung</h2>
+  <p class="sub">Từ hồ sơ học sinh đến báo cáo của ban giám hiệu, mọi bộ phận làm việc trên cùng một nguồn.</p>
+  <ol class="steps"><li><h3>Một Danh bạ học sinh</h3><p>Hồ sơ và xếp lớp theo năm học được giữ ở một nơi duy nhất.</p></li>
+<li><h3>Bốn ứng dụng theo nghiệp vụ</h3><p>EduConnect, Cổng Đoàn, Thư viện và Dashboard đọc chung hồ sơ đó.</p></li>
+<li><h3>Một lần đăng nhập</h3><p>Tài khoản EduFactory mở các ứng dụng được cấp quyền theo vai trò.</p></li>
+<li><h3>Báo cáo từ dữ liệu thật</h3><p>Ban giám hiệu xem số liệu sinh ra từ chính nghiệp vụ hằng ngày.</p></li></ol>
+</div></section>
+
+<section id="ung-dung"><div class="wrap">
+  <h2>Bốn ứng dụng, bốn nhóm công việc</h2>
+  <p class="sub">Mỗi ứng dụng có giao diện theo công việc của người dùng. Bấm vào ảnh để phóng to.</p>
+  <div class="split" id="app-educonnect">
+    <div class="t">
+      <span class="tag">Giáo vụ và giáo viên</span>
+      <h3 style="font-size:26px">EduConnect</h3>
+      <p>Giáo vụ quản lý hồ sơ, xếp lớp theo năm học và tra cứu danh sách theo khối. Giáo viên dùng thời khóa biểu, sổ đầu bài và bảng điểm trong công việc hằng ngày.</p>
+      <ul class="ticks"><li><b>Danh bạ học sinh.</b> Tra cứu bằng tên hoặc mã học sinh, lọc theo lớp và khối.</li><li><b>Lớp học theo năm.</b> Giữ lịch sử xếp lớp qua từng năm học và cập nhật lớp hiện tại trong Danh bạ chung.</li><li><b>Công việc giảng dạy.</b> Theo dõi phân công, thời khóa biểu, điểm và học liệu ở cùng một ứng dụng.</li></ul>
+      <p><a class="btn ghost sm" href="./educonnect/">Khám phá EduConnect</a></p>
     </div>
-    <div class="demo-console" data-demo>
-      <div class="demo-controls">
-        <div class="reader"><span class="reader-avatar">GB</span>
-          <div><strong>Trần Gia Bình</strong><small>MA-0042 · Hồ sơ giả lập</small></div>
-        </div>
-        <div class="actions" aria-label="Thao tác mô phỏng">
-          <button class="demo-action" type="button" disabled data-demo-action="move">
-            <span class="action-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M16 5a3 3 0 0 1 0 6m2 3a3 3 0 0 1 3 3v3"/></svg></span><span><strong data-move-label>Chuyển sang 10A2</strong><small>Cập nhật xếp lớp</small></span>
-          </button>
-          <button class="demo-action" type="button" disabled data-demo-action="checkout">
-            <span class="action-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1 6.5 0 9 2 2.5-2 5-3 9-2v13c-4-1-6.5 0-9 2-2.5-2-5-3-9-2zm9 2v13"/></svg></span><span><strong data-loan-label>Lập phiếu mượn</strong><small data-loan-hint>Mượn một bản sao từ kho</small></span>
-          </button>
-        </div>
-        <button class="demo-reset" type="button" disabled data-demo-action="reset">Đặt lại dữ liệu demo</button>
-        <noscript><p class="no-script">Bật JavaScript để thử các thao tác trên hồ sơ mẫu.</p></noscript>
+    <figure class="shot in"><a class="zoom" href="./assets/educonnect.webp" data-zoom data-image-title="EduConnect" data-image-alt="Danh sách học sinh và lớp hiện tại trong EduConnect với dữ liệu trường THPT Minh An giả lập" aria-label="Phóng to ảnh EduConnect"><img src="./assets/educonnect.webp" alt="Danh sách học sinh và lớp hiện tại trong EduConnect với dữ liệu trường THPT Minh An giả lập" width="1440" height="900" fetchpriority="high" decoding="async"></a><figcaption style="padding:0 14px 12px">EduConnect · dữ liệu demo</figcaption></figure>
+  </div>
+<div class="split rev" id="app-cong-doan">
+    <div class="t">
+      <span class="tag">Đoàn trường và bí thư chi đoàn</span>
+      <h3 style="font-size:26px">Cổng Đoàn</h3>
+      <p>Đoàn trường theo dõi chi đoàn, đăng ký và điểm danh hoạt động. Danh sách chi đoàn học sinh dựa trên xếp lớp, còn tình trạng đoàn viên và lịch sử hoạt động gắn với hồ sơ học sinh.</p>
+      <ul class="ticks"><li><b>Danh sách chi đoàn.</b> Đọc thông tin lớp hiện tại từ Danh bạ chung.</li><li><b>Hoạt động Đoàn.</b> Lập lịch, nhận đăng ký và ghi nhận điểm danh.</li><li><b>Rèn luyện và tình nguyện.</b> Theo dõi điểm tích lũy và số giờ tham gia hoạt động.</li><li><b>Thông tin công khai.</b> Học sinh và phụ huynh xem tin tức, thông báo, lịch công tác và lịch tình nguyện đã công bố.</li></ul>
+      <p><a class="btn ghost sm" href="./cong-doan/">Khám phá Cổng Đoàn</a></p>
+    </div>
+    <figure class="shot in"><a class="zoom" href="./assets/cong-doan.webp" data-zoom data-image-title="Cổng Đoàn" data-image-alt="Trang tổng quan Cổng Đoàn với số liệu chi đoàn và hoạt động từ dữ liệu minh họa" aria-label="Phóng to ảnh Cổng Đoàn"><img src="./assets/cong-doan.webp" alt="Trang tổng quan Cổng Đoàn với số liệu chi đoàn và hoạt động từ dữ liệu minh họa" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption style="padding:0 14px 12px">Cổng Đoàn · dữ liệu demo</figcaption></figure>
+  </div>
+<div class="split" id="app-thu-vien">
+    <div class="t">
+      <span class="tag">Thủ thư và bạn đọc</span>
+      <h3 style="font-size:26px">Thư viện</h3>
+      <p>Thủ thư biên mục đầu sách, nhập kho và quét mã bản sao khi mượn trả. Nhà trường có thể liên thông bạn đọc bằng mã học sinh, hoặc triển khai Thư viện độc lập với tài khoản riêng.</p>
+      <ul class="ticks"><li><b>Biên mục và kho.</b> Lưu ISBN, ký hiệu phân loại DDC, vị trí kệ và mã vạch cho từng bản sao.</li><li><b>Lưu thông.</b> Trả từng cuốn, gia hạn theo quy chế, đặt trước và theo dõi sách quá hạn.</li><li><b>Kiểm kê.</b> Đối chiếu sách trên kệ và xuất CSV danh sách cần kiểm tra.</li></ul>
+      <p><a class="btn ghost sm" href="./thu-vien/">Khám phá Thư viện</a></p>
+    </div>
+    <figure class="shot in"><a class="zoom" href="./assets/thu-vien.webp" data-zoom data-image-title="Thư viện" data-image-alt="Danh mục đầu sách trong Thư viện EduFactory với tình trạng bản sao, kệ sách và bộ lọc tra cứu" aria-label="Phóng to ảnh Thư viện"><img src="./assets/thu-vien.webp" alt="Danh mục đầu sách trong Thư viện EduFactory với tình trạng bản sao, kệ sách và bộ lọc tra cứu" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption style="padding:0 14px 12px">Thư viện · dữ liệu demo</figcaption></figure>
+  </div>
+<div class="split rev" id="app-dashboard">
+    <div class="t">
+      <span class="tag">Ban giám hiệu</span>
+      <h3 style="font-size:26px">Dashboard lãnh đạo</h3>
+      <p>Ban giám hiệu có thể xem tổng quan theo năm học và mở các báo cáo chi tiết. Dashboard đọc nguồn số liệu đang dùng trong EduConnect, Cổng Đoàn và Thư viện.</p>
+      <ul class="ticks"><li><b>Tổng quan theo năm học.</b> Theo dõi lớp, học sinh và các chỉ số cần chú ý.</li><li><b>Đọc chung dữ liệu.</b> Tổng hợp hoạt động Đoàn và tình trạng mượn trả từ các ứng dụng nghiệp vụ.</li><li><b>Báo cáo chi tiết.</b> Đào sâu theo chủ đề và xuất CSV ở các báo cáo hỗ trợ.</li></ul>
+      <p><a class="btn ghost sm" href="./dashboard/">Khám phá Dashboard lãnh đạo</a></p>
+    </div>
+    <figure class="shot in"><a class="zoom" href="./assets/dashboard.webp" data-zoom data-image-title="Dashboard lãnh đạo" data-image-alt="Dashboard lãnh đạo với các chỉ số học sinh, lớp học và biểu đồ tổng hợp từ DB demo" aria-label="Phóng to ảnh Dashboard lãnh đạo"><img src="./assets/dashboard.webp" alt="Dashboard lãnh đạo với các chỉ số học sinh, lớp học và biểu đồ tổng hợp từ DB demo" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption style="padding:0 14px 12px">Dashboard lãnh đạo · dữ liệu demo</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="alt" id="khach-hang"><div class="wrap">
+  <h2>Dành cho ai?</h2>
+  <p class="sub">EduFactory hướng tới bốn nhóm người dùng trong nhà trường, mỗi nhóm có nhu cầu và cách dùng riêng.</p>
+  <div class="card seg"><div><span class="tag">Giáo vụ và giáo viên</span><h3>Quản lý hồ sơ, lớp học, điểm và sổ đầu bài</h3><p>Xếp lớp mỗi năm, lập thời khóa biểu và ghi sổ đầu bài mà không phải nhập lại danh sách học sinh.</p></div>
+    <dl><dt>EduFactory giúp</dt><dd>EduConnect lưu xếp lớp theo năm học, thời khóa biểu, điểm và học liệu; thay đổi lớp được các ứng dụng khác đọc ngay.</dd><dt>Xem thêm</dt><dd><a href="./educonnect/">Xem EduConnect</a></dd></dl></div>
+<div class="card seg"><div><span class="tag">Đoàn trường</span><h3>Quản lý chi đoàn, hoạt động và điểm rèn luyện</h3><p>Có danh sách chi đoàn đúng với lớp hiện tại, ghi nhận đăng ký, điểm danh và công bố thông tin cho học sinh.</p></div>
+    <dl><dt>EduFactory giúp</dt><dd>Cổng Đoàn đọc lớp từ Danh bạ, theo dõi điểm rèn luyện, giờ tình nguyện và có trang công khai cho học sinh, phụ huynh.</dd><dt>Xem thêm</dt><dd><a href="./cong-doan/">Xem Cổng Đoàn</a></dd></dl></div>
+<div class="card seg"><div><span class="tag">Thủ thư</span><h3>Biên mục, mượn trả, đặt trước và kiểm kê</h3><p>Quản lý kho sách theo mã vạch, xử lý mượn trả nhanh và biết sách nào quá hạn.</p></div>
+    <dl><dt>EduFactory giúp</dt><dd>Thư viện lưu ISBN, ký hiệu DDC, vị trí kệ; bạn đọc liên thông bằng mã học sinh hoặc chạy độc lập với tài khoản riêng.</dd><dt>Xem thêm</dt><dd><a href="./thu-vien/">Xem Thư viện</a></dd></dl></div>
+<div class="card seg"><div><span class="tag">Ban giám hiệu</span><h3>Theo dõi lớp học, chuyên cần, Đoàn và thư viện</h3><p>Có bức tranh toàn trường theo năm học mà không phải chờ từng bộ phận tổng hợp.</p></div>
+    <dl><dt>EduFactory giúp</dt><dd>Dashboard lãnh đạo đọc dữ liệu từ các nghiệp vụ đang vận hành và cho xuất CSV ở các báo cáo hỗ trợ.</dd><dt>Xem thêm</dt><dd><a href="./dashboard/">Xem Dashboard</a></dd></dl></div>
+</div></section>
+
+<section id="trai-nghiem" class="alt"><div class="wrap">
+  <h2>Thử một nghiệp vụ, xem dữ liệu đổi ở đâu</h2>
+  <p class="sub">Thao tác trên hồ sơ mẫu để thấy các ứng dụng đọc cùng dữ liệu. Bản mô phỏng chạy ngay trên trang và đặt lại khi tải lại.</p>
+  <div class="demo" data-demo>
+    <div>
+      <div class="reader"><span class="ava">GB</span><div><strong>Trần Gia Bình</strong><small>MA-0042 · Hồ sơ giả lập</small></div></div>
+      <div class="acts" aria-label="Thao tác mô phỏng">
+        <button class="act" type="button" disabled data-demo-action="move"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M16 5a3 3 0 0 1 0 6m2 3a3 3 0 0 1 3 3v3"/></svg><span><strong data-move-label>Chuyển sang 10A2</strong><small>Cập nhật xếp lớp</small></span></button>
+        <button class="act" type="button" disabled data-demo-action="checkout"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1 6.5 0 9 2 2.5-2 5-3 9-2v13c-4-1-6.5 0-9 2-2.5-2-5-3-9-2zm9 2v13"/></svg><span><strong data-loan-label>Lập phiếu mượn</strong><small data-loan-hint>Mượn một bản sao từ kho</small></span></button>
       </div>
-      <div class="demo-results">
-        <div class="demo-toolbar"><h3>Dữ liệu trong bốn ứng dụng</h3><span>Trường THPT Minh An · Demo</span></div>
-        <div class="demo-grid">
-          <article><div class="demo-app"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H3zm6 10v-6h6v6M8 10h.01M16 10h.01"/></svg> EduConnect</div><strong data-demo-class>10A1</strong><span>Lớp hiện tại</span></article>
-          <article><div class="demo-app"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M16 5a3 3 0 0 1 0 6m2 3a3 3 0 0 1 3 3v3"/></svg> Cổng Đoàn</div><strong data-demo-chapter>10A1</strong><span>Chi đoàn hiện tại</span></article>
-          <article><div class="demo-app"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1 6.5 0 9 2 2.5-2 5-3 9-2v13c-4-1-6.5 0-9 2-2.5-2-5-3-9-2zm9 2v13"/></svg> Thư viện</div><strong data-demo-reader>10A1</strong><span data-demo-loan>Chưa có phiếu đang mượn của bạn đọc</span></article>
-          <article><div class="demo-app"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16h18M8 15v-4m4 4V8m4 7V6m4 9v-3"/></svg> Dashboard</div><strong data-demo-active>9 phiếu</strong><span>Đang mở trên toàn trường demo</span></article>
-        </div>
-        <p class="demo-status" data-demo-status role="status">Hồ sơ mẫu đang ở lớp 10A1.</p>
+      <button class="reset" type="button" disabled data-demo-action="reset">Đặt lại dữ liệu demo</button>
+      <noscript><p class="small">Bật JavaScript để thử các thao tác trên hồ sơ mẫu.</p></noscript>
+    </div>
+    <div>
+      <div class="dhead"><h3>Dữ liệu trong bốn ứng dụng</h3><span class="small">Trường THPT Minh An · Demo</span></div>
+      <div class="dgrid">
+        <article><b><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H3zm6 10v-6h6v6M8 10h.01M16 10h.01"/></svg> EduConnect</b><strong data-demo-class>10A1</strong><span>Lớp hiện tại</span></article>
+        <article><b><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M16 5a3 3 0 0 1 0 6m2 3a3 3 0 0 1 3 3v3"/></svg> Cổng Đoàn</b><strong data-demo-chapter>10A1</strong><span>Chi đoàn hiện tại</span></article>
+        <article><b><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1 6.5 0 9 2 2.5-2 5-3 9-2v13c-4-1-6.5 0-9 2-2.5-2-5-3-9-2zm9 2v13"/></svg> Thư viện</b><strong data-demo-reader>10A1</strong><span data-demo-loan>Chưa có phiếu đang mượn của bạn đọc</span></article>
+        <article><b><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16h18M8 15v-4m4 4V8m4 7V6m4 9v-3"/></svg> Dashboard</b><strong data-demo-active>9 phiếu</strong><span>Đang mở trên toàn trường demo</span></article>
       </div>
+      <p class="status" data-demo-status role="status">Hồ sơ mẫu đang ở lớp 10A1.</p>
     </div>
   </div>
-</section>
-<section id="trien-khai" class="section container deployment">
-  <div class="section-head"><h2>Triển khai theo nhu cầu của trường</h2></div>
-  <div class="deployment-grid">
-    <article class="deployment-card">
-      <span class="product-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H3zm6 10v-6h6v6M8 10h.01M16 10h.01"/></svg></span>
-      <h3>Liên thông toàn trường</h3><p>Dành cho trường cần phối hợp giữa giáo vụ, Đoàn, Thư viện và ban giám hiệu.</p>
-      <ul><li>Một Danh bạ học sinh và xếp lớp theo năm học.</li><li>Cấp quyền theo vai trò trên từng ứng dụng.</li><li>Dashboard đọc dữ liệu từ các nghiệp vụ đang vận hành.</li></ul>
-      <a class="text-link" href="#trai-nghiem">Xem cách các ứng dụng liên thông</a>
-    </article>
-<article class="deployment-card">
-      <span class="product-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1 6.5 0 9 2 2.5-2 5-3 9-2v13c-4-1-6.5 0-9 2-2.5-2-5-3-9-2zm9 2v13"/></svg></span>
-      <h3>Chạy riêng Thư viện</h3><p>Dành cho trường bắt đầu từ biên mục, mượn trả và quản lý kho sách.</p>
-      <ul><li>Cơ sở dữ liệu và tài khoản Thư viện riêng.</li><li>Quản lý bạn đọc, mã vạch, đặt trước và kiểm kê.</li><li>Xuất báo cáo và danh sách đối chiếu CSV.</li></ul>
-      <a class="text-link" href="./thu-vien/">Xem nghiệp vụ Thư viện</a>
-    </article>
-  </div>
-</section>
-<section id="cau-hoi" class="section container faq-section">
-  <div class="section-head"><h2>Câu hỏi thường gặp</h2></div>
-  <div class="faq-list"><details><summary>EduFactory dành cho ai?</summary><p>Hệ thống dành cho nhà trường, với giao diện theo công việc của giáo vụ, giáo viên, Đoàn trường, thủ thư và ban giám hiệu.</p></details>
+</div></section>
+
+<section id="trien-khai"><div class="wrap">
+  <h2>Triển khai theo nhu cầu của trường</h2>
+  <p class="sub">Có thể dùng liên thông toàn trường hoặc bắt đầu từ một ứng dụng.</p>
+  <div class="grid"><div class="card"><span style="color:var(--accent)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H3zm6 10v-6h6v6M8 10h.01M16 10h.01"/></svg></span><h3 style="margin-top:8px">Liên thông toàn trường</h3><p>Dành cho trường cần phối hợp giữa giáo vụ, Đoàn, Thư viện và ban giám hiệu.</p>
+    <ul class="ticks"><li>Một Danh bạ học sinh và xếp lớp theo năm học.</li><li>Cấp quyền theo vai trò trên từng ứng dụng.</li><li>Dashboard đọc dữ liệu từ các nghiệp vụ đang vận hành.</li></ul><p style="margin-top:14px"><a href="#trai-nghiem">Xem cách các ứng dụng liên thông</a></p></div><div class="card"><span style="color:var(--accent)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c4-1 6.5 0 9 2 2.5-2 5-3 9-2v13c-4-1-6.5 0-9 2-2.5-2-5-3-9-2zm9 2v13"/></svg></span><h3 style="margin-top:8px">Chạy riêng Thư viện</h3><p>Dành cho trường bắt đầu từ biên mục, mượn trả và quản lý kho sách.</p>
+    <ul class="ticks"><li>Cơ sở dữ liệu và tài khoản Thư viện riêng.</li><li>Quản lý bạn đọc, mã vạch, đặt trước và kiểm kê.</li><li>Xuất báo cáo và danh sách đối chiếu CSV.</li></ul><p style="margin-top:14px"><a href="./thu-vien/">Xem nghiệp vụ Thư viện</a></p></div></div>
+</div></section>
+
+<section class="alt" id="so-sanh"><div class="wrap">
+  <h2>EduFactory đứng ở đâu?</h2>
+  <p class="sub">Đối chiếu phạm vi nghiệp vụ với các hệ thống quen thuộc, dựa trên tài liệu chính thức của từng hệ thống.</p>
+  <div class="compare"><div class="card"><h3>vnEdu của VNPT</h3><dl>
+    <dt>Phạm vi theo tài liệu</dt><dd>Hệ sinh thái quản trị nhà trường, sổ liên lạc điện tử, học và thi trực tuyến. <a href="https://khanhhoa.vnpt.com.vn/tin-tuc-su-kien/202606/vnpt-trien-khai-thi-diem-giai-phap-truong-hoc-khong-giay-to-muc-co-ban-tai-khanh-hoa-ab91cea/" rel="noopener">Giới thiệu hệ sinh thái vnEdu</a></dd>
+    <dt>Luồng EduFactory trình diễn</dt><dd>EduFactory cho thấy luồng xếp lớp dùng chung giữa giáo vụ, chi đoàn và thẻ bạn đọc. Ban giám hiệu có báo cáo theo dữ liệu của các nghiệp vụ đó.</dd></dl></div><div class="card"><h3>Moodle LMS</h3><dl>
+    <dt>Phạm vi theo tài liệu</dt><dd>Tổ chức khóa học, bài tập, bài kiểm tra, sổ điểm và tiến độ hoàn thành hoạt động. <a href="https://docs.moodle.org/405/en/Tracking_progress" rel="noopener">Theo dõi tiến độ học tập trong Moodle</a></dd>
+    <dt>Luồng EduFactory trình diễn</dt><dd>EduConnect đặt điểm và chuyên cần trong cùng ngữ cảnh lớp học. Khi cần theo dõi học sinh ở các bộ phận khác, Danh bạ lớp được Cổng Đoàn và Thư viện dùng chung.</dd></dl></div><div class="card"><h3>Koha</h3><dl>
+    <dt>Phạm vi theo tài liệu</dt><dd>Nghiệp vụ thư viện như catalog, bản sao và lưu thông theo mã vạch. <a href="https://koha-community.org/manual/latest/en/html/cataloging.html" rel="noopener">Tài liệu nghiệp vụ của Koha</a></dd>
+    <dt>Luồng EduFactory trình diễn</dt><dd>Thư viện EduFactory hỗ trợ biên mục và mượn trả, với thêm lựa chọn liên thông bạn đọc từ Danh bạ lớp và báo cáo số phiếu đang mở cho ban giám hiệu.</dd></dl></div></div>
+  <p style="margin-top:22px"><a class="btn ghost sm" href="./so-sanh/">Xem các điểm khác biệt chi tiết</a></p>
+</div></section>
+
+<section id="anh"><div class="wrap">
+  <div class="group-head"><div><h2>Bên trong EduFactory</h2><p class="sub">Màn hình nghiệp vụ từ cơ sở dữ liệu giả lập của một trường THPT.</p></div><a class="btn ghost sm" href="./anh-demo/">Xem toàn bộ 16 ảnh</a></div>
+  <div class="gallery"><figure><a class="zoom" href="./assets/educonnect-so-dau-bai.webp" data-zoom data-image-title="Sổ đầu bài" data-image-alt="Sổ đầu bài. Theo dõi sĩ số lớp và tiến độ ghi sổ đầu bài theo tuần." aria-label="Phóng to ảnh Sổ đầu bài"><img src="./assets/educonnect-so-dau-bai.webp" alt="Sổ đầu bài. Theo dõi sĩ số lớp và tiến độ ghi sổ đầu bài theo tuần." width="1440" height="900" loading="lazy" decoding="async"></a><figcaption><b>Sổ đầu bài</b>Theo dõi sĩ số lớp và tiến độ ghi sổ đầu bài theo tuần.</figcaption></figure>
+<figure><a class="zoom" href="./assets/cong-doan-public-trang-chu.webp" data-zoom data-image-title="Trang chủ Đoàn trường" data-image-alt="Trang chủ Đoàn trường. Tin nổi bật, thông báo và kế hoạch hiển thị ngay trên trang chủ của trường." aria-label="Phóng to ảnh Trang chủ Đoàn trường"><img src="./assets/cong-doan-public-trang-chu.webp" alt="Trang chủ Đoàn trường. Tin nổi bật, thông báo và kế hoạch hiển thị ngay trên trang chủ của trường." width="1440" height="900" loading="lazy" decoding="async"></a><figcaption><b>Trang chủ Đoàn trường</b>Tin nổi bật, thông báo và kế hoạch hiển thị ngay trên trang chủ của trường.</figcaption></figure>
+<figure><a class="zoom" href="./assets/thu-vien-kiem-ke.webp" data-zoom data-image-title="Kiểm kê theo mã vạch" data-image-alt="Kiểm kê theo mã vạch. Đối chiếu bản sao theo đợt kiểm kê, theo dõi số đã quét và tải danh sách cần kiểm tra." aria-label="Phóng to ảnh Kiểm kê theo mã vạch"><img src="./assets/thu-vien-kiem-ke.webp" alt="Kiểm kê theo mã vạch. Đối chiếu bản sao theo đợt kiểm kê, theo dõi số đã quét và tải danh sách cần kiểm tra." width="1440" height="900" loading="lazy" decoding="async"></a><figcaption><b>Kiểm kê theo mã vạch</b>Đối chiếu bản sao theo đợt kiểm kê, theo dõi số đã quét và tải danh sách cần kiểm tra.</figcaption></figure>
+<figure><a class="zoom" href="./assets/dashboard-chuyen-can.webp" data-zoom data-image-title="Báo cáo chuyên cần" data-image-alt="Báo cáo chuyên cần. Xem biến động số học sinh vắng, theo dõi lý do vắng và lọc theo khối." aria-label="Phóng to ảnh Báo cáo chuyên cần"><img src="./assets/dashboard-chuyen-can.webp" alt="Báo cáo chuyên cần. Xem biến động số học sinh vắng, theo dõi lý do vắng và lọc theo khối." width="1440" height="900" loading="lazy" decoding="async"></a><figcaption><b>Báo cáo chuyên cần</b>Xem biến động số học sinh vắng, theo dõi lý do vắng và lọc theo khối.</figcaption></figure></div>
+</div></section>
+
+<section class="alt" id="faq"><div class="wrap">
+  <h2>Câu hỏi thường gặp</h2>
+  <details><summary>EduFactory dành cho ai?</summary><p>Hệ thống dành cho nhà trường, với giao diện theo công việc của giáo vụ, giáo viên, Đoàn trường, thủ thư và ban giám hiệu.</p></details>
 <details><summary>Trường chỉ cần Thư viện thì có dùng được không?</summary><p>Có. Thư viện hỗ trợ triển khai độc lập trên PostgreSQL và dùng tài khoản do quản trị viên Thư viện cấp.</p></details>
 <details><summary>Cần đăng nhập riêng cho từng ứng dụng không?</summary><p>Khi triển khai liên thông, người dùng đăng nhập một lần bằng tài khoản EduFactory. Mỗi ứng dụng kiểm tra quyền của tài khoản trước khi mở dữ liệu.</p></details>
-<details><summary>Hình ảnh trên trang lấy từ đâu?</summary><p>Ảnh chụp giao diện ứng dụng thật chạy với cơ sở dữ liệu demo. Tên trường, học sinh, sách và số liệu được tạo để minh họa.</p></details></div>
-</section>
-<section class="container cta-section">
-    <div class="cta-panel">
-      <div><h2>Xem EduFactory theo quy trình của trường bạn</h2>
-        <p>Gửi yêu cầu qua GitHub để trao đổi về cách triển khai và các ứng dụng phù hợp với nhà trường.</p>
-      </div>
-      <a class="button button-primary" href="https://github.com/lethienphongthien-lang/edu-system/issues/new?title=Y%C3%AAu+c%E1%BA%A7u+demo+EduFactory&amp;body=%E1%BB%A8ng+d%E1%BB%A5ng+quan+t%C3%A2m%3A%0A%0AQuy+tr%C3%ACnh+nh%C3%A0+tr%C6%B0%E1%BB%9Dng+mu%E1%BB%91n+xem+trong+bu%E1%BB%95i+demo%3A%0A">Đăng ký demo</a>
+<details><summary>Hình ảnh trên trang lấy từ đâu?</summary><p>Ảnh chụp giao diện ứng dụng thật chạy với cơ sở dữ liệu demo. Tên trường, học sinh, sách và số liệu được tạo để minh họa.</p></details>
+<details><summary>EduFactory có thay thế phần mềm hiện tại của trường không?</summary><p>EduFactory có thể chạy liên thông toàn trường hoặc triển khai từng ứng dụng, ví dụ chỉ Thư viện. Trường tự chọn phạm vi phù hợp.</p></details>
+<details><summary>Dữ liệu học sinh được lưu ở đâu?</summary><p>Ứng dụng dùng cơ sở dữ liệu PostgreSQL do nhà trường hoặc đơn vị triển khai quản lý. Trang giới thiệu này chỉ chứa dữ liệu giả lập.</p></details>
+<details><summary>Làm sao để xem demo hoặc triển khai thử?</summary><p>Gửi email cho nhóm hoặc tạo yêu cầu trên GitHub. Nhóm sẽ trao đổi về quy trình của trường và các ứng dụng phù hợp.</p></details>
+</div></section>
+
+<section id="lien-he" class="contact"><div class="wrap"><div class="contact-grid">
+    <div>
+      <h2>Xem EduFactory theo quy trình của trường bạn</h2>
+      <p class="sub" style="margin-bottom:22px">Nhóm EduFactory muốn đưa phần mềm quản lý trường học liên thông đến gần hơn với giáo vụ, Đoàn trường, thủ thư và ban giám hiệu. Bạn muốn xem demo, góp ý hay triển khai thử? Hãy liên hệ với chúng tôi.</p>
+      <a class="btn" href="mailto:kietgon27@gmail.com?subject=Y%C3%AAu%20c%E1%BA%A7u%20demo%20EduFactory">Gửi email cho nhóm</a>
+      <p class="small" style="margin-top:12px">kietgon27@gmail.com · hoặc <a href="https://github.com/lethienphongthien-lang/edu-system/issues/new?title=Y%C3%AAu+c%E1%BA%A7u+demo+EduFactory&amp;body=%E1%BB%A8ng+d%E1%BB%A5ng+quan+t%C3%A2m%3A%0A%0AQuy+tr%C3%ACnh+nh%C3%A0+tr%C6%B0%E1%BB%9Dng+mu%E1%BB%91n+xem+trong+bu%E1%BB%95i+demo%3A%0A">gửi yêu cầu trên GitHub</a></p>
     </div>
-  </section></main>
-  <dialog id="image-viewer" class="image-viewer" aria-labelledby="image-viewer-title">
-    <div class="image-viewer-bar"><strong id="image-viewer-title">Giao diện ứng dụng</strong><form method="dialog"><button type="submit" autofocus>Đóng ảnh</button></form></div>
-    <img width="1440" height="900" alt="">
-  </dialog>
-  <footer class="site-footer"><div class="container footer-inner">
-    <a class="brand" href="./" aria-label="Trang chủ EduFactory"><span class="brand-mark"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5c3.4-.9 6.4-.2 9 2 2.6-2.2 5.6-2.9 9-2v12c-3.4-.9-6.4-.2-9 2-2.6-2.2-5.6-2.9-9-2z"/><path d="M12 8.5v12M7 4l5-2 5 2"/></svg></span><span>Edu<span class="brand-accent">Factory</span></span></a>
-    <nav aria-label="Liên kết cuối trang"><a href="./anh-demo/">Ảnh demo</a><a href="./cong-doan/cong-khai/">Cổng Đoàn công khai</a><a href="./so-sanh/">Điểm khác biệt</a><a href="https://github.com/lethienphongthien-lang/edu-system">GitHub</a></nav>
+    <div class="team"><div class="member"><span class="ava">NK</span><div><b>Nguyễn Tuấn Kiệt</b><span>Thành viên nhóm</span></div></div><div class="member"><span class="ava ava2">ĐT</span><div><b>Đỗ Toàn Tâm</b><span>Thành viên nhóm</span></div></div></div>
+  </div></div></section></main>
+<dialog id="image-viewer" class="viewer" aria-labelledby="image-viewer-title">
+  <div class="bar"><strong id="image-viewer-title">Giao diện ứng dụng</strong><form method="dialog"><button type="submit" autofocus>Đóng ảnh</button></form></div>
+  <img width="1440" height="900" alt="">
+</dialog>
+<footer><div class="wrap">
+    <div><b style="color:var(--text)">EduFactory</b><br>Phần mềm quản lý trường học: EduConnect, Cổng Đoàn, Thư viện và Dashboard lãnh đạo.<br>Mọi ảnh và số liệu trên trang là dữ liệu giả lập.</div>
+    <nav aria-label="Liên kết cuối trang"><a href="./anh-demo/">Ảnh demo</a><a href="./cong-doan/cong-khai/">Cổng Đoàn công khai</a><a href="./so-sanh/">Điểm khác biệt</a><a href="https://github.com/lethienphongthien-lang/edu-system">GitHub</a><a href="mailto:kietgon27@gmail.com">Liên hệ</a></nav>
   </div></footer>
 </body>
 </html>
