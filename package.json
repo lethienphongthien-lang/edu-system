@@ -12,6 +12,7 @@
     "dev:educonnect": "npm run dev -w @edu/educonnect",
     "dev:dashboard": "npm run dev -w @edu/dashboard",
     "dev:library": "npm run dev -w @edu/library",
+    "dev:virtual-lab": "npm run dev -w @edu/virtual-lab",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",

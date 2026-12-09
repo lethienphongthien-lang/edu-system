@@ -1,0 +1,15 @@
+.ph-line { stroke: var(--text); stroke-width: 2; fill: none; }
+.ph-muted { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.ph-label { font-size: 12px; fill: var(--text); font-weight: 600; }
+.ph-sub { font-size: 11px; fill: var(--muted); }
+.ph-solid { fill: var(--muted); }
+.ph-accent { fill: var(--accent); }
+.ph-ray { stroke: var(--accent); stroke-width: 3; fill: none; stroke-linecap: round; }
+.ph-ray-flow { stroke-dasharray: 12 10; animation: ph-flow 0.9s linear infinite; }
+.ph-ray-alt { stroke: var(--accent-2); }
+.ph-ray-dot { stroke: var(--accent-2); stroke-width: 1.5; stroke-dasharray: 5 5; fill: none; }
+.ph-block { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+.ph-medium { fill: var(--surface); }
+.ph-note { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
+@keyframes ph-flow { to { stroke-dashoffset: -22; } }
+@media (prefers-reduced-motion: reduce) { .ph-ray-flow { animation: none; } }

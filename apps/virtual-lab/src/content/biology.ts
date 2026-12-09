@@ -1,0 +1,138 @@
+import { b } from "../lib/lang";
+import type { ExpContent } from "./types";
+
+export const BIOLOGY: ExpContent[] = [
+  {
+    id: "moi-thu-san-moi",
+    subject: "sinh",
+    title: b("Mồi và thú săn mồi", "Predator and prey"),
+    summary: b("Vì sao số thỏ và cáo dao động theo chu kỳ?", "Why do rabbit and fox numbers rise and fall in cycles?"),
+    level: "Trung bình",
+    minutes: 12,
+    objectives: [
+      b("Hiểu vì sao số lượng mồi và thú săn mồi dao động theo chu kỳ, lệch pha nhau.", "Understand why prey and predator numbers cycle out of phase."),
+      b("Tìm điểm cân bằng của quần thể và nó phụ thuộc vào tham số nào.", "Find the population equilibrium and which parameters it depends on."),
+      b("Nhận ra tác động bất ngờ khi thay đổi một tham số sinh thái.", "Notice surprising effects of changing one ecological parameter."),
+    ],
+    prediction: {
+      q: b("Số thỏ tăng nhanh thì số cáo sẽ thay đổi thế nào, và điều gì xảy ra sau đó?", "When the rabbit population grows quickly, what happens to the foxes, and then what?"),
+      options: [b("Cáo giảm vì thỏ quá đông", "Foxes decrease because rabbits are crowded"), b("Cáo tăng theo, rồi thỏ giảm, cáo giảm theo (dao động)", "Foxes increase, then rabbits drop, then foxes drop (oscillation)"), b("Cả hai tăng mãi", "Both increase forever"), b("Cả hai cùng đứng yên", "Both stay constant")],
+      answer: 1,
+      explain: b("Thỏ tăng → cáo có nhiều thức ăn nên tăng → cáo ăn nhiều làm thỏ giảm → cáo thiếu thức ăn nên giảm → thỏ lại tăng. Hai quần thể dao động lệch pha.", "More rabbits → more food, so foxes rise → foxes eat many rabbits → rabbits fall → foxes starve and fall → rabbits recover. The two cycles are out of phase."),
+    },
+    formulas: [
+      { expr: String.raw`\dfrac{dx}{dt} = a x - b x y`, text: b("Mồi: sinh sản trừ bị bắt", "Prey: births minus predation") },
+      { expr: String.raw`\dfrac{dy}{dt} = d x y - c y`, text: b("Thú săn mồi: được ăn trừ chết", "Predator: feeding minus deaths") },
+      { expr: String.raw`x^{*} = \dfrac{c}{d},\qquad y^{*} = \dfrac{a}{b}`, text: b("Điểm cân bằng", "Equilibrium point") },
+    ],
+    insight: b("Nghịch lý: tăng tỉ lệ chết của thú săn mồi (c) làm tăng số mồi cân bằng chứ không làm giảm số thú. Vì sao?", "Paradox: raising the predator death rate (c) raises the equilibrium prey count but does not lower the predator count. Why?"),
+    applications: [
+      b("Quản lý động vật hoang dã: dự đoán khi nào số lượng loài vượt hoặc xuống dưới ngưỡng an toàn.", "Wildlife management: predicting when a species will exceed or fall below safe numbers."),
+      b("Kiểm soát sâu hại bằng thiên địch thay cho thuốc trừ sâu.", "Controlling pests with natural enemies instead of pesticides."),
+      b("Nuôi trồng thủy sản và khai thác cá: tránh đánh bắt quá mức làm sụp đổ quần thể.", "Fisheries: avoiding overfishing that collapses a population."),
+    ],
+    vocab: [
+      { en: "predator", vi: "thú săn mồi, kẻ săn mồi", ex: b("The fox is a predator of the rabbit.", "Cáo là kẻ săn mồi của thỏ.") },
+      { en: "prey", vi: "con mồi", ex: b("Rabbits are prey for foxes.", "Thỏ là con mồi của cáo.") },
+      { en: "population", vi: "quần thể", ex: b("The rabbit population doubled in a year.", "Quần thể thỏ tăng gấp đôi trong một năm.") },
+      { en: "ecosystem", vi: "hệ sinh thái", ex: b("Every ecosystem has a balance.", "Mỗi hệ sinh thái đều có sự cân bằng.") },
+      { en: "food chain", vi: "chuỗi thức ăn", ex: b("Grass starts the food chain.", "Cỏ là mắt xích đầu tiên của chuỗi thức ăn.") },
+      { en: "equilibrium", vi: "trạng thái cân bằng", ex: b("The populations stay at equilibrium.", "Các quần thể giữ ở trạng thái cân bằng.") },
+      { en: "birth rate", vi: "tỉ lệ sinh", ex: b("A high birth rate increases the prey.", "Tỉ lệ sinh cao làm tăng số lượng mồi.") },
+      { en: "death rate", vi: "tỉ lệ chết", ex: b("The death rate of foxes depends on food.", "Tỉ lệ chết của cáo phụ thuộc vào thức ăn.") },
+    ],
+    quiz: [
+      { q: b("Trong chu kỳ dao động, đỉnh của thú săn mồi xuất hiện:", "In the cycle, the predator peak occurs:"), options: [b("Trước đỉnh của mồi", "before the prey peak"), b("Cùng lúc với đỉnh của mồi", "at the same time as the prey peak"), b("Sau đỉnh của mồi", "after the prey peak"), b("Không có đỉnh", "there is no peak")], answer: 2, why: b("Thú săn mồi cần thời gian để tăng sau khi mồi dồi dào.", "Predators need time to increase after prey becomes plentiful.") },
+      { q: b("Quần thể đứng yên tại điểm cân bằng khi:", "The populations stay constant at equilibrium when:"), options: [b("Mồi = thú săn mồi", "prey = predators"), b("Mồi = c/d và thú = a/b", "prey = c/d and predators = a/b"), b("Mồi = a/b và thú = c/d", "prey = a/b and predators = c/d"), b("Không bao giờ", "never")], answer: 1, why: b("Đó là nghiệm làm cả hai tốc độ thay đổi bằng 0.", "That is the solution that makes both rates of change zero.") },
+    ],
+  },
+  {
+    id: "chon-loc-tu-nhien",
+    subject: "sinh",
+    title: b("Chọn lọc tự nhiên", "Natural selection"),
+    summary: b("Bướm đêm tiến hóa khi môi trường thay đổi.", "Moths evolve as the environment changes."),
+    level: "Cơ bản",
+    minutes: 8,
+    objectives: [
+      b("Thấy chọn lọc tự nhiên làm thay đổi tần số kiểu hình qua các thế hệ.", "See natural selection change trait frequencies over generations."),
+      b("Hiểu vai trò của màu nền môi trường và sức ép của kẻ săn mồi.", "Understand the role of background colour and predation pressure."),
+      b("Tìm xem điều gì quyết định tốc độ tiến hóa.", "Find what decides how fast evolution happens."),
+    ],
+    prediction: {
+      q: b("Bướm đêm có hai dạng: sáng và sẫm. Thân cây bị bồ hóng làm sẫm màu, chim ăn những con dễ thấy. Sau nhiều thế hệ?", "Moths come in light and dark forms. Soot darkens the tree trunks and birds eat the moths they can see. After many generations:"),
+      options: [b("Bướm sáng chiếm ưu thế", "light moths dominate"), b("Bướm sẫm chiếm ưu thế", "dark moths dominate"), b("Hai dạng giữ nguyên tỉ lệ", "ratios stay the same"), b("Bướm tuyệt chủng hết", "all moths die out")],
+      answer: 1,
+      explain: b("Bướm sẫm ngụy trang tốt hơn trên nền sẫm nên bị ăn ít hơn, sống sót và sinh sản nhiều hơn. Tần số dạng sẫm tăng dần qua các thế hệ.", "Dark moths are better camouflaged on dark bark, so fewer get eaten and more reproduce. The dark form becomes more common each generation."),
+    },
+    formulas: [
+      { expr: String.raw`p' = \dfrac{p\,w_d}{p\,w_d + (1-p)\,w_l}`, text: b("Tần số dạng sẫm ở thế hệ kế tiếp", "Frequency of the dark form in the next generation") },
+      { expr: String.raw`w_d = 1 - s\,(1-\beta),\qquad w_l = 1 - s\,\beta`, text: b("Độ thích nghi (khả năng sống sót); β: độ sẫm của nền, s: sức ép chọn lọc", "Fitness (chance of survival); β: background darkness, s: selection pressure") },
+    ],
+    insight: b("Khi nền trung tính (0,5) hai dạng bị ăn như nhau nên không có chọn lọc. Sức ép s càng lớn thì số thế hệ cần để đạt 90% càng ít.", "On a neutral background (0.5) both forms are eaten equally, so there is no selection. The larger the pressure s, the fewer generations are needed to reach 90%."),
+    applications: [
+      b("Vi khuẩn kháng kháng sinh: thuốc chọn lọc ra những con sống sót, nên dùng thuốc bừa bãi làm tăng kháng thuốc.", "Antibiotic resistance: the drug selects survivors, so careless use increases resistance."),
+      b("Sâu hại kháng thuốc trừ sâu, cỏ dại kháng thuốc diệt cỏ trong nông nghiệp.", "Pests and weeds becoming resistant to pesticides and herbicides."),
+      b("Chọn giống nhân tạo: người chọn các cá thể mong muốn để lai tạo qua nhiều thế hệ.", "Artificial selection: breeders pick desired individuals over many generations."),
+    ],
+    vocab: [
+      { en: "natural selection", vi: "chọn lọc tự nhiên", ex: b("Natural selection favours the best-adapted individuals.", "Chọn lọc tự nhiên ưu ái các cá thể thích nghi nhất.") },
+      { en: "adaptation", vi: "sự thích nghi", ex: b("Camouflage is an adaptation.", "Ngụy trang là một sự thích nghi.") },
+      { en: "camouflage", vi: "ngụy trang", ex: b("Good camouflage helps moths avoid birds.", "Ngụy trang tốt giúp bướm tránh chim.") },
+      { en: "mutation", vi: "đột biến", ex: b("A mutation created the dark form.", "Một đột biến đã tạo ra dạng sẫm.") },
+      { en: "allele frequency", vi: "tần số alen", ex: b("Allele frequency changes over generations.", "Tần số alen thay đổi qua các thế hệ.") },
+      { en: "generation", vi: "thế hệ", ex: b("It took ten generations to change.", "Phải mất mười thế hệ để thay đổi.") },
+      { en: "survive", vi: "sống sót", ex: b("Only the fittest survive and reproduce.", "Chỉ những cá thể thích nghi nhất sống sót và sinh sản.") },
+      { en: "evolution", vi: "tiến hóa", ex: b("Evolution is change over many generations.", "Tiến hóa là sự thay đổi qua nhiều thế hệ.") },
+    ],
+    quiz: [
+      { q: b("Môi trường đổi từ nền sẫm sang nền sáng, điều gì xảy ra với tần số bướm sẫm?", "The environment changes from a dark to a light background. What happens to the dark moths?"), options: [b("Tăng", "They increase"), b("Giảm dần", "They gradually decrease"), b("Không đổi", "No change"), b("Tăng rồi giảm", "They rise then fall")], answer: 1, why: b("Giờ bướm sáng ngụy trang tốt hơn nên được chọn lọc.", "Light moths are now better camouflaged and are selected for.") },
+      { q: b("Chọn lọc tự nhiên tác động trực tiếp lên:", "Natural selection acts directly on:"), options: [b("Gen riêng lẻ", "single genes"), b("Kiểu hình của cá thể", "the phenotype of individuals"), b("Môi trường", "the environment"), b("Đột biến", "mutations")], answer: 1, why: b("Môi trường chọn lọc kiểu hình, qua đó làm đổi tần số alen.", "The environment selects phenotypes, which shifts allele frequencies.") },
+    ],
+  },
+  {
+    id: "lai-mendel",
+    subject: "sinh",
+    title: b("Lai một cặp tính trạng", "Monohybrid cross"),
+    summary: b("Bảng Punnett và tỉ lệ kiểu hình của Mendel.", "Punnett squares and Mendel's phenotype ratios."),
+    level: "Cơ bản",
+    minutes: 8,
+    objectives: [
+      b("Dùng bảng Punnett để dự đoán kiểu gen và kiểu hình con.", "Use a Punnett square to predict offspring genotypes and phenotypes."),
+      b("Thấy số con ít thì tỉ lệ lệch, nhiều con thì tiến sát tỉ lệ lý thuyết.", "See that small families deviate while large ones approach the theory."),
+      b("Tìm công thức tính tỉ lệ kiểu hình trội từ kiểu gen bố mẹ.", "Find the formula for the dominant fraction from the parents' genotypes."),
+    ],
+    prediction: {
+      q: b("Lai hai cây đậu Hà Lan dị hợp Aa × Aa (A trội hoàn toàn so với a). Tỉ lệ kiểu hình trội : lặn ở đời con là:", "Two heterozygous pea plants Aa × Aa are crossed (A completely dominant over a). The dominant : recessive ratio in the offspring is:"),
+      options: [b("1 : 1", "1 : 1"), b("3 : 1", "3 : 1"), b("2 : 1", "2 : 1"), b("Toàn trội", "all dominant")],
+      answer: 1,
+      explain: b("Mỗi bố mẹ cho giao tử A hoặc a với xác suất 1/2. Con aa chỉ chiếm 1/4, còn lại 3/4 mang A nên có kiểu hình trội.", "Each parent gives A or a with probability 1/2. Only 1/4 of offspring are aa, so 3/4 carry A and show the dominant trait."),
+    },
+    formulas: [
+      { expr: String.raw`P(aa) = \left(1-\dfrac{A_1}{2}\right)\left(1-\dfrac{A_2}{2}\right)`, text: b("A₁, A₂ là số alen A của bố, mẹ", "A₁, A₂ are the numbers of A alleles in each parent") },
+      { expr: String.raw`P_{\mathrm{dom}} = 1 - P(aa)`, text: b("Tỉ lệ kiểu hình trội", "Probability of the dominant phenotype") },
+      { expr: String.raw`Aa \times Aa \;\rightarrow\; 1\,AA : 2\,Aa : 1\,aa`, text: b("Tỉ lệ kiểu gen kinh điển", "The classic genotype ratio") },
+    ],
+    insight: b("Quy luật số lớn: càng nhiều con, tỉ lệ quan sát càng gần lý thuyết.", "Law of large numbers: the more offspring, the closer the observed ratio is to the theory."),
+    applications: [
+      b("Chọn giống cây trồng và vật nuôi: dự đoán tỉ lệ con mang tính trạng mong muốn.", "Plant and animal breeding: predicting how many offspring show a desired trait."),
+      b("Tư vấn di truyền: tính nguy cơ con mắc bệnh di truyền lặn như bạch tạng.", "Genetic counselling: estimating the risk of recessive conditions such as albinism."),
+      b("Nhóm máu và nhiều đặc điểm khác của người cũng được di truyền theo các quy luật tương tự.", "Blood groups and many other human traits follow similar inheritance rules."),
+    ],
+    vocab: [
+      { en: "gene", vi: "gen", ex: b("A gene carries information for a trait.", "Gen mang thông tin quy định một tính trạng.") },
+      { en: "allele", vi: "alen", ex: b("Each parent passes on one allele.", "Mỗi bố mẹ truyền cho con một alen.") },
+      { en: "dominant", vi: "trội", ex: b("The dominant allele hides the recessive one.", "Alen trội che lấp alen lặn.") },
+      { en: "recessive", vi: "lặn", ex: b("A recessive trait needs two copies.", "Tính trạng lặn cần có hai bản sao alen.") },
+      { en: "genotype", vi: "kiểu gen", ex: b("The genotype of this plant is Aa.", "Kiểu gen của cây này là Aa.") },
+      { en: "phenotype", vi: "kiểu hình", ex: b("The phenotype is what we can see.", "Kiểu hình là cái ta quan sát được.") },
+      { en: "heterozygous", vi: "dị hợp", ex: b("A heterozygous plant has genotype Aa.", "Cây dị hợp có kiểu gen Aa.") },
+      { en: "homozygous", vi: "đồng hợp", ex: b("A homozygous plant has genotype AA or aa.", "Cây đồng hợp có kiểu gen AA hoặc aa.") },
+      { en: "offspring", vi: "đời con", ex: b("The offspring inherit alleles from both parents.", "Đời con nhận alen từ cả bố và mẹ.") },
+    ],
+    quiz: [
+      { q: b("Lai Aa × aa, tỉ lệ kiểu hình trội ở đời con là:", "In a cross Aa × aa, the dominant fraction among the offspring is:"), options: [b("0%", "0%"), b("25%", "25%"), b("50%", "50%"), b("100%", "100%")], answer: 2, why: b("Aa cho A hoặc a (1/2 mỗi loại), aa chỉ cho a. Con Aa (trội) chiếm 1/2.", "Aa gives A or a (1/2 each), aa gives only a. Aa (dominant) offspring make up 1/2.") },
+      { q: b("Lai AA × aa, đời con có kiểu gen:", "In a cross AA × aa, the offspring genotype is:"), options: [b("Toàn AA", "all AA"), b("Toàn Aa", "all Aa"), b("1 Aa : 1 aa", "1 Aa : 1 aa"), b("3 A- : 1 aa", "3 A- : 1 aa")], answer: 1, why: b("Bố chỉ cho A, mẹ chỉ cho a nên toàn bộ con là Aa.", "One parent gives only A, the other only a, so every child is Aa.") },
+      { q: b("Mẫu nhỏ (4 con) thường cho tỉ lệ:", "A small sample (4 offspring) usually gives a ratio that is:"), options: [b("Đúng lý thuyết tuyệt đối", "exactly the theory"), b("Lệch nhiều so với lý thuyết", "far from the theory"), b("Luôn 3:1", "always 3:1"), b("Luôn 1:1", "always 1:1")], answer: 1, why: b("Sự ngẫu nhiên lớn ở mẫu nhỏ.", "Chance has a big effect in small samples.") },
+    ],
+  },
+];

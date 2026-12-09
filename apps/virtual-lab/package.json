@@ -1,0 +1,42 @@
+{
+  "name": "@edu/virtual-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n web,api -c blue,green \"vite\" \"tsx watch server/index.ts\"",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "dev:web": "vite",
+    "dev:api": "tsx watch server/index.ts",
+    "start": "node --import tsx server/index.ts",
+    "db:setup": "node --import tsx server/setup.ts",
+    "build:vercel": "npm run build && node scripts/build-vercel.mjs",
+    "db:setup:remote": "node --env-file=.env --import tsx server/setup.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "bcryptjs": "^3.0.3",
+    "hono": "^5.0.0",
+    "katex": "^0.19.1",
+    "pg": "^8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@edu/tsconfig": "*",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vite": "^7"
+  }
+}

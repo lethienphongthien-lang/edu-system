@@ -10,6 +10,7 @@
 | [apps/doan](apps/doan) | `@edu/doan` | Cổng thông tin và quản lý Đoàn: đoàn viên, hoạt động, điểm danh QR, thi đua, trò chơi tích điểm, báo cáo, trợ lý AI. Dữ liệu ở Postgres schema `public`. |
 | [apps/dashboard](apps/dashboard) | `@edu/dashboard` | Tổng quan cho Hiệu trưởng và Hiệu phó: chuyên cần, học lực, hoạt động Đoàn. Chỉ đọc dữ liệu của hai schema, đăng nhập bằng SSO. |
 | [apps/educonnect](apps/educonnect) | `@edu/educonnect` | Nền tảng quản lý nhà trường và học tập số: thời khóa biểu, lịch thi, bài học, bài kiểm tra, điểm, điểm danh, thư viện. Dữ liệu ở schema `edu`. |
+| [apps/virtual-lab](apps/virtual-lab) | `@edu/virtual-lab` | Phòng thí nghiệm ảo Lý, Hóa, Sinh: học sinh chỉnh thông số, ghi số liệu và tự rút ra quy luật. Học qua mô phỏng trên trình duyệt (`npm run dev:virtual-lab`, cổng 3005). Có tài khoản học sinh, lưu tiến độ và lịch sử học trong PostgreSQL (xem [docs/virtual-lab.md](docs/virtual-lab.md)). |
 | [apps/student-planner](apps/student-planner) | `student-planner` | Ứng dụng di động (React Native, Expo) cho học sinh, sinh viên: thời khóa biểu, deadline, lịch thi, điểm danh, Pomodoro, GPA. Dữ liệu lưu trên thiết bị. Không thuộc npm workspace; cài và chạy riêng trong thư mục của app. |
 
 ### Thư viện dùng chung (`packages/`)

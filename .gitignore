@@ -8,3 +8,5 @@ node_modules
 apps/dashboard/prisma/schema.prisma
 apps/library/next-env.d.ts
 .env.localdev
+apps/virtual-lab/dist
+.vercel

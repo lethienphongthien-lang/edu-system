@@ -1,0 +1,17 @@
+{
+  "extends": "@edu/tsconfig/base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": [
+      "vite/client",
+      "node"
+    ],
+    "target": "ES2022"
+  },
+  "include": [
+    "src",
+    "tests",
+    "server",
+    "vite.config.ts"
+  ]
+}

@@ -2,7 +2,7 @@
   "$schema": "https://turbo.build/schema.json",
   "globalPassThroughEnv": ["DATABASE_URL", "DIRECT_URL", "EDU_SSO_SECRET", "SSO_COOKIE_DOMAIN", "EDUCONNECT_URL", "DOAN_URL", "DASHBOARD_URL", "LIBRARY_URL", "LIBRARY_DB_SOCKET"],
   "tasks": {
-    "build": { "dependsOn": ["^build"], "outputs": [".next/**", "!.next/cache/**"] },
+    "build": { "dependsOn": ["^build"], "outputs": [".next/**", "!.next/cache/**", "dist/**"] },
     "typecheck": { "dependsOn": ["^typecheck"] },
     "lint": {},
     "test": { "env": ["RUN_LIBRARY_DATABASE_TESTS"] },
