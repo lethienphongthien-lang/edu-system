@@ -1,12 +1,52 @@
 "use strict";
 
 const themeToggle = document.getElementById("themeToggle");
-themeToggle?.addEventListener("click", () => {
+if (themeToggle) {
   const root = document.documentElement;
-  const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-  root.setAttribute("data-theme", next);
-  try { localStorage.setItem("theme", next); } catch (e) {}
-});
+  const syncTheme = () => {
+    const dark = root.dataset.theme === "dark";
+    themeToggle.setAttribute("aria-pressed", String(dark));
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0b1b2b" : "#f7faff";
+  };
+  syncTheme();
+  themeToggle.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    syncTheme();
+  });
+}
+
+const search = document.querySelector("#site-search");
+const openSearch = document.querySelector(".nav-search");
+if (search && openSearch && typeof search.showModal === "function") {
+  const field = search.querySelector("input");
+  const empty = search.querySelector(".search-empty");
+  const normalize = (value) => value.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
+  const entries = [...search.querySelectorAll("li")].map((item) => [item, normalize(item.textContent)]);
+  const filterSearch = () => {
+    const words = normalize(field.value.trim()).split(/\s+/);
+    let hasResults = false;
+    for (const [item, label] of entries) {
+      item.hidden = !words.every((word) => label.includes(word));
+      if (!item.hidden) hasResults = true;
+    }
+    empty.hidden = hasResults;
+  };
+
+  openSearch.hidden = false;
+  openSearch.addEventListener("click", () => {
+    field.value = "";
+    filterSearch();
+    search.showModal();
+  });
+  field.addEventListener("input", filterSearch);
+  field.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") search.querySelector("li:not([hidden]) a")?.click();
+  });
+  search.addEventListener("click", (event) => {
+    if (event.target.closest("a")) search.close();
+  });
+}
 
 const viewer = document.querySelector("#image-viewer");
 if (viewer && typeof viewer.showModal === "function") {

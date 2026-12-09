@@ -80,7 +80,7 @@ export const deploymentModes = [
       "Một lần đăng nhập, cấp quyền theo vai trò trên từng ứng dụng.",
       "Dashboard đọc dữ liệu từ các nghiệp vụ đang vận hành.",
     ],
-    href: "#giai-phap",
+    href: "./he-sinh-thai/#lien-thong",
     link: "Xem cách các ứng dụng liên thông",
   },
   {
@@ -92,7 +92,7 @@ export const deploymentModes = [
       "Mỗi ứng dụng có cơ sở dữ liệu và tài khoản quản trị riêng khi chạy độc lập.",
       "Khi cần mở rộng, nối thêm ứng dụng vào Danh bạ chung mà không phải nhập lại dữ liệu.",
     ],
-    href: "#ung-dung",
+    href: "./he-sinh-thai/#mo-hinh",
     link: "Xem từng ứng dụng",
   },
 ];
@@ -191,7 +191,7 @@ export const differences = [
     title: "Xếp lớp là dữ liệu chung",
     description: "EduConnect ghi xếp lớp theo năm học. Cổng Đoàn dùng lớp hiện tại để xác định chi đoàn, Thư viện dùng mã học sinh để tra bạn đọc. Khi học sinh chuyển lớp, lịch sử hoạt động Đoàn và phiếu mượn giữ liên kết với hồ sơ đó.",
     proof: "Xem cách các ứng dụng dùng chung dữ liệu",
-    href: "#giai-phap",
+    href: "./he-sinh-thai/#lien-thong",
   },
   {
     icon: "chart",
