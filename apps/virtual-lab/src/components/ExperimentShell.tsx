@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { ExpContent } from "../content/types";
 import { api } from "../lib/api";
+import { setMode, useMode } from "../lib/mode";
 import { useLang, type B } from "../lib/lang";
 import { DataLab, type Column, type Rec } from "./DataLab";
 import { Icon } from "./Icons";
@@ -24,10 +25,12 @@ type Tab = "data" | "rule" | "apps" | "vocab" | "quiz";
 
 export function ExperimentShell({ content: c, columns, snapshot, needed, challenge, stage, controls }: Props) {
   const { t, p, s } = useLang();
+  const mode = useMode();
   const [choice, setChoice] = useState<number | null>(null);
   const [records, setRecords] = useState<Rec[]>([]);
   const [tab, setTab] = useState<Tab>("data");
   const [open, setOpen] = useState(false);
+  const [showQuestion, setShowQuestion] = useState(false);
   const [vocabView, setVocabView] = useState<"list" | "cards">("list");
   const unlocked = records.length >= needed;
   const tabs: [Tab, string][] = [
@@ -38,6 +41,12 @@ export function ExperimentShell({ content: c, columns, snapshot, needed, challen
     ["quiz", t("Kiểm tra", "Quiz")],
   ];
 
+  const record = () => {
+    const snap = snapshot();
+    if (!snap) return;
+    setRecords((r) => [...r, snap]);
+    api("/records", "POST", { experimentId: c.id, columns: columns.map(({ key, label, digits }) => ({ key, label, digits })), row: snap }).catch(() => {});
+  };
   const step = choice === null ? 1 : records.length === 0 ? 2 : !unlocked ? 3 : 4;
   const left = needed - records.length;
   const coach: [string, string][] = [
@@ -63,36 +72,44 @@ export function ExperimentShell({ content: c, columns, snapshot, needed, challen
           <b>{t("Câu hỏi cần trả lời: ", "Question to answer: ")}</b>
           {c.objectives[1] ? s(c.objectives[1]) : s(c.objectives[0])}
         </p>
-      </section>
-
-      <section className="sec intro">
-        <div>
-          <h2>{t("Mục tiêu", "Goals")}</h2>
+        <details className="goals">
+          <summary>{t("Mục tiêu bài học", "Learning goals")}</summary>
           <ul>
             {c.objectives.map((o, i) => (
               <li key={i}>{p(o)}</li>
             ))}
           </ul>
-        </div>
-        <div className="predict">
-          <h2>
-            <span className="step-no">1</span> {t("Dự đoán trước khi thử", "Predict first")}
-          </h2>
-          <p>{p(c.prediction.q)}</p>
-          <div className="choices">
-            {c.prediction.options.map((o, i) => (
-              <button key={i} disabled={choice !== null} className={`choice ${choice === null ? "" : i === c.prediction.answer ? "right" : i === choice ? "wrong" : ""}`} onClick={() => setChoice(i)}>
-                {p(o)}
-              </button>
-            ))}
+        </details>
+      </section>
+
+      <section className="sec predict">
+        {choice === null || showQuestion ? (
+          <>
+            <h2>
+              <span className="step-no">1</span> {t("Dự đoán trước khi thử", "Predict first")}
+            </h2>
+            <p>{p(c.prediction.q)}</p>
+            <div className="choices">
+              {c.prediction.options.map((o, i) => (
+                <button key={i} disabled={choice !== null} className={`choice ${choice === null ? "" : i === c.prediction.answer ? "right" : i === choice ? "wrong" : ""}`} onClick={() => (setChoice(i), setShowQuestion(false))}>
+                  {p(o)}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className={`pred-done ${choice === c.prediction.answer ? "right" : "wrong"}`}>
+            <span className="step-no">1</span>
+            <div>
+              <b>{t("Dự đoán của em: ", "Your prediction: ")}</b>
+              {p(c.prediction.options[choice])}
+              <span className="pred-verdict">
+                {choice === c.prediction.answer ? t(" · Chính xác!", " · Correct!") : t(" · Chưa đúng, hãy tự kiểm chứng bằng thí nghiệm.", " · Not quite, test it with the experiment.")}
+              </span>
+            </div>
+            <button className="link" onClick={() => setShowQuestion(true)}>{t("Xem lại câu hỏi", "Show question")}</button>
           </div>
-          {choice !== null && (
-            <p className="callout">
-              <b>{choice === c.prediction.answer ? t("Chính xác! ", "Correct! ") : t("Chưa đúng. ", "Not quite. ")}</b>
-              {t("Hãy tự kiểm chứng bằng thí nghiệm bên dưới.", "Now test it with the experiment below.")}
-            </p>
-          )}
-        </div>
+        )}
       </section>
 
       {challenge && (
@@ -114,26 +131,27 @@ export function ExperimentShell({ content: c, columns, snapshot, needed, challen
           <div className="stage-col">{stage}</div>
           <aside className="controls">
             {controls}
-            <button
-              className="btn accent block"
-              onClick={() => {
-                const s = snapshot();
-                if (s) {
-                  setRecords((r) => [...r, s]);
-                  api("/records", "POST", { experimentId: c.id, columns: columns.map(({ key, label, digits }) => ({ key, label, digits })), row: s }).catch(() => {});
-                }
-              }}
-            >
+            <button className="btn accent block rec-main" onClick={record}>
               <Icon name="plus" size={16} /> {t("Ghi lại lần đo", "Record measurement")} ({records.length})
             </button>
           </aside>
         </div>
       </section>
 
+      <div className="record-bar">
+        <button className="btn primary block" onClick={record}>
+          <Icon name="plus" size={16} /> {t("Ghi lại lần đo", "Record measurement")} ({records.length})
+        </button>
+      </div>
+
       <section className="sec">
         <h2>
           <span className="step-no">3</span> {t("Phân tích và học thêm", "Analyse and learn")}
         </h2>
+        <div className="seg mode-inline" role="group" aria-label={t("Mức độ", "Level")}>
+          <button className={mode === "basic" ? "on" : ""} onClick={() => setMode("basic")}>{t("Cơ bản", "Basic")}</button>
+          <button className={mode === "advanced" ? "on" : ""} onClick={() => setMode("advanced")}>{t("Nâng cao", "Advanced")}</button>
+        </div>
         <div className="tabs" role="tablist">
           {tabs.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>

@@ -32,7 +32,10 @@ export function Home() {
   const progress = useProgress();
   const learned = useLearned();
   const [filter, setFilter] = useState<Subject | "all">("all");
+  const [q, setQ] = useState("");
   const done = EXPERIMENTS.filter((e) => progress[e.id]?.done).length;
+  const needle = q.trim().toLowerCase();
+  const shown = EXPERIMENTS.filter((e) => (filter === "all" || e.subject === filter) && (!needle || `${e.title.vi} ${e.title.en} ${e.summary.vi} ${e.summary.en}`.toLowerCase().includes(needle)));
   const next = EXPERIMENTS.find((e) => !progress[e.id]?.done) ?? EXPERIMENTS[0];
 
   return (
@@ -41,12 +44,7 @@ export function Home() {
         <div>
           <span className="chip">{t("Học bằng cách tự khám phá", "Learn by discovering")}</span>
           <h1>{t("Tự tay làm thí nghiệm, tự tìm ra quy luật.", "Run the experiment. Find the rule yourself.")}</h1>
-          <p>
-            {t(
-              "Dự đoán, thay đổi thông số, ghi số liệu, để máy vẽ đồ thị và tìm quy luật cùng bạn. Mỗi bài còn có từ vựng tiếng Anh khoa học, nghe được phát âm.",
-              "Predict, change the settings, record data and let the computer graph it and find the pattern with you. Every lesson also teaches science English with audio.",
-            )}
-          </p>
+          <p>{t("Dự đoán, chỉnh thông số, ghi số liệu để máy vẽ đồ thị và tìm quy luật cùng bạn. Mỗi bài có từ vựng tiếng Anh khoa học kèm phát âm.", "Predict, tweak the settings and record data; the computer graphs it and finds the pattern with you. Every lesson has science English with audio.")}</p>
           <a className="btn white" href={`#${next.id}`}>
             {done === 0 ? t("Bắt đầu thí nghiệm đầu tiên", "Start your first experiment") : t("Làm tiếp: ", "Continue: ") + s(next.title)} <Icon name="arrow" size={16} />
           </a>
@@ -69,10 +67,14 @@ export function Home() {
 
       <div className="section-head">
         <h2>{t("Thí nghiệm", "Experiments")}</h2>
-        <SubjectTabs value={filter} onChange={setFilter} />
+        <div className="title-actions">
+          <input className="search" placeholder={t("Tìm thí nghiệm…", "Search experiments…")} value={q} onChange={(e) => setQ(e.target.value)} />
+          <SubjectTabs value={filter} onChange={setFilter} />
+        </div>
       </div>
       <div className="rows">
-        {EXPERIMENTS.filter((e) => filter === "all" || e.subject === filter).map((e) => (
+        {shown.length === 0 && <p className="muted">{t("Không tìm thấy thí nghiệm nào.", "No experiments found.")}</p>}
+        {shown.map((e) => (
           <a key={e.id} href={`#${e.id}`} className="row">
             <span className="dot" style={{ background: grad(e.subject) }}><SubjectIcon subject={e.subject} size={20} /></span>
             <div className="row-main">

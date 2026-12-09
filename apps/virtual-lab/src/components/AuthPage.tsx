@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useLang, type Lang } from "../lib/lang";
-import { SubjectIcon } from "./Icons";
+import { Logo } from "./Logo";
 
 const LANGS: [Lang, string][] = [["vi", "VI"], ["en", "EN"], ["bi", "VI · EN"]];
 
@@ -45,7 +45,7 @@ export function AuthPage() {
     <div className="auth">
       <div className="auth-side">
         <div className="auth-brand">
-          <span className="logo"><SubjectIcon subject="hoa" size={22} /></span>
+          <Logo size={44} />
           <b>{t("Phòng thí nghiệm ảo", "Virtual Lab")}</b>
         </div>
         <h1>{t("Tự tay làm thí nghiệm, tự tìm ra quy luật.", "Run the experiment. Find the rule yourself.")}</h1>
