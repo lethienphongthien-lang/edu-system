@@ -30,6 +30,12 @@ enum MemberStatus {
   GRADUATED // Đã ra trường
 }
 
+enum TransferStatus {
+  PENDING // đoàn viên đã gửi, chờ Ban chấp hành duyệt
+  APPROVED // đã duyệt: hồ sơ chuyển sang "Đã chuyển sinh hoạt"
+  REJECTED // BCH từ chối (kèm lý do)
+}
+
 enum RegistrationStatus {
   REGISTERED
   CANCELLED
@@ -217,11 +223,33 @@ model Member {
   certificates  Certificate[]
   detail        MemberDetail?
   violations    Violation[]
+  transferRequests TransferRequest[]
 
   @@index([departmentId, status])
   @@index([classId])
   @@index([cohort])
   @@index([fullName])
+}
+
+/**
+ * Đoàn viên xin chuyển sinh hoạt Đoàn (rút sổ). Chỉ cần nhập nơi chuyển đến; Ban chấp hành duyệt ở "Hàng chờ duyệt".
+ * Duyệt xong thì hồ sơ đoàn viên chuyển sang trạng thái TRANSFERRED. Mỗi đoàn viên chỉ có tối đa một yêu cầu PENDING.
+ * Khi DB dùng Danh bạ dùng chung (Member là view) bảng này do prisma/transfer-requests.sql tạo, không có khóa ngoại tới Member.
+ */
+model TransferRequest {
+  id           String         @id @default(cuid())
+  memberId     String
+  destination  String // nơi chuyển sinh hoạt đến (Đoàn cơ sở, đơn vị...)
+  status       TransferStatus @default(PENDING)
+  reviewedById String?
+  reviewedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime       @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([memberId, status])
 }
 
 /**

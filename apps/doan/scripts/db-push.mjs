@@ -23,7 +23,8 @@ const probe = spawnSync(process.execPath, ["-e",
 if ((probe.stdout ?? "").includes("SHARED")) {
   console.log("[db-push] DB dùng Danh bạ dùng chung: bỏ qua prisma db push (schema do migration quản lý).");
   const install = spawnSync(process.execPath, ["scripts/install-officers.mjs"], { stdio: "inherit", env });
-  process.exit(install.status ?? 1);
+  if (install.status) process.exit(install.status);
+  process.exit(spawnSync(process.execPath, ["scripts/install-transfer-requests.mjs"], { stdio: "inherit", env }).status ?? 1);
 }
 
 const MAX = 6;
@@ -33,7 +34,8 @@ for (let i = 1; i <= MAX; i++) {
   process.stderr.write(r.stderr ?? "");
   if (r.status === 0) {
     const install = spawnSync(process.execPath, ["scripts/install-officers.mjs"], { stdio: "inherit", env });
-    process.exit(install.status ?? 1);
+    if (install.status) process.exit(install.status);
+    process.exit(spawnSync(process.execPath, ["scripts/install-transfer-requests.mjs"], { stdio: "inherit", env }).status ?? 1);
   }
   const busy = /too many connections|Schema engine error|timed out/i.test((r.stdout ?? "") + (r.stderr ?? ""));
   if (!busy || i === MAX) process.exit(r.status ?? 1);

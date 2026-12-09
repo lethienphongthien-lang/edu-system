@@ -27,7 +27,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const unread = rows[0]?.unread ?? 0;
   // Admin: số mục đang chờ xử lý (bài nháp của bí thư + góp ý mới) hiện ở menu "Hàng chờ duyệt"
   const pending = user.role === "ADMIN"
-    ? (await db.article.count({ where: { published: false, author: { role: "SECRETARY" } } })) + (await db.feedback.count({ where: { status: "NEW" } })) + (await db.volunteerRequest.count({ where: { status: "PENDING" } }))
+    ? (await db.article.count({ where: { published: false, author: { role: "SECRETARY" } } })) + (await db.feedback.count({ where: { status: "NEW" } })) + (await db.volunteerRequest.count({ where: { status: "PENDING" } })) + (await db.transferRequest.count({ where: { status: "PENDING" } }))
     : 0;
   const items = rows;
   const appLinks = appLinksFor("doan", {

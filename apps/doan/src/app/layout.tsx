@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: { card: "summary", title: name, images: ["/icon-512.png"] },
     appleWebApp: {
-      capable: true, title: name, statusBarStyle: "default",
+      capable: true, title: "Sổ tay Đoàn viên", statusBarStyle: "default",
       startupImage: IOS_SPLASH.map(([w, h, r]) => ({ url: `/splash/${w}x${h}@${r}.png`, media: `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)` })),
     },
   };

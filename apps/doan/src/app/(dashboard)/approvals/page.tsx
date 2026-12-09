@@ -10,6 +10,8 @@ import { EmptyState, PageHeader, Section, Stat } from "@/components/ui/misc";
 import { ApproveButton } from "@/components/cms/approve-button";
 import { ConfessionActions } from "@/components/confession/review-actions";
 import { VolunteerRequestActions } from "@/components/volunteer/request-actions";
+import { ApproveAllTransfers, TransferApprovalActions } from "@/components/members/transfer-approval-actions";
+import { pendingTransfers } from "@/lib/services/transfer";
 
 export async function generateMetadata() { const t = await getT(); return { title: t("appr.title") }; }
 
@@ -17,19 +19,21 @@ export default async function ApprovalsPage() {
   await requireRole(["ADMIN"]);
   const t = await getT();
   const weekAgo = new Date(Date.now() - 7 * 86400_000);
-  const [articles, reports, feedback, volunteers, confessions] = await Promise.all([
+  const [transfers, articles, reports, feedback, volunteers, confessions] = await Promise.all([
+    pendingTransfers(),
     db.article.findMany({ where: { published: false, author: { role: "SECRETARY" } }, orderBy: { updatedAt: "desc" }, take: 30, include: { author: { select: { fullName: true, secretaryOf: { select: { name: true } } } } } }),
     db.chapterReport.findMany({ where: { createdAt: { gte: weekAgo } }, orderBy: { createdAt: "desc" }, take: 15, include: { department: { select: { name: true } } } }),
     db.feedback.findMany({ where: { status: "NEW" }, orderBy: { createdAt: "desc" }, take: 20 }),
     db.volunteerRequest.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 30, include: { department: { select: { name: true } } } }),
     db.confession.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 30 }),
   ]);
-  const total = articles.length + feedback.length + volunteers.length + confessions.length;
+  const total = transfers.length + articles.length + feedback.length + volunteers.length + confessions.length;
   const box = "divide-y divide-border rounded-lg border border-border bg-white/85";
   return (
     <>
       <PageHeader title={t("appr.title")} description={t("appr.desc")} />
-      <div className="grid grid-cols-2 gap-6 sm:max-w-3xl sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-6 sm:max-w-4xl sm:grid-cols-6">
+        <Stat label={t("xfer.appr.stat")} value={transfers.length} />
         <Stat label={t("appr.sArticles")} value={articles.length} />
         <Stat label={t("appr.sVolunteers")} value={volunteers.length} />
         <Stat label={t("appr.sFeedback")} value={feedback.length} />
@@ -38,7 +42,25 @@ export default async function ApprovalsPage() {
       </div>
       {total === 0 && reports.length === 0 && <div className="mt-6 rounded-lg border border-border bg-white/85"><EmptyState title={t("appr.nothing")} description={t("appr.nothingHint")} /></div>}
 
-      <Section title={t("appr.hArticles", { n: articles.length })} className="mt-8">
+      <Section title={t("xfer.appr.heading", { n: transfers.length })} className="mt-8" actions={transfers.length > 0 ? <ApproveAllTransfers ids={transfers.map((r) => r.id)} /> : undefined}>
+        {transfers.length === 0 ? <p className="text-sm text-muted">{t("xfer.appr.none")}</p> : (
+          <ul className={box}>
+            {transfers.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <Link href={`/members/${r.memberId}`} className="font-medium hover:text-primary">{r.member.fullName}</Link>
+                  <span className="text-muted"> · {r.member.code}</span>
+                  <div className="break-words text-sm">{t("xfer.appr.to")}: <b>{r.destination}</b></div>
+                  <div className="text-xs text-muted">{t("dept.chapterName", { name: r.member.department.name })} · {r.member.class.name} · {formatDateTime(r.createdAt)}</div>
+                </div>
+                <TransferApprovalActions id={r.id} name={r.member.fullName} destination={r.destination} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title={t("appr.hArticles", { n: articles.length })}>
         {articles.length === 0 ? <p className="text-sm text-muted">{t("appr.noArticles")}</p> : (
           <ul className={box}>
             {articles.map((a) => (

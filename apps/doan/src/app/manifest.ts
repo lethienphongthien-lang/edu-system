@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Đoàn trường THPT Sơn Hà",
-    short_name: "Đoàn trường THPT Sơn Hà",
+    name: "Sổ tay Đoàn viên", // tên hiện trên màn hình điện thoại khi cài ứng dụng
+    short_name: "Sổ tay Đoàn viên",
     description: "Quản lý đoàn viên và hoạt động Đoàn - Trường THPT Sơn Hà",
     start_url: "/start.html", // trang khởi động tĩnh (nền xanh) rồi luôn chuyển tới trang chủ công khai
     scope: "/",

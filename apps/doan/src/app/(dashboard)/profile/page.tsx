@@ -7,7 +7,9 @@ import { MemberProfile } from "@/components/members/member-profile";
 import { MemberCard } from "@/components/members/member-card";
 import { AvatarEditor } from "@/components/members/avatar-editor";
 import { EditOwnProfileButton } from "@/components/members/edit-own-profile";
-import { toDateInput } from "@/utils";
+import { TransferRequestCard, type TransferCardState } from "@/components/members/transfer-request";
+import { transferStateOf } from "@/lib/services/transfer";
+import { formatDate, toDateInput } from "@/utils";
 
 export async function generateMetadata() { return { title: (await getT())("dash.profile.title") }; }
 
@@ -18,9 +20,19 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   if (!user.memberId) redirect("/dashboard");
   const member = await getMemberForUser(user, user.memberId);
   if (!member) redirect("/dashboard");
+  // Mục chuyển sinh hoạt chỉ dành cho đoàn viên (thanh niên chưa vào Đoàn thì không có); đã ra trường thì ẩn.
+  let transfer: TransferCardState | null = null;
+  if (member.isDoanVien && (member.status === "ACTIVE" || member.status === "TRANSFERRED")) {
+    const { pending, latest } = await transferStateOf(member.id);
+    if (member.status === "TRANSFERRED") transfer = { kind: "done", destination: latest?.status === "APPROVED" ? latest.destination : null };
+    else if (user.role !== "MEMBER") transfer = { kind: "office" };
+    else if (pending) transfer = { kind: "pending", id: pending.id, destination: pending.destination, sentAt: formatDate(pending.createdAt) };
+    else transfer = { kind: "none", rejected: latest?.status === "REJECTED" ? { destination: latest.destination, reason: latest.rejectReason } : undefined };
+  }
   return (
     <>
       <PageHeader title={t("dash.profile.header")} actions={<EditOwnProfileButton initial={{ fullName: member.fullName, gender: member.gender ?? "", dateOfBirth: toDateInput(member.dateOfBirth), joinedAt: toDateInput(member.joinedAt) }} doanVien={member.isDoanVien} />} />
+      {tab === "ho-so" && transfer && <div className="mb-5"><TransferRequestCard state={transfer} /></div>}
       <MemberProfile member={member} detail tab={tab} basePath="/profile" />
       {tab === "ho-so" && <Section title={member.isDoanVien ? t("dash.profile.cardDoan") : t("dash.profile.cardYouth")} actions={<AvatarEditor />}>
         <MemberCard fullName={member.fullName} code={member.code} department={member.department.name} className={member.class.name}

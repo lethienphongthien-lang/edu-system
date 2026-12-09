@@ -24,7 +24,7 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { title: event.data ? event.data.text() : "Thông báo mới" }; }
-  const title = data.title || "Đoàn trường THPT Sơn Hà";
+  const title = data.title || "Sổ tay Đoàn viên";
   event.waitUntil((async () => {
     await self.registration.showNotification(title, {
       body: data.body || "",

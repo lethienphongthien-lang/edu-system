@@ -7,8 +7,9 @@ import dash from "./dash";
 import publicArea from "./public";
 import app from "./app";
 import misc from "./misc";
+import transfer from "./transfer";
 // Mỗi khu vực một file (home, news, ...): import rồi thêm vào mảng AREAS. Khóa phải có tiền tố duy nhất theo khu vực.
-const AREAS = [community, common, app, publicArea, cms, ui, dash, members, misc];
+const AREAS = [community, common, app, publicArea, cms, ui, dash, members, misc, transfer];
 
 type Union<T> = (T extends unknown ? (x: T) => void : never) extends (x: infer I) => void ? I : never;
 type Dict = Union<(typeof AREAS)[number]["vi"]>;

@@ -94,7 +94,7 @@ Hệ thống có **3 khu vực**: (A) Cổng công khai, (B) Đăng nhập & tà
 │   └── /feedback                 Góp ý từ cổng công khai                      👑
 │       └── /feedback/[id]        Xử lý một góp ý
 │
-├── /approvals                    Hàng chờ duyệt (bài của bí thư, đăng ký tình nguyện, góp ý, báo cáo; AI soát bài)  👑
+├── /approvals                    Hàng chờ duyệt (chuyển sinh hoạt Đoàn, bài của bí thư, đăng ký tình nguyện, góp ý, báo cáo; AI soát bài)  👑
 ├── /reports                      Báo cáo (tab Tổng quan · Hoạt động · Chi đoàn · Đoàn viên; Xuất Excel)  👑
 ├── /chapter-reports              Báo cáo Chi đoàn                             👑 🧑‍💼
 │   ├── /chapter-reports/new  ·  /chapter-reports/[id]  ·  /chapter-reports/[id]/edit

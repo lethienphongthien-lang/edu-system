@@ -19,6 +19,7 @@ const LABELS: Record<string, string> = {
   "leader.create": "Tạo tài khoản lãnh đạo", "leader.update": "Cập nhật tài khoản lãnh đạo", "leader.reset_password": "Đặt lại mật khẩu lãnh đạo",
   "member.create": "Thêm đoàn viên", "member.update": "Sửa hồ sơ đoàn viên", "member.self_update": "Đoàn viên tự sửa thông tin", "member.import": "Nhập danh sách đoàn viên từ Excel",
   "member.delete": "Xóa đoàn viên", "member.delete_bulk": "Xóa nhiều đoàn viên", "member.bulk_add": "Thêm danh sách đoàn viên vào Chi đoàn",
+  "member.transfer_request": "Gửi yêu cầu chuyển sinh hoạt Đoàn", "member.transfer_cancel": "Rút yêu cầu chuyển sinh hoạt Đoàn", "member.transfer_approve": "Duyệt chuyển sinh hoạt Đoàn", "member.transfer_reject": "Từ chối chuyển sinh hoạt Đoàn",
   "member.admit": "Kết nạp đoàn viên", "member.admit_bulk": "Kết nạp nhiều đoàn viên", "points.adjust": "Điều chỉnh điểm của đoàn viên",
   "department.create": "Tạo Chi đoàn", "department.update": "Sửa thông tin Chi đoàn", "department.delete": "Xóa Chi đoàn",
   "department.assign_secretary": "Phân công bí thư Chi đoàn", "department.remove_secretary": "Gỡ bí thư Chi đoàn",
@@ -62,7 +63,7 @@ export function actionTone(a: string): Tone {
   return "gray";
 }
 
-const META_LABELS: Record<string, string> = { title: "Tiêu đề", name: "Tên", code: "Mã", text: "Nội dung", question: "Câu hỏi", reason: "Lý do", points: "Điểm", username: "Tên đăng nhập", position: "Chức vụ", week: "Tuần", schoolYear: "Năm học", status: "Trạng thái" };
+const META_LABELS: Record<string, string> = { title: "Tiêu đề", name: "Tên", code: "Mã", text: "Nội dung", question: "Câu hỏi", reason: "Lý do", points: "Điểm", username: "Tên đăng nhập", position: "Chức vụ", week: "Tuần", schoolYear: "Năm học", status: "Trạng thái", destination: "Nơi chuyển đến" };
 /** Tóm tắt thông tin kèm theo của một dòng nhật ký thành câu ngắn dễ đọc. */
 export function metaSummary(meta: unknown): string {
   if (!meta || typeof meta !== "object") return "";

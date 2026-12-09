@@ -465,11 +465,18 @@ Nhóm menu **Cổng thông tin** (`/cms/...`):
 1. Bí thư soạn bài Tin tức/Kế hoạch/Sự kiện/Thông báo ở menu **Cổng thông tin**; biểu mẫu không có ô trạng thái, nút lưu là **"Lưu bản nháp"**. **Máy chủ ép bài thành nháp** dù gửi gì.
 2. Hệ thống gửi thông báo **"Bài viết chờ duyệt"** (kèm tên bí thư, tiêu đề) tới mọi Admin.
 3. Bí thư chỉ thấy, sửa, xóa **bản nháp của chính mình**; bài đã đăng thì chỉ xem. Muốn sửa bài đã đăng phải nhờ Admin ẩn bài trước.
-4. Admin vào **Hàng chờ duyệt** (`/approvals`): trang gom ba mục:
+4. Admin vào **Hàng chờ duyệt** (`/approvals`): ngoài **Chuyển sinh hoạt Đoàn** (mục 10.3b), trang gom ba mục:
    - **Bài viết bí thư gửi chờ duyệt:** tiêu đề (bấm để xem/sửa), loại bài, tên bí thư và Chi đoàn, thời điểm; nút **"Duyệt & đăng"** (hiện công khai ngay).
    - **Góp ý chưa xem** (trạng thái Mới).
    - **Báo cáo Chi đoàn mới trong 7 ngày** (để theo dõi).
    Đầu trang có ba số tổng hợp; menu bên trái có **huy hiệu số việc đang chờ** (bài chờ duyệt + góp ý mới).
+
+### 10.3b Chuyển sinh hoạt Đoàn (rút sổ)
+1. **Đoàn viên** vào **Hồ sơ & thẻ số** (`/profile`), ngay dưới tiêu đề có nút **"Chuyển sinh hoạt Đoàn"**: bấm, **nhập nơi chuyển đến**, gửi. Chỉ đoàn viên đang sinh hoạt và không giữ chức vụ (bí thư, cờ đỏ...) mới gửi được; thanh niên chưa vào Đoàn không có mục này. Mỗi người chỉ có **một yêu cầu đang chờ**; trong lúc chờ có thể **rút yêu cầu** rồi gửi lại.
+2. Hệ thống gửi thông báo tới mọi Admin (Ban chấp hành) và đưa yêu cầu vào **Hàng chờ duyệt** (`/approvals`), mục **"Chuyển sinh hoạt Đoàn"** đứng đầu trang (có ô đếm và được cộng vào huy hiệu trên menu).
+3. Ban chấp hành bấm **Duyệt** hoặc **Từ chối** (lý do tùy chọn) từng yêu cầu, hoặc **"Duyệt tất cả"**: nút này duyệt **đúng những yêu cầu đang hiển thị** (yêu cầu mới đến sau đó không bị duyệt theo). Người không còn đủ điều kiện (đã ra trường, bị xóa, vừa được giao chức vụ) được bỏ qua và báo số lượng.
+4. Khi duyệt, hồ sơ đoàn viên chuyển sang **"Đã chuyển sinh hoạt"** (trạng thái `TRANSFERRED` có sẵn) và đoàn viên nhận thông báo; từ chối thì kèm lý do. Mọi thao tác ghi vào nhật ký (`member.transfer_request|cancel|approve|reject`).
+5. Kỹ thuật: bảng `TransferRequest`; lõi nghiệp vụ ở `src/lib/services/transfer.ts`; actions ở `src/actions/transfer.ts`. Khi DB dùng Danh bạ dùng chung (`prisma db push` bị bỏ qua), `scripts/install-transfer-requests.mjs` tạo bảng; script này cũng tạo chỉ mục duy nhất "một yêu cầu đang chờ mỗi đoàn viên" ở cả hai chế độ và được `db-push.mjs` gọi mỗi lần deploy. Kiểm thử: `RUN_TRANSFER_TESTS=1` trên DB tạm cục bộ (`tests/transfer.integration.test.ts`).
 
 ### 10.4 Bảng tin nội bộ (`/feed`)
 - **Bài đăng** có nội dung (1–5.000 ký tự) và một ảnh tùy chọn, thuộc **toàn trường** (Admin) hoặc **một Chi đoàn**. Admin đăng cho toàn trường hoặc Chi đoàn bất kỳ; bí thư chỉ đăng trong Chi đoàn mình. Đoàn viên **không đăng được**.
