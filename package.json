@@ -19,7 +19,7 @@
     "test": "turbo run test"
   },
   "devDependencies": {
-    "turbo": "^2.5.0"
+    "turbo": "^2.11.14"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,
