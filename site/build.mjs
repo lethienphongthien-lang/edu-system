@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { products, deploymentModes, faq, gallery, publicPortal, productWorkflows, differences, comparisons, problems, solutionSteps, audiences, team, contactEmail, moreFaq, planner } from "./content.mjs";
+import { products, deploymentModes, applicationPrices, pricingPlans, faq, gallery, publicPortal, productWorkflows, differences, comparisons, problems, solutionSteps, audiences, team, contactEmail, moreFaq, planner } from "./content.mjs";
 
 const root = new URL("./", import.meta.url);
 const output = new URL("./dist/", root);
@@ -41,6 +41,9 @@ const icons = {
   play: '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path fill="var(--on-play,white)" stroke="none" d="m10 7 7 5-7 5Z"/>',
   rocket: '<path d="M8.5 15.5 5 12l4-1.5C12 5 16 3 21 3c0 5-2 9-7.5 12L12 19l-3.5-3.5ZM5 16c-2 .5-3 2.5-3 6 3.5 0 5.5-1 6-3"/><circle cx="16" cy="8" r="1.5"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-13 4h.01m4 0h.01m4 0h.01M8 17h.01m4 0h.01"/>',
+  tag: '<path d="M20.5 3H13L3 13a2 2 0 0 0 0 3l5 5a2 2 0 0 0 3 0L21 11V3.5a.5.5 0 0 0-.5-.5Z"/><circle cx="16.5" cy="7.5" r="1.2"/>',
+  refresh: '<path d="M20 5v5h-5M4 19v-5h5M5 10a8 8 0 0 1 13-4l2 4M4 14l2 4a8 8 0 0 0 13-4"/>',
+  settings: '<path d="m10 3-.7 2.5a8 8 0 0 0-1.7 1l-2.5-.7-2 3.4 1.8 1.8a8 8 0 0 0 0 2l-1.8 1.8 2 3.4 2.5-.7a8 8 0 0 0 1.7 1L10 21h4l.7-2.5a8 8 0 0 0 1.7-1l2.5.7 2-3.4-1.8-1.8a8 8 0 0 0 0-2l1.8-1.8-2-3.4-2.5.7a8 8 0 0 0-1.7-1L14 3Z"/><circle cx="12" cy="12" r="3"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   flag: '<path d="M5 22V3m0 2c5-4 8 4 14 0v10c-6 4-9-4-14 0"/>',
@@ -116,6 +119,7 @@ function searchDialog(prefix) {
   const items = [
     ...ecosystem.map(([name, description, , , href]) => [href, name, description]),
     ...navItems.map(([href, name]) => [href, name]),
+    ["goi-giai-phap/#bang-gia", "Bảng giá", "Giá ứng dụng và gói theo năm"],
     ["so-sanh/", "Điểm khác biệt"],
     ["goi-giai-phap/#faq", "Câu hỏi thường gặp"],
   ];
@@ -132,7 +136,7 @@ function searchDialog(prefix) {
 function footer(prefix) {
   return `<footer><div class="wrap">
     <div><b style="color:var(--text)">EduFactory</b><br>Hệ sinh thái giáo dục số cho nhà trường.<br>Ảnh chụp ứng dụng sử dụng dữ liệu giả lập.</div>
-    <nav aria-label="Liên kết cuối trang"><a href="${prefix}anh-demo/">Ảnh demo</a><a href="${prefix}student-planner/">Planner</a><a href="${prefix}cong-doan/cong-khai/">Cổng Đoàn công khai</a><a href="${prefix}so-sanh/">Điểm khác biệt</a><a href="${prefix}goi-giai-phap/#faq">Hỏi đáp</a><a href="${text(repository.href)}">GitHub</a><a href="mailto:${contactEmail}">Liên hệ</a></nav>
+    <nav aria-label="Liên kết cuối trang"><a href="${prefix}anh-demo/">Ảnh demo</a><a href="${prefix}goi-giai-phap/#bang-gia">Bảng giá</a><a href="${prefix}student-planner/">Planner</a><a href="${prefix}cong-doan/cong-khai/">Cổng Đoàn công khai</a><a href="${prefix}so-sanh/">Điểm khác biệt</a><a href="${prefix}goi-giai-phap/#faq">Hỏi đáp</a><a href="${text(repository.href)}">GitHub</a><a href="mailto:${contactEmail}">Liên hệ</a></nav>
   </div></footer>`;
 }
 
@@ -183,7 +187,8 @@ ${isHome ? `<meta name="keywords" content="nền tảng giáo dục số, phần
 <link rel="icon" href="${prefix}assets/favicon.svg" type="image/svg+xml">
 <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t==='dark')document.documentElement.setAttribute('data-theme','dark')})();</script>
 <link rel="stylesheet" href="${prefix}styles.css">
-${isHome || feature ? `<link rel="stylesheet" href="${prefix}home.css">` : ""}${metadata}
+${isHome || feature ? `<link rel="stylesheet" href="${prefix}home.css">` : ""}
+${route === "goi-giai-phap/" ? `<link rel="stylesheet" href="${prefix}pricing.css">` : ""}${metadata}
 <script src="${prefix}site.js" defer></script>
 ${notFound ? "" : `<script type="application/ld+json">${structured}</script>`}
 </head>
@@ -345,7 +350,7 @@ const home = `
 <section id="trien-khai" class="home-packages"><div class="wrap">
   <div class="package-grid">
     <div class="package-intro"><div class="package-heading">${icon("layers")}<div><h2>Các gói giải pháp</h2><p>Triển khai theo nhu cầu của trường.</p></div></div>
-      <a class="btn sm" href="./goi-giai-phap/">Xem chi tiết các gói ${icon("arrow")}</a>
+      <a class="btn sm" href="./goi-giai-phap/#bang-gia">Xem bảng giá ${icon("arrow")}</a>
     </div>
     ${[...deploymentModes].reverse().map((mode) => `<a class="package-option" href="${mode.href}">
       ${iconTile(mode.icon)}<div><h3>${text(mode.title)}</h3><p>${text(mode.description)}</p><span>${text(mode.link)} ${icon("arrow")}</span></div>
@@ -399,7 +404,7 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(new URL("public/", root), output, { recursive: true });
 
-for (const relative of ["styles.css", "home.css", "site.js", "assets/favicon.svg", "assets/chia-se.png", "assets/truong-hoc-minh-hoa.webp", "assets/bieu-trung-doan.webp",
+for (const relative of ["styles.css", "home.css", "pricing.css", "site.js", "assets/favicon.svg", "assets/chia-se.png", "assets/truong-hoc-minh-hoa.webp", "assets/bieu-trung-doan.webp",
   ...planner.shots.map(({ file }) => "assets/" + file), ...planner.teacherShots.map(({ file }) => "assets/" + file), ...new Set([...products.map(imagePath), ...Object.values(gallery).flat().concat(publicPortal).map(({ file }) => "assets/" + file)])]) {
   await readFile(new URL(relative, output));
 }
@@ -458,7 +463,7 @@ function featureHero(prefix, title, description, links, visual = deviceScene(pre
 const featureVisual = (prefix, file, alt) => `<figure class="feature-visual">${img(prefix + "assets/" + file, alt, true)}</figure>`;
 const aboutDescription = "EduFactory phát triển phần mềm cho công việc hằng ngày của nhà trường, từ quản lý học sinh đến giảng dạy và học tập.";
 const ecosystemDescription = "Khám phá các công cụ quản lý, giảng dạy và học tập của EduFactory. Bốn ứng dụng quản trị có thể kết nối qua Danh bạ học sinh dùng chung.";
-const packageDescription = "Bắt đầu với ứng dụng cần nhất hoặc triển khai trọn bộ để các bộ phận làm việc trên cùng hồ sơ học sinh.";
+const packageDescription = "Bảng giá tham khảo của EduFactory theo năm cho từng trường. Chọn ứng dụng riêng lẻ, gói liên thông hoặc yêu cầu báo giá cho phương án riêng.";
 const labDescription = "Học Vật lý, Hóa học và Sinh học qua 30 bài mô phỏng song ngữ Việt – Anh. Học sinh thay đổi thông số, ghi kết quả và kiểm tra kiến thức sau mỗi bài.";
 
 function productCards() {
@@ -526,17 +531,139 @@ const ecosystemBody = `${featureHero("../", "Hệ sinh thái EduFactory", ecosys
   <p><a href="../so-sanh/">Xem cách các bộ phận dùng chung dữ liệu ${icon("arrow")}</a></p>
 </div></section>`;
 
-const packagesBody = `${featureHero("../", "Gói giải pháp EduFactory", packageDescription, [
-  ["#cac-goi", "So sánh các gói", "layers"],
-  ["#lien-he", "Đặt tư vấn", "calendar"],
-])}
-<section id="cac-goi" class="feature-content"><div class="wrap">
-  <h2 class="ruled-heading">Các gói giải pháp</h2>
-  <div class="feature-card-grid package-detail">${[...deploymentModes].reverse().map((mode, index) => `<article class="feature-card tone-${index ? "purple" : "blue"}">
-    ${iconTile(index ? "network" : "box")}<h3>${text(mode.title)}</h3><p>${text(mode.description)}</p>
-    <ul class="ticks">${mode.bullets.map((bullet) => `<li>${text(bullet)}</li>`).join("")}</ul>
-    <a class="btn ghost" href="../${mode.href}">${text(mode.link)} ${icon("arrow")}</a>
-  </article>`).join("")}</div>
+const formatVnd = new Intl.NumberFormat("vi-VN");
+const amount = (price) => formatVnd.format(price) + "\u00a0đ";
+const annualPrice = (price) => `<strong>${amount(price)}</strong><span>/năm</span>`;
+const pricingCatalog = new Map(ecosystem.map(([name, subtitle, symbol, tone, href]) => {
+  const price = applicationPrices[href];
+  if (!Number.isInteger(price) || price < 0) throw new Error(`Invalid EduFactory price for ${href}`);
+  return [href, { name, subtitle, symbol, tone, price }];
+}));
+const plannerRoute = "student-planner/";
+const plannerPrice = pricingCatalog.get(plannerRoute).price;
+const plannerOffer = "Planner miễn phí khi mua cùng bất kỳ ứng dụng trả phí nào.";
+
+function quoteLink(selection = "Tư vấn gói phù hợp", price, plannerNote) {
+  const subject = "Yêu cầu báo giá EduFactory – " + selection;
+  const body = [
+    "Gói hoặc ứng dụng quan tâm: " + selection,
+    ...(price === undefined ? [] : ["Giá tham khảo: " + amount(price) + "/trường/năm"]),
+    ...(plannerNote ? [plannerNote] : []),
+    "",
+    "Tên trường:",
+    "Số học sinh dự kiến:",
+    "Nhu cầu triển khai:",
+  ].join("\r\n");
+  return "mailto:" + contactEmail + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+}
+
+function individualPrices() {
+  return `<ul class="app-prices">${[...pricingCatalog].map(([href, { name, subtitle, symbol, tone, price }]) => {
+    const isPlanner = href === plannerRoute;
+    const quote = quoteLink(isPlanner ? name + " mua riêng" : name, price, isPlanner ? "" : "Có nhu cầu kèm Planner miễn phí: Có / Không");
+    return `<li class="tone-${tone}"${isPlanner ? ' id="gia-planner"' : ""}>
+      <a class="app-price-product" href="../${href}">${illustratedIcon(symbol, "../")}
+        <span><b>${text(name)}</b><small>${text(subtitle)}</small></span>
+      </a>
+      <a class="app-price" href="${text(quote)}" aria-label="${text(`Hỏi giá mua riêng ${name} · ${amount(price)} mỗi năm`)}">${annualPrice(price)}</a>
+    </li>`;
+  }).join("")}</ul>`;
+}
+
+function pricingCards() {
+  return `<div class="pricing-cards">${pricingPlans.map((plan) => {
+    const applications = plan.applications.map((href) => {
+      const application = pricingCatalog.get(href);
+      if (!application) throw new Error(`Unknown EduFactory application in ${plan.name}: ${href}`);
+      return application;
+    });
+    const savings = applications.reduce((total, application) => total + application.price, 0) - plan.price;
+    if (savings <= 0) throw new Error(`The bundle must cost less than the sum of its applications: ${plan.name}`);
+
+    return `<article class="pricing-card tone-${plan.tone}${plan.featured ? " featured-plan" : ""}">
+      <div class="pricing-card-head">
+        ${plan.featured ? '<span class="pricing-badge">Đề xuất</span>' : ""}
+        <h3>${icon(plan.icon)}${text(plan.name)}</h3>
+        <p>${text(plan.description)}</p>
+      </div>
+      <ul class="plan-apps">${applications.map(({ name }) =>
+        `<li>${icon("check")}<span>${text(name)}</span></li>`).join("")}
+        <li>${icon("check")}<span>${text(planner.name)} <small>(miễn phí)</small></span></li>
+      </ul>
+      <div class="plan-bottom">
+        <div class="plan-price">${annualPrice(plan.price)}</div>
+        <p>Tiết kiệm ${amount(savings)} khi gộp ứng dụng trả phí</p>
+        <a class="btn${plan.featured ? "" : " ghost"}" href="${text(quoteLink(plan.name, plan.price, "Gói đã kèm Planner miễn phí."))}"
+          aria-label="${text("Chọn " + plan.name)}">Chọn gói ${icon("arrow")}</a>
+      </div>
+    </article>`;
+  }).join("")}</div>`;
+}
+
+const standardSupport = [
+  ["screen", "Cài đặt và cấu hình chuẩn"],
+  ["book", "Hướng dẫn sử dụng"],
+  ["headset", "Hỗ trợ kỹ thuật"],
+  ["refresh", "Cập nhật phiên bản"],
+];
+
+const packagesBody = `
+<section class="hero feature-hero pricing-hero">
+  <div class="hero-waves" aria-hidden="true"></div>
+  <div class="wrap landing-grid">
+    <div class="hero-copy">
+      <h1>Gói giải pháp EduFactory</h1>
+      <p class="lead">Bắt đầu với ứng dụng trường cần nhất hoặc chọn gói liên thông để dùng chung hồ sơ học sinh.</p>
+      <ul class="pricing-hero-links">
+        <li><a href="#bang-gia">${icon("tag")} Xem bảng giá</a></li>
+        <li><a href="#cac-goi">${icon("layers")} So sánh các gói</a></li>
+        <li><a href="#bao-gia-rieng">${icon("settings")} Thiết kế theo yêu cầu</a></li>
+      </ul>
+    </div>
+    <div class="pricing-hero-visual" aria-hidden="true">
+      <div class="laptop"><div class="device-screen">${img("../" + imagePath(dashboard), "", true)}</div></div>
+    </div>
+  </div>
+</section>
+<section id="bang-gia" class="feature-content pricing-section"><div class="wrap">
+  <h2 class="pricing-title">Bảng giá <span>Giá tham khảo · VND/trường/năm</span></h2>
+  <div class="pricing-grid">
+    <section class="pricing-panel individual-panel">
+      <header class="pricing-panel-heading">${iconTile("box")}<div><h3>Mua lẻ từng ứng dụng</h3>
+        <p>Chọn ứng dụng theo nhu cầu của trường.</p></div></header>
+      ${individualPrices()}
+      <p class="planner-offer">${icon("check")}${text(plannerOffer)}</p>
+    </section>
+    <section id="cac-goi" class="pricing-panel bundles-panel">
+      <header class="pricing-panel-heading">${iconTile("layers")}<div><h3>Mua trọn gói</h3>
+        <p>Dùng chung danh bạ, tiết kiệm so với mua lẻ.</p></div></header>
+      ${pricingCards()}
+      <p class="plan-note">Phòng thí nghiệm ảo dùng tài khoản riêng. Planner lưu dữ liệu trên thiết bị.</p>
+    </section>
+    <div class="pricing-sidebar">
+      <section class="pricing-panel">
+        <header class="pricing-panel-heading">${iconTile("shield")}<div><h3>Sử dụng và duy trì</h3></div></header>
+        <dl class="pricing-terms">
+          <div>${icon("calendar")}<dt>Thời hạn sử dụng</dt><dd>12 tháng cho một trường.</dd></div>
+          <div>${icon("refresh")}<dt>Nâng cấp phiên bản</dt><dd>Cập nhật ứng dụng trong thời hạn gói.</dd></div>
+          <div>${icon("screen")}<dt>Hạ tầng và dữ liệu</dt><dd>Hosting, tên miền và sao lưu được báo giá riêng.</dd></div>
+        </dl>
+      </section>
+      <section id="bao-gia-rieng" class="pricing-panel custom-price">
+        <header class="pricing-panel-heading">${iconTile("settings")}<div><h3>Thiết kế theo yêu cầu</h3></div></header>
+        <p>Báo giá riêng cho chuyển dữ liệu, tích hợp hệ thống hoặc bổ sung chức năng theo quy trình của trường.</p>
+        <a class="btn ghost" href="${text(quoteLink("Thiết kế theo yêu cầu"))}">Liên hệ báo giá ${icon("arrow")}</a>
+      </section>
+    </div>
+  </div>
+  <div class="pricing-support">
+    <h3>${icon("shield")} Chi phí bao gồm</h3>
+    <ul>${standardSupport.map(([symbol, label]) => `<li>${icon(symbol)}${text(label)}</li>`).join("")}</ul>
+  </div>
+  <div class="pricing-quote">
+    <p>Báo giá chính thức được xác nhận theo quy mô sử dụng và phương án triển khai của trường.</p>
+    <a class="btn" href="${text(quoteLink())}">${icon("calendar")} Nhận tư vấn và báo giá ${icon("arrow")}</a>
+  </div>
 </div></section>
 <section class="home-rollout"><div class="wrap"><h2 class="ruled-heading">Quy trình triển khai</h2>${rolloutList()}</div></section>
 <section id="faq" class="feature-content"><div class="wrap faq-list">
@@ -560,6 +687,7 @@ const labBody = `${featureHero("../", "Phòng thí nghiệm ảo", labDescriptio
 
 const plannerBody = `${pageHero(planner.name, planner.summary, "../", [[planner.name, ""]])}
   <section><div class="wrap"><div class="cta" style="margin-top:-8px"><a class="btn" href="../#lien-he">Đăng ký demo</a><a class="btn ghost" href="../#hoc-sinh">Về trang chủ</a></div>
+    <p class="small">Giá tham khảo mua riêng: <strong>${amount(plannerPrice)}/trường/năm</strong>. ${text(plannerOffer)} <a href="../goi-giai-phap/#gia-planner">Xem bảng giá</a>.</p>
     <h2 style="margin-top:34px">Tính năng cho học sinh</h2><p class="sub">Thiết kế theo cách học ở trường THPT: điểm hệ số 1, 2, 3, học kỳ, thi giữa kỳ và cuối kỳ.</p>
     <div class="grid three">${planner.features.map(([name, description], i) => `<div class="card${i === 0 ? " wide" : ""}"><h3>${text(name)}</h3><p>${text(description)}</p></div>`).join("\n")}</div>
   </div></section>
@@ -596,7 +724,8 @@ const showcasePages = [
     body: plannerBody,
     extraGraph: [{ "@type": "SoftwareApplication", name: planner.name, applicationCategory: "EducationApplication", operatingSystem: "Android, iOS, Web", inLanguage: "vi",
       description: planner.description, url: absolute("student-planner/"), screenshot: [...planner.shots, ...planner.teacherShots].map(({ file }) => absolute("assets/" + file)),
-      audience: { "@type": "Audience", audienceType: "Học sinh THPT" }, offers: { "@type": "Offer", price: "0", priceCurrency: "VND" } }],
+      audience: { "@type": "Audience", audienceType: "Học sinh THPT" }, offers: { "@type": "Offer", price: plannerPrice, priceCurrency: "VND",
+        description: "Giá tham khảo mua riêng theo năm cho một trường. " + plannerOffer, url: absolute("goi-giai-phap/#gia-planner") } }],
   },
   {
     route: "anh-demo/",

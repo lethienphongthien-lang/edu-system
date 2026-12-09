@@ -97,6 +97,47 @@ export const deploymentModes = [
   },
 ];
 
+// Giá tham khảo theo năm cho một trường, tính bằng VND.
+export const applicationPrices = {
+  "educonnect/": 1_200_000,
+  "dashboard/": 700_000,
+  "cong-doan/": 600_000,
+  "thu-vien/": 600_000,
+  "student-planner/": 300_000,
+  "virtual-lab/": 900_000,
+};
+
+const coreApplications = ["educonnect/", "dashboard/"];
+const schoolApplications = [...coreApplications, "cong-doan/", "thu-vien/"];
+
+export const pricingPlans = [
+  {
+    name: "Gói Cơ bản",
+    description: "Giáo vụ và ban giám hiệu",
+    icon: "school",
+    tone: "green",
+    applications: coreApplications,
+    price: 1_600_000,
+  },
+  {
+    name: "Gói Toàn diện",
+    description: "Bốn ứng dụng quản lý liên thông",
+    icon: "layers",
+    tone: "blue",
+    applications: schoolApplications,
+    price: 2_600_000,
+    featured: true,
+  },
+  {
+    name: "Gói Nâng cao",
+    description: "Quản lý trường và học qua mô phỏng",
+    icon: "rocket",
+    tone: "purple",
+    applications: [...schoolApplications, "virtual-lab/"],
+    price: 3_300_000,
+  },
+];
+
 export const faq = [
   ["EduFactory dành cho ai?", "Hệ thống dành cho nhà trường, với giao diện theo công việc của giáo vụ, giáo viên, Đoàn trường, thủ thư và ban giám hiệu."],
   ["Trường chỉ cần một ứng dụng thì có dùng được không?", "Có. EduFactory cung cấp theo từng ứng dụng hoặc trọn bộ. Thư viện, chẳng hạn, có thể chạy độc lập trên PostgreSQL với tài khoản do quản trị viên cấp, sau này nối thêm ứng dụng khác khi cần."],

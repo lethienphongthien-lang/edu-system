@@ -463,8 +463,6 @@ a.product-tile:hover, .package-option:hover { border-color: var(--accent); box-s
   background: radial-gradient(ellipse, var(--glass), var(--wave-light) 48%, transparent 70%);
 }
 .lab-visual svg { width: clamp(90px,18vw,160px); height: auto; }
-.package-detail { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.package-detail .feature-card { padding: clamp(16px,3vw,32px); }
 .contact.home-contact { background: linear-gradient(110deg,#084a88eb,#0872c8e5 68%,#1375cbb5),url("./assets/truong-hoc-minh-hoa.webp") right 55% / cover; color: #fff; }
 .home-contact .contact-grid { background: none; border: 0; padding: 8px 0; }
 .home-contact .contact-grid :is(p,a:not(.btn)) { color: #eff9ff; }
