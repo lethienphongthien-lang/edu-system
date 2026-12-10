@@ -99,12 +99,12 @@ export const deploymentModes = [
 
 // Giá tham khảo theo năm cho một trường, tính bằng VND.
 export const applicationPrices = {
-  "educonnect/": 1_200_000,
-  "dashboard/": 700_000,
-  "cong-doan/": 600_000,
-  "thu-vien/": 600_000,
-  "student-planner/": 300_000,
-  "virtual-lab/": 900_000,
+  "educonnect/": 600_000,
+  "dashboard/": 350_000,
+  "cong-doan/": 300_000,
+  "thu-vien/": 300_000,
+  "student-planner/": 150_000,
+  "virtual-lab/": 450_000,
 };
 
 const coreApplications = ["educonnect/", "dashboard/"];
@@ -117,7 +117,7 @@ export const pricingPlans = [
     icon: "school",
     tone: "green",
     applications: coreApplications,
-    price: 1_600_000,
+    price: 800_000,
   },
   {
     name: "Gói Toàn diện",
@@ -125,7 +125,7 @@ export const pricingPlans = [
     icon: "layers",
     tone: "blue",
     applications: schoolApplications,
-    price: 2_600_000,
+    price: 1_300_000,
     featured: true,
   },
   {
@@ -134,7 +134,7 @@ export const pricingPlans = [
     icon: "rocket",
     tone: "purple",
     applications: [...schoolApplications, "virtual-lab/"],
-    price: 3_300_000,
+    price: 1_650_000,
   },
 ];
 
