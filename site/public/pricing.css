@@ -216,6 +216,8 @@ a.app-price:hover { border-color: var(--accent); }
 @media (max-width: 540px) {
   .pricing-cards, .pricing-sidebar { grid-template-columns: minmax(0, 1fr); }
   .pricing-card-head { min-height: 0; }
+  .app-prices li { grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 8px 9px; }
+  .app-price { justify-self: end; }
   .pricing-quote { align-items: start; flex-direction: column; }
   .plan-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .plan-bottom { display: grid; }
