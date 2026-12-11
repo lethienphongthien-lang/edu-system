@@ -9,3 +9,4 @@ demo-video/
 
 # Danh sách tài khoản kèm mật khẩu tạm: không bao giờ đưa lên git
 docs/tai-khoan-*.csv
+.vercel
