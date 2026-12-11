@@ -7,14 +7,27 @@ const MODELS = [...new Set([process.env.GEMINI_MODEL, "gemini-3.5-flash-lite", "
 const BASE = process.env.GEMINI_API_BASE || "https://generativelanguage.googleapis.com/v1beta"; // đổi được để thử bằng máy chủ giả
 
 // Dự phòng/thay thế miễn phí: Groq (chuẩn OpenAI). Chỉ cần GROQ_API_KEY; đổi model bằng GROQ_MODEL.
-const GROQ_MODELS = [...new Set([process.env.GROQ_MODEL, "openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"].filter(Boolean) as string[])];
+const GROQ_MODELS = [...new Set([process.env.GROQ_MODEL, "openai/gpt-oss-120b", "openai/gpt-oss-20b"].filter(Boolean) as string[])];
 const GROQ_BASE = process.env.GROQ_API_BASE || "https://api.groq.com/openai/v1";
 
 export const aiConfigured = () => !!(process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY);
 
 class Retry extends Error {}
 
+// Gói miễn phí của Groq giới hạn ~8000 token/phút cho MỘT yêu cầu (đầu vào + đầu ra tối đa). Prompt dài hơn thì rút gọn phần giữa
+// (hướng dẫn/tài liệu), luôn giữ đầu (vai trò, ngày) và cuối (lịch sử, câu hỏi).
+const GROQ_TPM = Number(process.env.GROQ_TPM_LIMIT) || 7500;
+const CHARS_PER_TOKEN = 2.4; // tiếng Việt có dấu: ước lượng thận trọng
+function fitForGroq(system: string, prompt: string, maxOut: number) {
+  const budget = Math.floor((GROQ_TPM - maxOut) * CHARS_PER_TOKEN) - system.length;
+  if (prompt.length <= budget || budget < 2000) return prompt;
+  const head = Math.floor(budget * 0.3), tail = budget - head - 40;
+  return `${prompt.slice(0, head)}\n…[đã rút gọn do giới hạn độ dài]…\n${prompt.slice(prompt.length - tail)}`;
+}
+
 async function callGroq(model: string, key: string, system: string, prompt: string, opts: { maxTokens?: number; temperature?: number; json?: boolean }): Promise<string> {
+  const maxOut = Math.min((opts.maxTokens ?? 2048) + (model.includes("gpt-oss") ? 800 : 0), 2800); // model suy luận tốn thêm token để "nghĩ"
+  prompt = fitForGroq(system, prompt, maxOut);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 22_000);
   try {
@@ -22,7 +35,7 @@ async function callGroq(model: string, key: string, system: string, prompt: stri
       method: "POST", signal: ctl.signal,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        model, temperature: opts.temperature ?? 0.7, max_tokens: (opts.maxTokens ?? 2048) + (model.includes("gpt-oss") ? 1500 : 0), // model suy luận tốn thêm token để "nghĩ"
+        model, temperature: opts.temperature ?? 0.7, max_tokens: maxOut,
         ...(model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}),
         messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
         ...(opts.json ? { response_format: { type: "json_object" } } : {}),
