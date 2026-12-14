@@ -53,8 +53,12 @@ export function QuizRunner({ sets, submit }: { sets: PublicPart["sets"]; submit:
     <>
       <button type="button" className="vx-btn ghost sm mb-4" onClick={() => setIdx(null)}><ArrowLeft size={16} /> Danh sách đề</button>
       <h2 className="mb-3">{set.title}</h2>
-      <SetMedia set={set} />
-      <Quiz key={round} set={set} submit={submit} reset={() => setRound((n) => n + 1)} />
+      {set.passage || set.speech ? (
+        <div className="learn-split">
+          <section className="learn-pane learn-pane-media" aria-label="Đoạn văn hoặc bài nghe" tabIndex={0}><SetMedia set={set} /></section>
+          <section className="learn-pane learn-pane-questions" aria-label="Câu hỏi"><Quiz key={round} set={set} submit={submit} reset={() => setRound((n) => n + 1)} /></section>
+        </div>
+      ) : <Quiz key={round} set={set} submit={submit} reset={() => setRound((n) => n + 1)} />}
     </>
   );
 }

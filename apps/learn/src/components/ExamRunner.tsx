@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Flag, Timer } from "lucide-react";
 import { startExam, saveExamChoice, finishExam } from "@/actions/exam";
 import { questionKey, type Assessment, type Picks } from "@/lib/assessment";
@@ -12,12 +13,20 @@ import { SetMedia } from "./QuizRunner";
 
 type Saved = { id: string; detail: Assessment };
 
+const noopSubscribe = () => () => {};
+/** Đưa thanh trạng thái lên hàng tiêu đề của trang (nếu có chỗ), nếu không thì hiện tại chỗ. */
+function InHead({ children }: { children: React.ReactNode }) {
+  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const slot = ready ? document.getElementById("head-slot") : null;
+  return slot ? createPortal(children, slot) : <div className="vx-card">{children}</div>;
+}
+
 function ExamInProgress({ session, onDone }: { session: ExamView; onDone: (result: Saved) => void }) {
   const [expires] = useState(() => Date.now() + session.seconds * 1000);
   const [left, setLeft] = useState(session.seconds);
   const [picked, setPicked] = useState<Picks>(session.picked);
   const [marked, setMarked] = useLocal<Record<string, boolean>>(`edu:exam:flags:${session.id}`, {});
-  const [position, setIndex] = useLocal<number>(`edu:exam:position:${session.id}`, 0);
+  const [position, setIndex] = useLocal<number>(`edu:exam:group:${session.id}`, 0);
   const [pending, setPending] = useState(0);
   const [failed, setFailed] = useState<Picks>({});
   const [error, setError] = useState("");
@@ -26,11 +35,16 @@ function ExamInProgress({ session, onDone }: { session: ExamView; onDone: (resul
   const queue = useRef(Promise.resolve());
   const autoAttempted = useRef(false);
   const questionHeading = useRef<HTMLHeadingElement>(null);
-  const entries = session.parts.flatMap((part, p) => part.sets.flatMap((set, s) => set.questions.map((question, q) => ({
-    key: questionKey(p, s, q), part: part.title, set, mediaKey: `${p}:${s}`, question,
-  }))));
-  const index = entries[position] ? position : 0;
-  const entry = entries[index];
+  const groups = session.parts.flatMap((part, p) => part.sets.map((set, s) => ({
+    part: part.title, set, mediaKey: `${p}:${s}`,
+    items: set.questions.map((question, q) => ({ key: questionKey(p, s, q), question })),
+  })));
+  let counter = 0;
+  const numbered = groups.map((g) => ({ ...g, items: g.items.map((it) => ({ ...it, number: ++counter })) }));
+  const entries = numbered.flatMap((g, gi) => g.items.map((it) => ({ ...it, group: gi })));
+  const gIndex = numbered[position] ? position : 0;
+  const group = numbered[gIndex];
+  const hasMedia = !!(group.set.passage || group.set.speech);
 
   const submit = useCallback(async () => {
     setFinishing(true);
@@ -88,9 +102,13 @@ function ExamInProgress({ session, onDone }: { session: ExamView; onDone: (resul
     });
   }
 
-  function navigate(next: number) {
+  function navigate(next: number, key?: string) {
     setIndex(next);
-    questionHeading.current?.focus({ preventScroll: true });
+    window.setTimeout(() => {
+      const target = key ? document.getElementById(`q-${key}`) : null;
+      if (target) target.scrollIntoView({ block: "center" });
+      else questionHeading.current?.focus({ preventScroll: true });
+    }, 0);
   }
 
   const answered = entries.filter(({ key }) => picked[key] !== undefined).length;
@@ -98,12 +116,12 @@ function ExamInProgress({ session, onDone }: { session: ExamView; onDone: (resul
   const clock = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
   return (
     <>
-      <div className="vx-card learn-exam-status">
+      <InHead><div className="learn-exam-status">
         <span className={left < 120 ? "vx-danger learn-timer" : "learn-timer"}><Timer size={20} aria-hidden /> <b aria-label="Thời gian còn lại">{clock}</b></span>
         <span>{answered}/{entries.length} câu đã trả lời</span>
         <button className="vx-btn" type="button" disabled={finishing} onClick={() => left ? setConfirm(true) : void submit()}>{finishing ? "Đang nộp…" : "Nộp bài"}</button>
         <small className="vx-muted" role="status">{pending ? "Đang lưu đáp án…" : failedCount ? `${failedCount} câu chưa lưu` : "Đáp án đã lưu"}</small>
-      </div>
+      </div></InHead>
       {error && <p className="vx-danger" role="alert">{error}</p>}
       {failedCount > 0 && left > 0 && <button type="button" className="vx-btn ghost" disabled={!!pending || finishing} onClick={() => Object.entries(failed).forEach(([key, choice]) => select(key, choice))}>Thử lưu lại đáp án</button>}
       {confirm && (
@@ -113,25 +131,36 @@ function ExamInProgress({ session, onDone }: { session: ExamView; onDone: (resul
           <div className="vx-row mt-3"><button type="button" className="vx-btn" onClick={submit}>Xác nhận nộp</button><button type="button" className="vx-btn ghost" onClick={() => setConfirm(false)}>Tiếp tục làm bài</button></div>
         </div>
       )}
-      <div className="learn-exam-layout">
-        <div className="vx-card">
-          <p className="vx-muted vx-sm">{entry.part === entry.set.title ? entry.part : `${entry.part} · ${entry.set.title}`}</p>
-          <SetMedia key={entry.mediaKey} set={entry.set} />
-          <h2 ref={questionHeading} tabIndex={-1}>Câu {index + 1}. {entry.question.q}</h2>
-          {entry.question.options.map((option, i) => <button key={i} type="button" className={`vx-opt ${picked[entry.key] === i ? "sel" : ""}`} aria-pressed={picked[entry.key] === i} disabled={finishing || left === 0} onClick={() => select(entry.key, i)}><b>{"ABCDEF"[i]}.</b>{option}</button>)}
-          <div className="learn-exam-controls">
-            <button className="vx-btn ghost sm" type="button" disabled={index === 0} onClick={() => navigate(index - 1)}><ArrowLeft size={16} /> Câu trước</button>
-            <button className="vx-btn ghost sm" type="button" aria-pressed={!!marked[entry.key]} onClick={() => setMarked({ ...marked, [entry.key]: !marked[entry.key] })}><Flag size={16} /> {marked[entry.key] ? "Bỏ đánh dấu" : "Đánh dấu"}</button>
-            <button className="vx-btn ghost sm" type="button" disabled={index >= entries.length - 1} onClick={() => navigate(index + 1)}>Câu tiếp <ArrowRight size={16} /></button>
-          </div>
+      <div className="vx-card learn-exam-bar">
+        <button className="vx-btn ghost sm" type="button" disabled={gIndex === 0} onClick={() => navigate(gIndex - 1)}><ArrowLeft size={16} /> Bài trước</button>
+        <div className="learn-exam-where">
+          <h2 ref={questionHeading} tabIndex={-1}>{group.part === group.set.title ? group.part : `${group.part} · ${group.set.title}`}</h2>
+          <small className="vx-muted">Bài {gIndex + 1}/{numbered.length} · câu {group.items[0].number}–{group.items[group.items.length - 1].number}</small>
         </div>
-        <aside className="vx-card learn-exam-index">
-          <h2>Danh sách câu</h2>
-          <div className="learn-question-grid">
-            {entries.map(({ key }, i) => <button type="button" key={key} aria-current={index === i ? "step" : undefined} className={picked[key] === undefined ? "" : "answered"} aria-label={`Câu ${i + 1}, ${picked[key] === undefined ? "chưa trả lời" : "đã trả lời"}${marked[key] ? ", đã đánh dấu" : ""}`} onClick={() => navigate(i)}>{i + 1}{marked[key] && <Flag size={10} aria-hidden />}</button>)}
-          </div>
-        </aside>
+        <button className="vx-btn ghost sm" type="button" disabled={gIndex >= numbered.length - 1} onClick={() => navigate(gIndex + 1)}>Bài tiếp <ArrowRight size={16} /></button>
       </div>
+      <div className={`learn-split ${hasMedia ? "" : "single"}`}>
+        {hasMedia && <section key={`m${gIndex}`} className="learn-pane learn-pane-media" aria-label="Đoạn văn hoặc bài nghe" tabIndex={0}><SetMedia key={group.mediaKey} set={group.set} /></section>}
+        <section key={`q${gIndex}`} className="learn-pane learn-pane-questions" aria-label="Câu hỏi">
+          {group.items.map(({ key, question, number }) => (
+            <article key={key} id={`q-${key}`} className="vx-card">
+              <div className="vx-row"><h3 className="grow">Câu {number}. {question.q}</h3>
+                <button className="vx-btn ghost sm" type="button" aria-pressed={!!marked[key]} onClick={() => setMarked({ ...marked, [key]: !marked[key] })}><Flag size={16} /> {marked[key] ? "Bỏ đánh dấu" : "Đánh dấu"}</button></div>
+              {question.options.map((option, i) => <button key={i} type="button" className={`vx-opt ${picked[key] === i ? "sel" : ""}`} aria-pressed={picked[key] === i} disabled={finishing || left === 0} onClick={() => select(key, i)}><b>{"ABCDEF"[i]}.</b>{option}</button>)}
+            </article>
+          ))}
+          <div className="learn-exam-controls">
+            <button className="vx-btn ghost sm" type="button" disabled={gIndex === 0} onClick={() => navigate(gIndex - 1)}><ArrowLeft size={16} /> Bài trước</button>
+            <button className="vx-btn ghost sm" type="button" disabled={gIndex >= numbered.length - 1} onClick={() => navigate(gIndex + 1)}>Bài tiếp <ArrowRight size={16} /></button>
+          </div>
+        </section>
+      </div>
+      <section className="vx-card learn-exam-index">
+        <h2>Danh sách câu</h2>
+        <div className="learn-question-grid">
+          {entries.map(({ key, number, group: g }) => <button type="button" key={key} aria-current={group.items.some((it) => it.key === key) ? "step" : undefined} className={picked[key] === undefined ? "" : "answered"} aria-label={`Câu ${number}, ${picked[key] === undefined ? "chưa trả lời" : "đã trả lời"}${marked[key] ? ", đã đánh dấu" : ""}`} onClick={() => navigate(g, key)}>{number}{marked[key] && <Flag size={10} aria-hidden />}</button>)}
+        </div>
+      </section>
     </>
   );
 }
