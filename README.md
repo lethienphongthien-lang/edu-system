@@ -29,6 +29,7 @@ Công nghệ chung: Next.js 16 · React 19 · TypeScript · PostgreSQL + Prisma 
 edu-system/
 ├── apps/
 │   ├── doan/              ứng dụng Next.js (chỉ có code)
+│   ├── learn/             SaaS học và thi thử nhiều môn (Next.js, xem apps/learn/README.md)
 │   └── educonnect/        ứng dụng Next.js (chỉ có code)
 ├── packages/              code dùng chung, import dạng @edu/<tên>
 ├── docs/

@@ -13,6 +13,7 @@
     "dev:dashboard": "npm run dev -w @edu/dashboard",
     "dev:library": "npm run dev -w @edu/library",
     "dev:virtual-lab": "npm run dev -w @edu/virtual-lab",
+    "dev:learn": "npm run dev -w @edu/learn",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
