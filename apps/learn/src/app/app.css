@@ -337,3 +337,4 @@ button:not(:disabled),summary { cursor: pointer; }
 .head-slot .learn-exam-status { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin: 0; padding: 0; border: 0; background: none; }
 .head-slot .learn-exam-status small { margin-inline-start: 0; }
 .ui-head-slot h1 { font-size: 1.1rem; }
+.vx-opt > b { flex: none; }
