@@ -11,7 +11,7 @@ node site/build.mjs
 python3 -m http.server 4310 --bind 127.0.0.1 --directory site/dist
 ```
 
-Mở `http://localhost:4310`. Đặt `SITE_URL` và `REPOSITORY_URL` nếu đổi địa chỉ xuất bản hoặc repo tiếp nhận yêu cầu demo. Build tạo HTML, sitemap và metadata chia sẻ với URL đầy đủ cho từng trang. Thư mục `dist` là đầu ra của nhánh `gh-pages`.
+Mở `http://localhost:4310`. Địa chỉ mặc định là `https://edufactory.sonhahub.cloud/` (tệp `public/CNAME`). Đặt `SITE_URL` và `REPOSITORY_URL` nếu đổi địa chỉ xuất bản hoặc repo tiếp nhận yêu cầu demo. Build tạo HTML, sitemap và metadata chia sẻ với URL đầy đủ cho từng trang. Thư mục `dist` là đầu ra của nhánh `gh-pages`.
 
 Trang chính là trang giới thiệu dài theo từng ứng dụng, có ảnh demo, so sánh, câu hỏi thường gặp và mục liên hệ của nhóm.
 

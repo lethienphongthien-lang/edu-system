@@ -4,7 +4,7 @@ import { products, deploymentModes, applicationPrices, pricingPlans, faq, galler
 
 const root = new URL("./", import.meta.url);
 const output = new URL("./dist/", root);
-const site = new URL(process.env.SITE_URL ?? "https://lethienphongthien-lang.github.io/edu-system/");
+const site = new URL(process.env.SITE_URL ?? "https://edufactory.sonhahub.cloud/");
 if (site.protocol !== "https:" || site.search || site.hash || site.username || site.password) {
   throw new Error("SITE_URL must be a public HTTPS site address.");
 }
