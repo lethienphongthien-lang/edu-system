@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lethienphongthien-lang.github.io/edu-system/sitemap.xml
+Sitemap: https://edufactory.sonhahub.cloud/sitemap.xml
