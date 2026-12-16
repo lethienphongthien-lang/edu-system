@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { products, deploymentModes, applicationPrices, pricingPlans, faq, gallery, publicPortal, productWorkflows, differences, comparisons, problems, solutionSteps, audiences, team, contactEmail, moreFaq, planner } from "./content.mjs";
+import { products, deploymentModes, applicationPrices, pricingPlans, faq, gallery, publicPortal, productWorkflows, differences, comparisons, problems, solutionSteps, audiences, team, contactEmail, moreFaq, planner, eduLearn } from "./content.mjs";
 
 const root = new URL("./", import.meta.url);
 const output = new URL("./dist/", root);
@@ -19,8 +19,9 @@ inquiry.searchParams.set("title", "Yêu cầu demo EduFactory");
 inquiry.searchParams.set("body", "Ứng dụng quan tâm:\n\nQuy trình nhà trường muốn xem trong buổi demo:\n");
 const requestDemo = inquiry.href;
 const siteTitle = "EduFactory – Không gian kiến tạo và cung cấp các nền tảng giáo dục số";
+const galleryProducts = [...products, { id: "edulearn", name: eduLearn.name, summary: eduLearn.subtitle }];
 const galleryCount = Object.values(gallery).flat().length + publicPortal.length;
-const siteDescription = `EduFactory kết nối giáo vụ, Đoàn trường, Thư viện và ban giám hiệu bằng Danh bạ học sinh dùng chung. Khám phá Planner và xem ${galleryCount} ảnh demo từ các ứng dụng.`;
+const siteDescription = "Khám phá hệ sinh thái EduFactory cho nhà trường, từ quản lý học sinh, Đoàn trường và thư viện đến lập kế hoạch với Planner, học và thi thử với EduLearn.";
 const text = (value) => String(value).replace(/[&<>"']/g, (character) => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]
 ));
@@ -74,6 +75,7 @@ const ecosystem = [
   [products[2].name, "Mượn trả và quản lý sách", "book", "green", "thu-vien/"],
   [planner.name, "Trợ lý học tập và giảng dạy", "cap", "cyan", "student-planner/"],
   ["Phòng thí nghiệm ảo", "Mô phỏng Vật lý, Hóa học và Sinh học", "lab", "indigo", "virtual-lab/"],
+  [eduLearn.name, eduLearn.subtitle, "teacher", "amber", eduLearn.route],
 ];
 const illustratedIcons = {
   school: '<path class="mark-base" d="M5 42V15a2 2 0 0 1 1.3-1.9L26 5v37H5Zm23 0V18l13 4v20H28Z"/><path class="mark-shade" d="M28 42V18l13 4v20H28Z"/><path class="mark-detail" d="M11 17h4v5h-4zm8-3h4v5h-4zm-8 12h4v5h-4zm8-3h4v5h-4zm-8 12h4v7h-4zm8-3h4v4h-4zm13-8h4v4h-4zm0 8h4v4h-4z"/><path class="mark-base" d="M3 41h42v3H3z"/>',
@@ -188,6 +190,7 @@ ${isHome ? `<meta name="keywords" content="nền tảng giáo dục số, phần
 <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t==='dark')document.documentElement.setAttribute('data-theme','dark')})();</script>
 <link rel="stylesheet" href="${prefix}styles.css">
 ${isHome || feature ? `<link rel="stylesheet" href="${prefix}home.css">` : ""}
+${route === eduLearn.route ? `<link rel="stylesheet" href="${prefix}edulearn.css">` : ""}
 ${route === "goi-giai-phap/" ? `<link rel="stylesheet" href="${prefix}pricing.css">` : ""}${metadata}
 <script src="${prefix}site.js" defer></script>
 ${notFound ? "" : `<script type="application/ld+json">${structured}</script>`}
@@ -255,7 +258,7 @@ const demoHighlights = [
   ["image", galleryCount, "Ảnh chụp nghiệp vụ"],
   ["cap", 2, "Chế độ trong Planner"],
   ["people", 1, "Tài khoản dùng chung"],
-  ["screen", products.length, "Ứng dụng để khám phá"],
+  ["screen", galleryProducts.length, "Ứng dụng để khám phá"],
 ];
 const benefits = [
   ["network", "Toàn diện và đồng bộ", "Danh bạ học sinh dùng chung cho các bộ phận."],
@@ -442,7 +445,7 @@ for (const product of products) {
   }));
 }
 
-const galleryIntro = "Giao diện thực tế của EduConnect, Cổng Đoàn, Thư viện và Dashboard lãnh đạo, chụp với dữ liệu của trường THPT Minh An giả lập. Chọn một ảnh để xem chi tiết.";
+const galleryIntro = "Xem giao diện của EduLearn, EduConnect, Cổng Đoàn, Thư viện và Dashboard lãnh đạo với dữ liệu minh họa. Chọn một ảnh để xem chi tiết.";
 const comparisonIntro = "Xem cách EduFactory dùng chung xếp lớp, quyền truy cập và dữ liệu báo cáo giữa các bộ phận. Đối chiếu với phạm vi nghiệp vụ của vnEdu, Moodle và Koha.";
 const publicIntro = "Học sinh và phụ huynh có thể đọc bài viết, thông báo và xem lịch đã công bố ngay trên Cổng Đoàn. Các ảnh dưới đây được chụp ở chế độ khách với dữ liệu giả lập.";
 
@@ -467,14 +470,18 @@ const packageDescription = "Bảng giá tham khảo của EduFactory theo năm c
 const labDescription = "Học Vật lý, Hóa học và Sinh học qua 30 bài mô phỏng song ngữ Việt – Anh. Học sinh thay đổi thông số, ghi kết quả và kiểm tra kiến thức sau mỗi bài.";
 
 function productCards() {
+  const learningHighlights = {
+    "student-planner/": ["Thời khóa biểu, bài tập và lịch thi", "Sổ điểm, lịch dạy và giáo án", "Dữ liệu lưu trên thiết bị"],
+    "virtual-lab/": ["Mô phỏng tương tác theo từng môn", "Ghi số liệu và làm câu hỏi ôn tập", "Lưu tiến độ theo tài khoản học sinh"],
+    [eduLearn.route]: eduLearn.features.map(([title]) => title),
+  };
   return `<div class="feature-card-grid">${ecosystem.map(([name, subtitle, symbol, tone, href]) => {
     const product = products.find(({ id }) => href === id + "/");
     const isPlanner = href === "student-planner/";
-    const shot = product?.screenshot ?? (isPlanner ? planner.shots[0].file : null);
-    const highlights = product?.highlights.map(([title]) => title) ?? (isPlanner
-      ? ["Thời khóa biểu, bài tập và lịch thi", "Sổ điểm, lịch dạy và giáo án", "Dữ liệu lưu trên thiết bị"]
-      : ["Mô phỏng tương tác theo từng môn", "Ghi số liệu và làm câu hỏi ôn tập", "Lưu tiến độ theo tài khoản học sinh"]);
-    const demo = product ? `../anh-demo/#anh-${product.id}` : isPlanner ? "../student-planner/#man-hinh" : null;
+    const galleryProduct = galleryProducts.find(({ id }) => href === id + "/");
+    const shot = galleryProduct ? gallery[galleryProduct.id][0].file : isPlanner ? planner.shots[0].file : null;
+    const highlights = product?.highlights.map(([title]) => title) ?? learningHighlights[href];
+    const demo = galleryProduct ? `../anh-demo/#anh-${galleryProduct.id}` : isPlanner ? "../student-planner/#man-hinh" : null;
     return `<article class="feature-card product-card tone-${tone}">
       <div class="feature-card-head"><div class="product-identity">
         ${illustratedIcon(symbol, "../")}<div><h3>${text(name)}</h3><p>${text(subtitle)}</p></div>
@@ -535,7 +542,7 @@ const formatVnd = new Intl.NumberFormat("vi-VN");
 const amount = (price) => formatVnd.format(price) + "\u00a0đ";
 const annualPrice = (price) => `<strong>${amount(price)}</strong><span>/năm</span>`;
 const pricingCatalog = new Map(ecosystem.map(([name, subtitle, symbol, tone, href]) => {
-  const price = applicationPrices[href];
+  const price = href === eduLearn.route ? eduLearn.proPrices[12] : applicationPrices[href];
   if (!Number.isInteger(price) || price < 0) throw new Error(`Invalid EduFactory price for ${href}`);
   return [href, { name, subtitle, symbol, tone, price }];
 }));
@@ -560,12 +567,14 @@ function quoteLink(selection = "Tư vấn gói phù hợp", price, plannerNote) 
 function individualPrices() {
   return `<ul class="app-prices">${[...pricingCatalog].map(([href, { name, subtitle, symbol, tone, price }]) => {
     const isPlanner = href === plannerRoute;
-    const quote = quoteLink(isPlanner ? name + " mua riêng" : name, price, isPlanner ? "" : "Có nhu cầu kèm Planner miễn phí: Có / Không");
+    const isLearn = href === eduLearn.route;
+    const priceLink = isLearn ? "../" + href + "#goi-giao-vien" : quoteLink(isPlanner ? name + " mua riêng" : name, price, isPlanner ? "" : "Có nhu cầu kèm Planner miễn phí: Có / Không");
+    const priceLabel = isLearn ? "Xem giá EduLearn Pro theo tài khoản giáo viên" : `Hỏi giá mua riêng ${name} · ${amount(price)} mỗi năm`;
     return `<li class="tone-${tone}"${isPlanner ? ' id="gia-planner"' : ""}>
       <a class="app-price-product" href="../${href}">${illustratedIcon(symbol, "../")}
-        <span><b>${text(name)}</b><small>${text(subtitle)}</small></span>
+        <span><b>${text(name)}</b><small>${text(isLearn ? "Gói Pro cho một giáo viên" : subtitle)}</small></span>
       </a>
-      <a class="app-price" href="${text(quote)}" aria-label="${text(`Hỏi giá mua riêng ${name} · ${amount(price)} mỗi năm`)}">${annualPrice(price)}</a>
+      <a class="app-price" href="${text(priceLink)}" aria-label="${text(priceLabel)}">${annualPrice(price)}</a>
     </li>`;
   }).join("")}</ul>`;
 }
@@ -626,7 +635,7 @@ const packagesBody = `
   </div>
 </section>
 <section id="bang-gia" class="feature-content pricing-section"><div class="wrap">
-  <h2 class="pricing-title">Bảng giá <span>Giá tham khảo · VND/trường/năm</span></h2>
+  <h2 class="pricing-title">Bảng giá <span>Giá theo năm cho một trường · Riêng EduLearn tính theo giáo viên</span></h2>
   <div class="pricing-grid">
     <section class="pricing-panel individual-panel">
       <header class="pricing-panel-heading">${iconTile("box")}<div><h3>Mua lẻ từng ứng dụng</h3>
@@ -644,7 +653,7 @@ const packagesBody = `
       <section class="pricing-panel">
         <header class="pricing-panel-heading">${iconTile("shield")}<div><h3>Sử dụng và duy trì</h3></div></header>
         <dl class="pricing-terms">
-          <div>${icon("calendar")}<dt>Thời hạn sử dụng</dt><dd>12 tháng cho một trường.</dd></div>
+          <div>${icon("calendar")}<dt>Thời hạn sử dụng</dt><dd>Gói trường có thời hạn 12 tháng. EduLearn Pro có kỳ hạn 1, 3 hoặc 12 tháng.</dd></div>
           <div>${icon("refresh")}<dt>Nâng cấp phiên bản</dt><dd>Cập nhật ứng dụng trong thời hạn gói.</dd></div>
           <div>${icon("screen")}<dt>Hạ tầng và dữ liệu</dt><dd>Hosting, tên miền và sao lưu được báo giá riêng.</dd></div>
         </dl>
@@ -703,7 +712,67 @@ const plannerBody = `${pageHero(planner.name, planner.summary, "../", [[planner.
   ])}</div></section>
   ${contact()}`;
 
+const learnHome = gallery.edulearn[0];
+const learnImage = "../assets/" + learnHome.file;
+const learnPreview = `<figure class="feature-visual">${zoomLink(learnImage, learnHome.title, learnHome.caption, img(learnImage, learnHome.title, true))}</figure>`;
+
+const learnBody = `<div class="learn-page">
+  ${featureHero("../", "EduLearn", "Tạo lớp, giao bài luyện tập và tổ chức thi thử trực tuyến. Giáo viên theo dõi kết quả của cả lớp, học sinh xem lại từng đáp án và nhận góp ý cho bài viết.", [
+    ["#giao-dien", "Xem giao diện EduLearn", "image"],
+    ["#goi-giao-vien", "Xem giá EduLearn", "tag"],
+  ], learnPreview)}
+  <section id="lop-hoc" class="feature-content"><div class="wrap">
+    <h2>Một buổi học trên EduLearn</h2>
+    <div class="learn-roles">
+      <article><h3>${icon("people")} Giáo viên chuẩn bị lớp</h3><ol>
+        <li><b>Chọn học liệu.</b> Bắt đầu từ môn mẫu như Tiếng Anh VSTEP, Toán, Ngữ văn, Địa lý hoặc Lịch sử. Sửa câu hỏi và chọn bài học sinh được xem.</li>
+        <li><b>Mời học sinh.</b> Cấp tài khoản cho từng em hoặc cho cả lớp quét mã QR để tham gia.</li>
+        <li><b>Chấm và trả bài.</b> Lọc bài viết đang chờ chấm, gửi điểm kèm nhận xét và xuất bảng điểm lớp ra CSV.</li>
+      </ol></article>
+      <article><h3>${icon("cap")} Học sinh luyện tập</h3><ol>
+        <li><b>Ôn theo chủ đề.</b> Lật flashcard để nhớ công thức hoặc từ vựng, làm trắc nghiệm rồi xem lại đáp án.</li>
+        <li><b>Luyện nói và viết.</b> Ghi âm bài nói để tự nghe lại hoặc gửi bài viết cho giáo viên góp ý.</li>
+        <li><b>Vào phòng thi thử.</b> Làm đề theo thời gian giáo viên đặt. Hệ thống lưu câu trả lời trong lúc làm và chấm các đáp án đã nhận khi hết giờ.</li>
+      </ol></article>
+    </div>
+  </div></section>
+  <section id="giao-dien" class="feature-content"><div class="wrap">
+    <h2>Giao diện dạy và học</h2>
+    ${galleryGrid(gallery.edulearn.slice(1, 4), "../")}
+  </div></section>
+  <section id="giao-dien-thi" class="feature-content"><div class="wrap">
+    <h2>Giao diện khi học sinh làm bài thi</h2>
+    ${galleryGrid(gallery.edulearn.slice(4), "../")}
+  </div></section>
+  <section id="goi-giao-vien" class="feature-content alt"><div class="wrap">
+    <h2>Gói EduLearn dành cho giáo viên</h2>
+    <div class="learn-plans">
+      <article><h3>Miễn phí</h3><p class="learn-amount">0 đ</p><p>Tạo một môn học, mở một lớp và mời tối đa 30 học sinh. Các em có thể quét mã QR để vào lớp, làm bài luyện tập và thi thử.</p></article>
+      <article><h3>EduLearn Pro</h3><p class="learn-amount">${amount(eduLearn.proPrices[12])} <small>/ giáo viên / năm</small></p>
+        <p>Quản lý tối đa 20 môn, 20 lớp và 1.000 học sinh trên một tài khoản giáo viên.</p>
+        <p>Cũng có thể đăng ký 1 tháng với ${amount(eduLearn.proPrices[1])} hoặc 3 tháng với ${amount(eduLearn.proPrices[3])}.</p>
+      </article>
+    </div>
+    <p><a href="../goi-giai-phap/#bang-gia">Xem bảng giá các ứng dụng EduFactory</a></p>
+  </div></section>
+  ${contact(true)}</div>`;
+
 const showcasePages = [
+  {
+    route: eduLearn.route,
+    title: "EduLearn | Học và thi thử trực tuyến | EduFactory",
+    description: eduLearn.description,
+    crumbs: [["Hệ sinh thái", "he-sinh-thai/"], [eduLearn.name, eduLearn.route]],
+    feature: true,
+    image: "assets/" + learnHome.file,
+    body: learnBody,
+    extraGraph: [{
+      "@type": "SoftwareApplication", name: eduLearn.name, alternateName: "Edu Learn",
+      applicationCategory: "EducationApplication", operatingSystem: "Web", inLanguage: "vi",
+      url: absolute(eduLearn.route), screenshot: gallery.edulearn.map(({ file }) => absolute("assets/" + file)),
+      description: eduLearn.description, featureList: eduLearn.features.map(([title]) => title),
+    }],
+  },
   ...[
     ["gioi-thieu/", "Giới thiệu EduFactory", aboutDescription, aboutBody],
     ["he-sinh-thai/", "Hệ sinh thái EduFactory", ecosystemDescription, ecosystemBody],
@@ -739,8 +808,8 @@ const showcasePages = [
         ["../student-planner/#man-hinh", "Xem demo Planner", "cap"],
       ])}
       <section id="bo-suu-tap" class="feature-content"><div class="wrap">
-        <nav class="jump" aria-label="Chọn nhóm ảnh">${products.map((p) => `<a href="#anh-${p.id}">${text(p.name)}</a>`).join("")}<a href="#anh-cong-doan-cong-khai">Cổng Đoàn công khai</a></nav>
-        ${products.map((p) => `<div id="anh-${p.id}" class="group"><div class="group-head"><div><h2>${text(p.name)}</h2><p class="sub">${text(p.summary)}</p></div><a href="../${p.id}/">Xem nghiệp vụ ${text(p.name)}</a></div>${galleryGrid(gallery[p.id], "../")}</div>`).join("\n")}
+        <nav class="jump" aria-label="Chọn nhóm ảnh">${galleryProducts.map((p) => `<a href="#anh-${p.id}">${text(p.name)}</a>`).join("")}<a href="#anh-cong-doan-cong-khai">Cổng Đoàn công khai</a></nav>
+        ${galleryProducts.map((p) => `<div id="anh-${p.id}" class="group"><div class="group-head"><div><h2>${text(p.name)}</h2><p class="sub">${text(p.summary)}</p></div><a href="../${p.id}/">Xem nghiệp vụ ${text(p.name)}</a></div>${galleryGrid(gallery[p.id], "../")}</div>`).join("\n")}
         <div id="anh-cong-doan-cong-khai" class="group"><div class="group-head"><div><h2>Cổng Đoàn công khai</h2><p class="sub">Những màn hình học sinh và phụ huynh xem được khi chưa đăng nhập.</p></div><a href="../cong-doan/cong-khai/">Xem trang giới thiệu cổng công khai</a></div>${galleryGrid(publicPortal, "../")}</div>
       </div></section>
       ${contact(true)}`,

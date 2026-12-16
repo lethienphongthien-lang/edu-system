@@ -146,6 +146,14 @@ export const faq = [
 ];
 
 export const gallery = {
+  edulearn: [
+    { file: "edulearn-trang-chu.webp", title: "Trang chủ EduLearn", caption: "Giáo viên và học sinh chọn lối vào riêng. Thư viện giới thiệu các môn mẫu có thể dùng để bắt đầu một lớp học." },
+    { file: "edulearn-hoc-lieu.webp", title: "Quản lý học liệu môn Tiếng Anh VSTEP", caption: "Giáo viên xem các mô-đun nghe, đọc, nói, viết và từ vựng, thêm học liệu hoặc mở phần cài đặt thang điểm." },
+    { file: "edulearn-hoc-sinh.webp", title: "Góc học tập của học sinh", caption: "Học sinh tìm bài theo chủ đề, lọc loại nội dung và theo dõi số bài đã nộp trong lớp." },
+    { file: "edulearn-thi-thu.webp", title: "Phòng thi thử VSTEP", caption: "Trước khi bắt đầu, học sinh xem thời lượng 100 phút và số câu của từng phần nghe, đọc." },
+    { file: "edulearn-lam-bai-nghe.webp", title: "Học sinh làm phần nghe VSTEP", caption: "Học sinh nghe đề, chọn đáp án và kiểm tra trạng thái lưu. Đồng hồ phía trên cho biết thời gian làm bài còn lại." },
+    { file: "edulearn-lam-bai-doc.webp", title: "Học sinh làm phần đọc VSTEP", caption: "Đoạn văn và các câu hỏi nằm cạnh nhau. Học sinh có thể đánh dấu câu cần xem lại trước khi nộp bài." },
+  ],
   educonnect: [
     { file: "educonnect.webp", title: "Danh sách học sinh", caption: "Giáo vụ tra cứu theo mã học sinh, lọc theo lớp và kiểm tra trạng thái hồ sơ." },
     { file: "educonnect-thoi-khoa-bieu.webp", title: "Thời khóa biểu theo lớp", caption: "Xem các tiết học, môn học, phòng và giáo viên phụ trách trong tuần của lớp 10A1." },
@@ -321,6 +329,19 @@ export const moreFaq = [
   ["Dữ liệu học sinh được lưu ở đâu?", "Ứng dụng dùng cơ sở dữ liệu PostgreSQL do nhà trường hoặc đơn vị triển khai quản lý. Trang giới thiệu này chỉ chứa dữ liệu giả lập."],
   ["Làm sao để xem demo hoặc triển khai thử?", "Gửi email cho nhóm hoặc tạo yêu cầu trên GitHub. Nhóm sẽ trao đổi về quy trình của trường và các ứng dụng phù hợp."],
 ];
+
+export const eduLearn = {
+  name: "EduLearn",
+  route: "edulearn/",
+  subtitle: "Học và thi thử trực tuyến",
+  proPrices: { 1: 99_000, 3: 270_000, 12: 200_000 },
+  description: "Với EduLearn, giáo viên soạn học liệu, chấm bài viết và tổ chức thi thử. Học sinh vào lớp bằng mã QR, luyện tập theo môn và xem lại kết quả.",
+  features: [
+    ["Soạn học liệu theo môn", "Giáo viên có thể bắt đầu từ môn mẫu như Toán, Ngữ văn hoặc Tiếng Anh, chọn học liệu từ thư viện rồi mở từng bài cho lớp."],
+    ["Luyện tập và nhận phản hồi", "Học sinh làm trắc nghiệm, ôn từ vựng bằng flashcard, luyện nói và nộp bài viết. Giáo viên chấm bài viết và gửi nhận xét ngay trong lớp."],
+    ["Thi thử có giới hạn thời gian", "Hệ thống lưu câu trả lời trong lúc làm bài. Sau khi nộp bài, học sinh xem lại đáp án, còn giáo viên có thể tải bảng điểm của lớp."],
+  ],
+};
 
 export const planner = {
   name: "Planner",

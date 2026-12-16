@@ -5,7 +5,7 @@ export const FREE: Limits = { subjects: 1, classes: 1, students: 30 };
 export const PRO: Limits = { subjects: 20, classes: 20, students: 1000 };
 
 /** Giá theo số tháng (VND). */
-export const PRICES: Record<number, number> = { 1: 99_000, 3: 270_000, 12: 990_000 };
+export const PRICES: Record<number, number> = { 1: 99_000, 3: 270_000, 12: 200_000 };
 export const MONTHS = Object.keys(PRICES).map(Number);
 
 export const isPro = (proUntil: Date | null | undefined, now = new Date()) => !!proUntil && proUntil.getTime() > now.getTime();
