@@ -1,0 +1,14 @@
+.learn-roles h3 { display: flex; align-items: center; gap: 8px; }
+.learn-roles, .learn-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.learn-roles article, .learn-plans article { padding: clamp(18px, 2.5vw, 30px); background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.learn-roles h3, .learn-plans h3 { margin: 0 0 12px; }
+.learn-roles h3 svg, .learn-roles li::marker { color: var(--accent); }
+.learn-roles ol { padding-left: 1.4em; margin: 0; }
+.learn-roles li + li { margin-top: 12px; }
+.learn-plans article:last-child { border-top: 3px solid var(--accent); }
+.learn-plans p { margin: 8px 0 0; }
+.learn-amount { color: var(--accent); font-weight: 800; font-size: clamp(1.5rem, 3vw, 2rem); }
+.learn-amount small { font-size: .9rem; color: var(--muted); }
+@media (max-width: 760px) {
+  .learn-roles, .learn-plans { grid-template-columns: 1fr; gap: 18px; }
+}
